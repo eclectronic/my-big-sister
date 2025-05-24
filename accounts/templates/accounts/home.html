@@ -26,7 +26,8 @@
                 </div>
                 <ul class="checkbox-list" id="taskEditList">
                     {% for task in tasks %}
-                    <li data-task-id="{{ task.id }}" {% if task.is_recurring %}class="recurring"{% endif %}>
+                    <li draggable="true" data-task-id="{{ task.id }}" {% if task.is_recurring %}class="recurring"{% endif %}>
+                        <span class="drag-handle">⋮⋮</span>
                         <span class="editable-text" onclick="makeEditable(this)">{{ task.title }}</span>
                         <span class="task-icon" onclick="toggleRecurring({{ task.id }}, this)" title="{% if task.is_recurring %}Click to make this a one-time task{% else %}Click to make this a recurring task{% endif %}">
                             {% if task.is_recurring %}🔄{% else %}①{% endif %}
@@ -35,6 +36,54 @@
                     </li>
                     {% endfor %}
                 </ul>
+                <style>
+                    .drag-handle {
+                        cursor: move;
+                        padding: 0 8px;
+                        color: #666;
+                    }
+                    .dragging {
+                        opacity: 0.5;
+                    }
+                </style>
+                <script>
+                    const taskList = document.getElementById('taskEditList');
+                    let draggingElem;
+
+                    taskList.addEventListener('dragstart', e => {
+                        draggingElem = e.target;
+                        draggingElem.classList.add('dragging');
+                    });
+
+                    taskList.addEventListener('dragend', e => {
+                        draggingElem.classList.remove('dragging');
+                    });
+
+                    taskList.addEventListener('dragover', e => {
+                        e.preventDefault();
+                        const afterElement = getDragAfterElement(taskList, e.clientY);
+                        const draggable = draggingElem;
+                        if (afterElement == null) {
+                            taskList.appendChild(draggable);
+                        } else {
+                            taskList.insertBefore(draggable, afterElement);
+                        }
+                    });
+
+                    function getDragAfterElement(container, y) {
+                        const draggableElements = [...container.querySelectorAll('li:not(.dragging)')];
+                        
+                        return draggableElements.reduce((closest, child) => {
+                            const box = child.getBoundingClientRect();
+                            const offset = y - box.top - box.height / 2;
+                            if (offset < 0 && offset > closest.offset) {
+                                return { offset: offset, element: child };
+                            } else {
+                                return closest;
+                            }
+                        }, { offset: Number.NEGATIVE_INFINITY }).element;
+                    }
+                </script>
             </div>
             <script>
                 function toggleEditMode() {
