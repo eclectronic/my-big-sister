@@ -1,10 +1,12 @@
-
 from django.contrib import admin
 from django.urls import path, include
-from accounts.views import home
+from accounts.views import home, add_task, toggle_task, delete_task
 
 urlpatterns = [
-    path('', home, name='home'),
     path('admin/', admin.site.urls),
     path('accounts/', include('allauth.urls')),
+    path('', home, name='home'),
+    path('add-task/', add_task, name='add_task'),
+    path('toggle-task/<int:task_id>/', toggle_task, name='toggle_task'),
+    path('delete-task/<int:task_id>/', delete_task, name='delete_task'),
 ]
