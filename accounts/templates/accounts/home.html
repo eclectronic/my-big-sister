@@ -5,7 +5,7 @@
     <div class="header">My Big Sister</div>
     <div class="dashboard">
         <div class="card did-i">
-            <h2>Did I... <span class="edit-toggle" onclick="toggleEditMode()">✎</span></h2>
+            <h2>Did I... <button class="edit-toggle" onclick="toggleEditMode()" id="editButton">✎</button></h2>
             <div id="taskMainView">
                 <ul class="checkbox-list" id="taskList">
                     {% for task in tasks %}
@@ -28,7 +28,7 @@
                     {% for task in tasks %}
                     <li data-task-id="{{ task.id }}" {% if task.is_recurring %}class="recurring"{% endif %}>
                         <span class="editable-text" onclick="makeEditable(this)">{{ task.title }}</span>
-                        <span class="task-icon" onclick="toggleRecurring({{ task.id }})" title="{% if task.is_recurring %}Click to make this a one-time task{% else %}Click to make this a recurring task{% endif %}">
+                        <span class="task-icon" onclick="toggleRecurring({{ task.id }}, this)" title="{% if task.is_recurring %}Click to make this a one-time task{% else %}Click to make this a recurring task{% endif %}">
                             {% if task.is_recurring %}🔄{% else %}①{% endif %}
                         </span>
                         <button class="delete-task" onclick="deleteTask({{ task.id }})">×</button>
@@ -40,13 +40,24 @@
                 function toggleEditMode() {
                     const mainView = document.getElementById('taskMainView');
                     const editView = document.getElementById('taskEditView');
+                    const editButton = document.getElementById('editButton');
                     if (mainView.style.display === 'none') {
                         mainView.style.display = 'block';
                         editView.style.display = 'none';
+                        editButton.textContent = '✎';
                     } else {
                         mainView.style.display = 'none';
                         editView.style.display = 'block';
+                        editButton.textContent = '✓';
                     }
+                }
+
+                function updateTaskIcon(taskId, isRecurring) {
+                    const icons = document.querySelectorAll(`li[data-task-id="${taskId}"] .task-icon`);
+                    icons.forEach(icon => {
+                        icon.textContent = isRecurring ? '🔄' : '①';
+                        icon.title = isRecurring ? 'Click to make this a one-time task' : 'Click to make this a recurring task';
+                    });
                 }
 
                 function makeEditable(element) {
@@ -88,11 +99,11 @@
                     })
                     .then(response => response.json())
                     .then(data => {
-                        const li = document.querySelector(`li[data-task-id="${taskId}"]`);
-                        const icon = li.querySelector('.task-icon');
-                        icon.textContent = data.is_recurring ? '🔄' : '①';
-                        icon.title = data.is_recurring ? 'Click to make this a one-time task' : 'Click to make this a recurring task';
-                        li.classList.toggle('recurring', data.is_recurring);
+                        const items = document.querySelectorAll(`li[data-task-id="${taskId}"]`);
+                        items.forEach(item => {
+                            item.classList.toggle('recurring', data.is_recurring);
+                        });
+                        updateTaskIcon(taskId, data.is_recurring);
                     });
                 }
 
