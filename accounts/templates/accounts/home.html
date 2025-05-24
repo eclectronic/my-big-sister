@@ -8,7 +8,6 @@
             <h2>Did I...</h2>
             <div class="task-input">
                 <input type="text" id="newTask" placeholder="Add new task...">
-                <label><input type="checkbox" id="isRecurring"> Daily</label>
                 <button onclick="addTask()">Add</button>
             </div>
             <ul class="checkbox-list" id="taskList">
@@ -16,15 +15,32 @@
                 <li data-task-id="{{ task.id }}" {% if task.is_recurring %}class="recurring"{% endif %}>
                     <input type="checkbox" {% if task.completed %}checked{% endif %} onchange="toggleTask({{ task.id }})">
                     <span>{{ task.title }}</span>
-                    {% if task.is_recurring %}<span class="recurring-icon">🔄</span>{% endif %}
+                    <span class="task-icon" onclick="toggleRecurring({{ task.id }})">
+                        {% if task.is_recurring %}🔄{% else %}⏺{% endif %}
+                    </span>
                     <button class="delete-task" onclick="deleteTask({{ task.id }})">×</button>
                 </li>
                 {% endfor %}
             </ul>
             <script>
+                function toggleRecurring(taskId) {
+                    fetch(`/toggle-recurring/${taskId}/`, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': getCookie('csrftoken')
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        const li = document.querySelector(`li[data-task-id="${taskId}"]`);
+                        const icon = li.querySelector('.task-icon');
+                        icon.textContent = data.is_recurring ? '🔄' : '⏺';
+                        li.classList.toggle('recurring', data.is_recurring);
+                    });
+                }
+
                 function addTask() {
                     const input = document.getElementById('newTask');
-                    const isRecurring = document.getElementById('isRecurring').checked;
                     const title = input.value.trim();
                     if (!title) return;
 
@@ -34,7 +50,7 @@
                             'Content-Type': 'application/x-www-form-urlencoded',
                             'X-CSRFToken': getCookie('csrftoken')
                         },
-                        body: `title=${encodeURIComponent(title)}&is_recurring=${isRecurring}`
+                        body: `title=${encodeURIComponent(title)}&is_recurring=false`
                     })
                     .then(response => response.json())
                     .then(data => {

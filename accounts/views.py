@@ -1,5 +1,5 @@
 
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.utils import timezone
@@ -55,3 +55,10 @@ def delete_task(request, task_id):
         return JsonResponse({'status': 'success'})
     except Task.DoesNotExist:
         return JsonResponse({'error': 'Task not found'}, status=404)
+
+@login_required
+def toggle_recurring(request, task_id):
+    task = get_object_or_404(Task, id=task_id, user=request.user)
+    task.is_recurring = not task.is_recurring
+    task.save()
+    return JsonResponse({'is_recurring': task.is_recurring})
