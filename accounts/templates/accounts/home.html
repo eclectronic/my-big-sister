@@ -21,7 +21,11 @@
             </div>
             <div id="taskEditView" style="display: none;">
                 <div class="task-input">
-                    <input type="text" id="newTask" placeholder="Add new task...">
+                    <input type="text" id="newTask" placeholder="Add new task..." onkeypress="if(event.key === 'Enter') addTask()">
+                    <label class="recurring-toggle">
+                        <input type="checkbox" id="newTaskRecurring">
+                        <span class="task-icon" title="Make this a recurring task">🔄</span>
+                    </label>
                     <button onclick="addTask()">Add</button>
                 </div>
                 <ul class="checkbox-list" id="taskEditList">
@@ -44,6 +48,32 @@
                     }
                     .dragging {
                         opacity: 0.5;
+                    }
+                    .task-input {
+                        display: flex;
+                        gap: 8px;
+                        margin-bottom: 16px;
+                    }
+                    .task-input input[type="text"] {
+                        flex: 1;
+                        padding: 8px;
+                    }
+                    .task-input input[type="text"].error {
+                        border-color: red;
+                    }
+                    .recurring-toggle {
+                        display: flex;
+                        align-items: center;
+                        cursor: pointer;
+                    }
+                    .recurring-toggle input {
+                        display: none;
+                    }
+                    .recurring-toggle .task-icon {
+                        opacity: 0.5;
+                    }
+                    .recurring-toggle input:checked + .task-icon {
+                        opacity: 1;
                     }
                 </style>
                 <script>
@@ -158,8 +188,14 @@
 
                 function addTask() {
                     const input = document.getElementById('newTask');
+                    const isRecurring = document.getElementById('newTaskRecurring').checked;
                     const title = input.value.trim();
-                    if (!title) return;
+                    
+                    if (!title) {
+                        input.classList.add('error');
+                        setTimeout(() => input.classList.remove('error'), 1000);
+                        return;
+                    }
 
                     fetch('/add-task/', {
                         method: 'POST',
@@ -167,7 +203,7 @@
                             'Content-Type': 'application/x-www-form-urlencoded',
                             'X-CSRFToken': getCookie('csrftoken')
                         },
-                        body: `title=${encodeURIComponent(title)}&is_recurring=false`
+                        body: `title=${encodeURIComponent(title)}&is_recurring=${isRecurring}`
                     })
                     .then(response => response.json())
                     .then(data => {
@@ -189,9 +225,11 @@
                         const taskEditList = document.getElementById('taskEditList');
                         const editLi = document.createElement('li');
                         editLi.dataset.taskId = data.id;
+                        editLi.draggable = true;
                         editLi.innerHTML = `
+                            <span class="drag-handle">⋮⋮</span>
                             <span class="editable-text" onclick="makeEditable(this)">${data.title}</span>
-                            <span class="task-icon" onclick="toggleRecurring(${data.id})" title="Click to make this a recurring task">①</span>
+                            <span class="task-icon" onclick="toggleRecurring(${data.id})" title="Click to make this a recurring task">${data.is_recurring ? '🔄' : '①'}</span>
                             <button class="delete-task" onclick="deleteTask(${data.id})">×</button>
                         `;
                         if (data.is_recurring) {
