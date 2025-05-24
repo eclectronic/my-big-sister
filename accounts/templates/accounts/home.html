@@ -111,19 +111,34 @@
                     })
                     .then(response => response.json())
                     .then(data => {
+                        // Add to main view
                         const taskList = document.getElementById('taskList');
                         const li = document.createElement('li');
                         li.dataset.taskId = data.id;
                         li.innerHTML = `
                             <input type="checkbox" onchange="toggleTask(${data.id})">
                             <span>${data.title}</span>
-                            <span class="task-icon" onclick="toggleRecurring(${data.id})" title="Click to make this a recurring task">①</span>
-                            <button class="delete-task" onclick="deleteTask(${data.id})">×</button>
+                            <span class="task-icon">①</span>
                         `;
                         if (data.is_recurring) {
                             li.classList.add('recurring');
                         }
                         taskList.appendChild(li);
+
+                        // Add to edit view
+                        const taskEditList = document.getElementById('taskEditList');
+                        const editLi = document.createElement('li');
+                        editLi.dataset.taskId = data.id;
+                        editLi.innerHTML = `
+                            <span class="editable-text" onclick="makeEditable(this)">${data.title}</span>
+                            <span class="task-icon" onclick="toggleRecurring(${data.id})" title="Click to make this a recurring task">①</span>
+                            <button class="delete-task" onclick="deleteTask(${data.id})">×</button>
+                        `;
+                        if (data.is_recurring) {
+                            editLi.classList.add('recurring');
+                        }
+                        taskEditList.appendChild(editLi);
+                        
                         input.value = '';
                     });
                 }
