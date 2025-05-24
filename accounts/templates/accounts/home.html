@@ -211,8 +211,8 @@
                         const li = document.createElement('li');
                         li.dataset.taskId = data.id;
                         li.innerHTML = `
-                            <input type="checkbox" onchange="toggleTask(${data.id})">
-                            <span>${data.title}</span>
+                            <input type="checkbox" onchange="toggleTask(${data.id}, this)">
+                            <span class="task-text">${data.title}</span>
                             <span class="task-icon">①</span>
                         `;
                         if (data.is_recurring) {
@@ -272,14 +272,18 @@
                 document.head.appendChild(style);
 
                 function deleteTask(taskId, button) {
-                    const li = button.closest('li');
-                    if (li.classList.contains('deleted')) {
+                    const editLi = document.querySelector(`#taskEditList li[data-task-id="${taskId}"]`);
+                    const mainLi = document.querySelector(`#taskList li[data-task-id="${taskId}"]`);
+                    
+                    if (editLi.classList.contains('deleted')) {
                         // Undelete
-                        li.classList.remove('deleted');
+                        editLi.classList.remove('deleted');
+                        mainLi.classList.remove('deleted');
                         button.textContent = '×';
                     } else {
                         // Soft delete
-                        li.classList.add('deleted');
+                        editLi.classList.add('deleted');
+                        mainLi.classList.add('deleted');
                         button.textContent = '+';
                     }
                 }
