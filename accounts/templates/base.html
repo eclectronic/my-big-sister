@@ -2,17 +2,55 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>{% block title %}Authentication System{% endblock %}</title>
+    <title>{% block title %}My Big Sister{% endblock %}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+        .header {
+            background: #ff69b4;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        .card {
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .did-i { background: #87ceeb; }
+        .when-is { background: #90ee90; }
+        .where-is { background: #ffb6c1; }
+        .hey { background: #ffa07a; }
+        .how-do { background: #9370db; }
+        .checkbox-list { list-style: none; padding: 0; }
+        .checkbox-list li { margin: 10px 0; }
+        .link-list { list-style: none; padding: 0; }
+        .link-list li { margin: 10px 0; }
+        .how-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        .how-item {
+            background: rgba(255,255,255,0.3);
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+        }
+    </style>
 </head>
 <body>
-    <nav>
-        {% if user.is_authenticated %}
-            <a href="{% url 'account_logout' %}">Logout</a>
-        {% else %}
-            <a href="{% url 'account_login' %}">Login</a>
-            <a href="{% url 'account_signup' %}">Sign Up</a>
-        {% endif %}
-    </nav>
     {% block content %}
     {% endblock %}
 </body>

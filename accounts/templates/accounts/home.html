@@ -1,9 +1,68 @@
 
 {% extends 'base.html' %}
 
-{% block title %}Home{% endblock %}
-
 {% block content %}
-    <h1>Welcome {{ user.username }}!</h1>
-    <p>You are successfully logged in.</p>
+    <div class="header">My Big Sister</div>
+    <div class="dashboard">
+        <div class="card did-i">
+            <h2>Did I...</h2>
+            <ul class="checkbox-list">
+                <li><input type="checkbox" checked> Finish essay</li>
+                <li><input type="checkbox" checked> Do math worksheet</li>
+                <li><input type="checkbox" checked> Work on college app</li>
+                <li><input type="checkbox" checked> Turn in lab</li>
+                <li><input type="checkbox" checked> Meditate</li>
+                <li><input type="checkbox" checked> Finish Gold Award proposal</li>
+                <li><input type="checkbox"> Practice guitar</li>
+                <li><input type="checkbox"> Read</li>
+                <li><input type="checkbox"> Buy new stapler</li>
+                <li><input type="checkbox"> Go on walk</li>
+            </ul>
+        </div>
+        
+        <div class="card when-is">
+            <h2>When is...</h2>
+            <ul class="checkbox-list">
+                <li>Girl Scouts Gold Proposal review</li>
+                <li>• Today - 6:50pm</li>
+                <li>See Zora, Dylan, and Sam</li>
+                <li>• Tomorrow - 3pm</li>
+                <li>Bjorn's birthday</li>
+                <li>• Next Monday</li>
+            </ul>
+        </div>
+        
+        <div class="card where-is">
+            <h2>Where is...</h2>
+            <ul class="link-list">
+                <li>📚 Schoology - Homepage</li>
+                <li>📊 Schoology - Grades</li>
+                <li>📧 Gmail - School</li>
+                <li>📧 Gmail - Personal</li>
+                <li>📖 Bio textbook</li>
+            </ul>
+        </div>
+        
+        <div class="card hey">
+            <h2>HEY!!!</h2>
+            <ul class="checkbox-list">
+                <li>⏰ Drink water</li>
+                <li>• 3pm, 5pm</li>
+                <li>⏰ Call doctor</li>
+                <li>• 4:30pm</li>
+            </ul>
+        </div>
+        
+        <div class="card how-do" style="grid-column: span 2;">
+            <h2>How do I...</h2>
+            <div class="how-grid">
+                <div class="how-item">How to get your driver's license</div>
+                <div class="how-item">Cook a simple meal</div>
+                <div class="how-item">Start a small business</div>
+                <div class="how-item">How to study effectively</div>
+                <div class="how-item">How to research and apply for college</div>
+                <div class="how-item">How to ace a job interview</div>
+            </div>
+        </div>
+    </div>
 {% endblock %}
