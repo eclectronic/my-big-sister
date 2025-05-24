@@ -229,7 +229,7 @@
                             <span class="drag-handle">⋮⋮</span>
                             <span class="editable-text" onclick="makeEditable(this)">${data.title}</span>
                             <span class="task-icon" onclick="toggleRecurring(${data.id})" title="Click to make this a recurring task">${data.is_recurring ? '🔄' : '①'}</span>
-                            <button class="delete-task" onclick="deleteTask(${data.id})">×</button>
+                            <button class="delete-task" onclick="deleteTask(${data.id}, this)">×</button>
                         `;
                         if (data.is_recurring) {
                             editLi.classList.add('recurring');
@@ -271,19 +271,17 @@
                 `;
                 document.head.appendChild(style);
 
-                function deleteTask(taskId) {
-                    fetch(`/delete-task/${taskId}/`, {
-                        method: 'POST',
-                        headers: {
-                            'X-CSRFToken': getCookie('csrftoken')
-                        }
-                    })
-                    .then(response => {
-                        if (response.ok) {
-                            const li = document.querySelector(`li[data-task-id="${taskId}"]`);
-                            li.remove();
-                        }
-                    });
+                function deleteTask(taskId, button) {
+                    const li = button.closest('li');
+                    if (li.classList.contains('deleted')) {
+                        // Undelete
+                        li.classList.remove('deleted');
+                        button.textContent = '×';
+                    } else {
+                        // Soft delete
+                        li.classList.add('deleted');
+                        button.textContent = '+';
+                    }
                 }
 
                 function toggleAddRecurring(checkbox) {
