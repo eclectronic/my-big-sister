@@ -274,17 +274,18 @@
                 function deleteTask(taskId, button) {
                     const editLi = document.querySelector(`#taskEditList li[data-task-id="${taskId}"]`);
                     const mainLi = document.querySelector(`#taskList li[data-task-id="${taskId}"]`);
+                    const deleteButton = document.querySelector(`#taskEditList li[data-task-id="${taskId}"] .delete-task`);
                     
                     if (editLi.classList.contains('deleted')) {
                         // Undelete
                         editLi.classList.remove('deleted');
                         mainLi.classList.remove('deleted');
-                        button.textContent = '×';
+                        deleteButton.textContent = '×';
                     } else {
                         // Soft delete
                         editLi.classList.add('deleted');
                         mainLi.classList.add('deleted');
-                        button.textContent = '+';
+                        deleteButton.textContent = '+';
                     }
                 }
 
