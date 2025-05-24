@@ -2,10 +2,21 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
+from django.utils import timezone
+from datetime import date
 from .models import Task
+
+def reset_recurring_tasks():
+    today = date.today()
+    tasks = Task.objects.filter(is_recurring=True, last_reset__lt=today)
+    for task in tasks:
+        task.completed = False
+        task.last_reset = today
+        task.save()
 
 @login_required
 def home(request):
+    reset_recurring_tasks()
     tasks = Task.objects.filter(user=request.user)
     return render(request, 'accounts/home.html', {'tasks': tasks})
 
@@ -13,8 +24,17 @@ def home(request):
 def add_task(request):
     if request.method == 'POST':
         title = request.POST.get('title')
-        task = Task.objects.create(user=request.user, title=title)
-        return JsonResponse({'id': task.id, 'title': task.title})
+        is_recurring = request.POST.get('is_recurring') == 'true'
+        task = Task.objects.create(
+            user=request.user,
+            title=title,
+            is_recurring=is_recurring
+        )
+        return JsonResponse({
+            'id': task.id,
+            'title': task.title,
+            'is_recurring': task.is_recurring
+        })
     return JsonResponse({'error': 'Invalid request'}, status=400)
 
 @login_required

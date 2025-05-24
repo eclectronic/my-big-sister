@@ -8,13 +8,15 @@
             <h2>Did I...</h2>
             <div class="task-input">
                 <input type="text" id="newTask" placeholder="Add new task...">
+                <label><input type="checkbox" id="isRecurring"> Daily</label>
                 <button onclick="addTask()">Add</button>
             </div>
             <ul class="checkbox-list" id="taskList">
                 {% for task in tasks %}
-                <li data-task-id="{{ task.id }}">
+                <li data-task-id="{{ task.id }}" {% if task.is_recurring %}class="recurring"{% endif %}>
                     <input type="checkbox" {% if task.completed %}checked{% endif %} onchange="toggleTask({{ task.id }})">
                     <span>{{ task.title }}</span>
+                    {% if task.is_recurring %}<span class="recurring-icon">🔄</span>{% endif %}
                     <button class="delete-task" onclick="deleteTask({{ task.id }})">×</button>
                 </li>
                 {% endfor %}
@@ -22,6 +24,7 @@
             <script>
                 function addTask() {
                     const input = document.getElementById('newTask');
+                    const isRecurring = document.getElementById('isRecurring').checked;
                     const title = input.value.trim();
                     if (!title) return;
 
@@ -31,7 +34,7 @@
                             'Content-Type': 'application/x-www-form-urlencoded',
                             'X-CSRFToken': getCookie('csrftoken')
                         },
-                        body: `title=${encodeURIComponent(title)}`
+                        body: `title=${encodeURIComponent(title)}&is_recurring=${isRecurring}`
                     })
                     .then(response => response.json())
                     .then(data => {
@@ -41,8 +44,12 @@
                         li.innerHTML = `
                             <input type="checkbox" onchange="toggleTask(${data.id})">
                             <span>${data.title}</span>
+                            ${data.is_recurring ? '<span class="recurring-icon">🔄</span>' : ''}
                             <button class="delete-task" onclick="deleteTask(${data.id})">×</button>
                         `;
+                        if (data.is_recurring) {
+                            li.classList.add('recurring');
+                        }
                         taskList.appendChild(li);
                         input.value = '';
                     });
