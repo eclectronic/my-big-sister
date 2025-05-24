@@ -4,6 +4,19 @@
 <head>
     <title>{% block title %}My Big Sister{% endblock %}</title>
     <style>
+        .auth-controls {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+        .auth-controls a {
+            color: white;
+            text-decoration: none;
+            margin-left: 15px;
+        }
+        .auth-controls a:hover {
+            text-decoration: underline;
+        }
         body {
             font-family: Arial, sans-serif;
             margin: 0;
@@ -51,6 +64,15 @@
     </style>
 </head>
 <body>
+    <div class="auth-controls">
+        {% if user.is_authenticated %}
+            <span style="color: white;">Welcome, {{ user.username }}</span>
+            <a href="{% url 'account_logout' %}">Logout</a>
+        {% else %}
+            <a href="{% url 'account_login' %}">Login</a>
+            <a href="{% url 'account_signup' %}">Sign Up</a>
+        {% endif %}
+    </div>
     {% block content %}
     {% endblock %}
 </body>
