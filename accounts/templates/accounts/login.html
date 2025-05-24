@@ -1,0 +1,18 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Log In</h2>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Log In</button>
+</form>
+
+<div class="social-auth">
+  <h3>Or log in with:</h3>
+  <a href="{% provider_login_url 'google' %}">Google</a>
+  <a href="{% provider_login_url 'apple' %}">Apple</a>
+  <a href="{% provider_login_url 'facebook' %}">Facebook</a>
+</div>
+{% endblock %}
