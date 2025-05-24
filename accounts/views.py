@@ -62,3 +62,12 @@ def toggle_recurring(request, task_id):
     task.is_recurring = not task.is_recurring
     task.save()
     return JsonResponse({'is_recurring': task.is_recurring})
+
+@login_required
+def update_task(request, task_id):
+    if request.method == 'POST':
+        task = get_object_or_404(Task, id=task_id, user=request.user)
+        task.title = request.POST.get('title')
+        task.save()
+        return JsonResponse({'status': 'success'})
+    return JsonResponse({'error': 'Invalid request'}, status=400)

@@ -5,24 +5,80 @@
     <div class="header">My Big Sister</div>
     <div class="dashboard">
         <div class="card did-i">
-            <h2>Did I...</h2>
-            <div class="task-input">
-                <input type="text" id="newTask" placeholder="Add new task...">
-                <button onclick="addTask()">Add</button>
+            <h2>Did I... <span class="edit-toggle" onclick="toggleEditMode()">✎</span></h2>
+            <div id="taskMainView">
+                <ul class="checkbox-list" id="taskList">
+                    {% for task in tasks %}
+                    <li data-task-id="{{ task.id }}" {% if task.is_recurring %}class="recurring"{% endif %}>
+                        <input type="checkbox" {% if task.completed %}checked{% endif %} onchange="toggleTask({{ task.id }})">
+                        <span>{{ task.title }}</span>
+                        <span class="task-icon">
+                            {% if task.is_recurring %}🔄{% else %}①{% endif %}
+                        </span>
+                    </li>
+                    {% endfor %}
+                </ul>
             </div>
-            <ul class="checkbox-list" id="taskList">
-                {% for task in tasks %}
-                <li data-task-id="{{ task.id }}" {% if task.is_recurring %}class="recurring"{% endif %}>
-                    <input type="checkbox" {% if task.completed %}checked{% endif %} onchange="toggleTask({{ task.id }})">
-                    <span>{{ task.title }}</span>
-                    <span class="task-icon" onclick="toggleRecurring({{ task.id }})" title="{% if task.is_recurring %}Click to make this a one-time task{% else %}Click to make this a recurring task{% endif %}">
-                        {% if task.is_recurring %}🔄{% else %}①{% endif %}
-                    </span>
-                    <button class="delete-task" onclick="deleteTask({{ task.id }})">×</button>
-                </li>
-                {% endfor %}
-            </ul>
+            <div id="taskEditView" style="display: none;">
+                <div class="task-input">
+                    <input type="text" id="newTask" placeholder="Add new task...">
+                    <button onclick="addTask()">Add</button>
+                </div>
+                <ul class="checkbox-list" id="taskEditList">
+                    {% for task in tasks %}
+                    <li data-task-id="{{ task.id }}" {% if task.is_recurring %}class="recurring"{% endif %}>
+                        <span class="editable-text" onclick="makeEditable(this)">{{ task.title }}</span>
+                        <span class="task-icon" onclick="toggleRecurring({{ task.id }})" title="{% if task.is_recurring %}Click to make this a one-time task{% else %}Click to make this a recurring task{% endif %}">
+                            {% if task.is_recurring %}🔄{% else %}①{% endif %}
+                        </span>
+                        <button class="delete-task" onclick="deleteTask({{ task.id }})">×</button>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
             <script>
+                function toggleEditMode() {
+                    const mainView = document.getElementById('taskMainView');
+                    const editView = document.getElementById('taskEditView');
+                    if (mainView.style.display === 'none') {
+                        mainView.style.display = 'block';
+                        editView.style.display = 'none';
+                    } else {
+                        mainView.style.display = 'none';
+                        editView.style.display = 'block';
+                    }
+                }
+
+                function makeEditable(element) {
+                    const text = element.textContent;
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.value = text;
+                    input.onblur = function() {
+                        const newText = this.value;
+                        if (newText !== text) {
+                            const taskId = this.closest('li').dataset.taskId;
+                            updateTaskTitle(taskId, newText);
+                        }
+                        element.textContent = newText;
+                        element.style.display = '';
+                        this.remove();
+                    };
+                    element.style.display = 'none';
+                    element.parentNode.insertBefore(input, element);
+                    input.focus();
+                }
+
+                function updateTaskTitle(taskId, newTitle) {
+                    fetch(`/update-task/${taskId}/`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'X-CSRFToken': getCookie('csrftoken')
+                        },
+                        body: `title=${encodeURIComponent(newTitle)}`
+                    });
+                }
                 function toggleRecurring(taskId) {
                     fetch(`/toggle-recurring/${taskId}/`, {
                         method: 'POST',

@@ -10,4 +10,5 @@ urlpatterns = [
     path('toggle-task/<int:task_id>/', toggle_task, name='toggle_task'),
     path('delete-task/<int:task_id>/', delete_task, name='delete_task'),
     path('toggle-recurring/<int:task_id>/', toggle_recurring, name='toggle_recurring'),
+    path('update-task/<int:task_id>/', update_task, name='update_task'),
 ]
