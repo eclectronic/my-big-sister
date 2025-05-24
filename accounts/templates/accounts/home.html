@@ -15,8 +15,8 @@
                 <li data-task-id="{{ task.id }}" {% if task.is_recurring %}class="recurring"{% endif %}>
                     <input type="checkbox" {% if task.completed %}checked{% endif %} onchange="toggleTask({{ task.id }})">
                     <span>{{ task.title }}</span>
-                    <span class="task-icon" onclick="toggleRecurring({{ task.id }})">
-                        {% if task.is_recurring %}🔄{% else %}⏺{% endif %}
+                    <span class="task-icon" onclick="toggleRecurring({{ task.id }})" title="{% if task.is_recurring %}Click to make this a one-time task{% else %}Click to make this a recurring task{% endif %}">
+                        {% if task.is_recurring %}🔄{% else %}①{% endif %}
                     </span>
                     <button class="delete-task" onclick="deleteTask({{ task.id }})">×</button>
                 </li>
@@ -34,7 +34,8 @@
                     .then(data => {
                         const li = document.querySelector(`li[data-task-id="${taskId}"]`);
                         const icon = li.querySelector('.task-icon');
-                        icon.textContent = data.is_recurring ? '🔄' : '⏺';
+                        icon.textContent = data.is_recurring ? '🔄' : '①';
+                        icon.title = data.is_recurring ? 'Click to make this a one-time task' : 'Click to make this a recurring task';
                         li.classList.toggle('recurring', data.is_recurring);
                     });
                 }
@@ -60,7 +61,7 @@
                         li.innerHTML = `
                             <input type="checkbox" onchange="toggleTask(${data.id})">
                             <span>${data.title}</span>
-                            ${data.is_recurring ? '<span class="recurring-icon">🔄</span>' : ''}
+                            <span class="task-icon" onclick="toggleRecurring(${data.id})" title="Click to make this a recurring task">①</span>
                             <button class="delete-task" onclick="deleteTask(${data.id})">×</button>
                         `;
                         if (data.is_recurring) {
