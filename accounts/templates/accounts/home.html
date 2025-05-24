@@ -23,8 +23,8 @@
                 <div class="task-input">
                     <input type="text" id="newTask" placeholder="Add new task..." onkeypress="if(event.key === 'Enter') addTask()">
                     <label class="recurring-toggle">
-                        <input type="checkbox" id="newTaskRecurring">
-                        <span class="task-icon" title="Make this a recurring task">🔄</span>
+                        <input type="checkbox" id="newTaskRecurring" onchange="toggleAddRecurring(this)">
+                        <span class="task-icon" title="Click to toggle recurring task">①</span>
                     </label>
                     <button onclick="addTask()">Add</button>
                 </div>
@@ -276,6 +276,12 @@
                             li.remove();
                         }
                     });
+                }
+
+                function toggleAddRecurring(checkbox) {
+                    const icon = checkbox.nextElementSibling;
+                    icon.textContent = checkbox.checked ? '🔄' : '①';
+                    icon.title = checkbox.checked ? 'Click to make this a one-time task' : 'Click to make this a recurring task';
                 }
 
                 function getCookie(name) {
