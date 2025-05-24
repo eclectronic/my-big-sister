@@ -10,8 +10,8 @@
                 <ul class="checkbox-list" id="taskList">
                     {% for task in tasks %}
                     <li data-task-id="{{ task.id }}" {% if task.is_recurring %}class="recurring"{% endif %}>
-                        <input type="checkbox" {% if task.completed %}checked{% endif %} onchange="toggleTask({{ task.id }})">
-                        <span>{{ task.title }}</span>
+                        <input type="checkbox" {% if task.completed %}checked{% endif %} onchange="toggleTask({{ task.id }}, this)">
+                        <span class="task-text {% if task.completed %}completed{% endif %}">{{ task.title }}</span>
                         <span class="task-icon">
                             {% if task.is_recurring %}🔄{% else %}①{% endif %}
                         </span>
@@ -154,14 +154,27 @@
                     });
                 }
 
-                function toggleTask(taskId) {
+                function toggleTask(taskId, checkbox) {
                     fetch(`/toggle-task/${taskId}/`, {
                         method: 'POST',
                         headers: {
                             'X-CSRFToken': getCookie('csrftoken')
                         }
+                    }).then(() => {
+                        const textSpan = checkbox.nextElementSibling;
+                        textSpan.classList.toggle('completed');
                     });
                 }
+
+                // Add CSS for completed tasks
+                const style = document.createElement('style');
+                style.textContent = `
+                    .task-text.completed {
+                        text-decoration: line-through;
+                        color: #666;
+                    }
+                `;
+                document.head.appendChild(style);
 
                 function deleteTask(taskId) {
                     fetch(`/delete-task/${taskId}/`, {
