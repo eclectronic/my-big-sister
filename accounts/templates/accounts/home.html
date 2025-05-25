@@ -120,6 +120,20 @@
                     const editView = document.getElementById('taskEditView');
                     const editButton = document.getElementById('editButton');
                     if (mainView.style.display === 'none') {
+                        // Switching back to main view - handle deletions
+                        const deletedItems = document.querySelectorAll('#taskEditList li.deleted');
+                        deletedItems.forEach(item => {
+                            const taskId = item.dataset.taskId;
+                            fetch(`/delete-task/${taskId}/`, {
+                                method: 'POST',
+                                headers: {
+                                    'X-CSRFToken': getCookie('csrftoken')
+                                }
+                            }).then(() => {
+                                // Remove from both views
+                                document.querySelectorAll(`li[data-task-id="${taskId}"]`).forEach(li => li.remove());
+                            });
+                        });
                         mainView.style.display = 'block';
                         editView.style.display = 'none';
                         editButton.textContent = '✎';
