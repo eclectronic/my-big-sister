@@ -102,6 +102,6 @@ def profile(request):
         
         user.save()
         messages.success(request, 'Profile updated successfully!')
-        return redirect('profile')
+        return redirect('home')
         
     return render(request, 'accounts/profile.html')
