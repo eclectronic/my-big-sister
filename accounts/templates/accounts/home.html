@@ -119,11 +119,18 @@
                     const mainView = document.getElementById('taskMainView');
                     const editView = document.getElementById('taskEditView');
                     const editButton = document.getElementById('editButton');
+
+                    editButton.style.fontSize = '24px';
+                    editButton.style.padding = '4px 8px';
+
                     if (mainView.style.display === 'none') {
                         // Switching back to main view - handle deletions
                         const deletedItems = document.querySelectorAll('#taskEditList li.deleted');
                         deletedItems.forEach(item => {
+                            if (!item) return;
                             const taskId = item.dataset.taskId;
+                            if (!taskId) return;
+                            
                             fetch(`/delete-task/${taskId}/`, {
                                 method: 'POST',
                                 headers: {
@@ -131,16 +138,20 @@
                                 }
                             }).then(() => {
                                 // Remove from both views
-                                document.querySelectorAll(`li[data-task-id="${taskId}"]`).forEach(li => li.remove());
+                                document.querySelectorAll(`li[data-task-id="${taskId}"]`).forEach(li => {
+                                    if (li && li.parentNode) {
+                                        li.parentNode.removeChild(li);
+                                    }
+                                });
                             });
                         });
                         mainView.style.display = 'block';
                         editView.style.display = 'none';
-                        editButton.textContent = '✎';
+                        editButton.textContent = '📝';
                     } else {
                         mainView.style.display = 'none';
                         editView.style.display = 'block';
-                        editButton.textContent = '✓';
+                        editButton.textContent = '✅';
                     }
                 }
 
