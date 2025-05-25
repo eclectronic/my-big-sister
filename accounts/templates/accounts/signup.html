@@ -2,17 +2,21 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h2>Sign Up</h2>
-<form method="post">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button type="submit">Sign Up</button>
-</form>
+<div class="card" style="grid-column: span 3; max-width: 400px; margin: 0 auto;">
+    <h2>Sign Up</h2>
+    <form method="post" style="display: flex; flex-direction: column; gap: 15px;">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" style="background: #ff69b4; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer;">Sign Up</button>
+    </form>
 
-<div class="social-auth">
-  <h3>Or sign up with:</h3>
-  <a href="{% provider_login_url 'google' %}">Google</a>
-  <a href="{% provider_login_url 'apple' %}">Apple</a>
-  <a href="{% provider_login_url 'facebook' %}">Facebook</a>
+    <div style="margin-top: 20px; text-align: center;">
+        <h3>Or sign up with:</h3>
+        <div style="display: flex; gap: 10px; justify-content: center; margin-top: 10px;">
+            <a href="{% provider_login_url 'google' %}" style="background: #4285f4; color: white; padding: 8px 15px; border-radius: 5px; text-decoration: none;">Google</a>
+            <a href="{% provider_login_url 'apple' %}" style="background: #000; color: white; padding: 8px 15px; border-radius: 5px; text-decoration: none;">Apple</a>
+            <a href="{% provider_login_url 'facebook' %}" style="background: #3b5998; color: white; padding: 8px 15px; border-radius: 5px; text-decoration: none;">Facebook</a>
+        </div>
+    </div>
 </div>
 {% endblock %}
