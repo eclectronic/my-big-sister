@@ -1,5 +1,6 @@
 
 {% extends "base.html" %}
+{% load widget_tweaks %}
 
 {% block content %}
 <div class="header">My Big Sister</div>
@@ -8,28 +9,28 @@
         <h1>Create Your Account</h1>
         <p style="font-size: 1.2em; margin: 20px 0;">Join us to keep track of your tasks, appointments, and important information!</p>
         
-        <div style="max-width: 400px; margin: 30px auto; padding: 20px; background: white; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
-            <form method="post" style="display: flex; flex-direction: column; gap: 15px;">
+        <div style="display: flex; gap: 20px; justify-content: center; margin: 30px 0;">
+            <form method="post" style="width: 100%; max-width: 400px;">
                 {% csrf_token %}
                 {% for field in form %}
-                <div style="text-align: left;">
+                <div style="text-align: left; margin-bottom: 15px;">
                     <label for="{{ field.id_for_label }}" style="display: block; margin-bottom: 5px; color: #666;">{{ field.label }}</label>
-                    {{ field|add_class:"form-control"|attr:"style:width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ddd; border-radius: 4px;" }}
+                    {{ field|add_class:"form-control"|attr:"style:width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; margin-top: 5px;" }}
                     {% if field.errors %}
                     <small style="color: red;">{{ field.errors|join:", " }}</small>
                     {% endif %}
                 </div>
                 {% endfor %}
-                <button type="submit" style="background: #ff69b4; color: white; border: none; padding: 12px; border-radius: 5px; cursor: pointer; font-weight: bold; margin-top: 10px;">Sign Up</button>
+                <button type="submit" style="background: #4285f4; color: white; padding: 12px 30px; border-radius: 5px; border: none; font-weight: bold; cursor: pointer; width: 100%; margin-top: 20px;">Sign Up</button>
             </form>
+        </div>
 
-            <div style="margin-top: 20px; text-align: center;">
-                <h3 style="color: #666;">Or sign up with:</h3>
-                <div style="display: flex; gap: 10px; justify-content: center; margin-top: 10px;">
-                    <a href="{% provider_login_url 'google' %}" style="background: #4285f4; color: white; padding: 8px 15px; border-radius: 5px; text-decoration: none;">Google</a>
-                    <a href="{% provider_login_url 'apple' %}" style="background: #000; color: white; padding: 8px 15px; border-radius: 5px; text-decoration: none;">Apple</a>
-                    <a href="{% provider_login_url 'facebook' %}" style="background: #3b5998; color: white; padding: 8px 15px; border-radius: 5px; text-decoration: none;">Facebook</a>
-                </div>
+        <div style="margin-top: 20px;">
+            <h3 style="color: #666;">Or sign up with:</h3>
+            <div style="display: flex; gap: 10px; justify-content: center; margin-top: 10px;">
+                <a href="{% provider_login_url 'google' %}" style="background: #4285f4; color: white; padding: 12px 30px; border-radius: 5px; text-decoration: none; font-weight: bold;">Google</a>
+                <a href="{% provider_login_url 'apple' %}" style="background: #000; color: white; padding: 12px 30px; border-radius: 5px; text-decoration: none; font-weight: bold;">Apple</a>
+                <a href="{% provider_login_url 'facebook' %}" style="background: #3b5998; color: white; padding: 12px 30px; border-radius: 5px; text-decoration: none; font-weight: bold;">Facebook</a>
             </div>
         </div>
     </div>
