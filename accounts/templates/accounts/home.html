@@ -180,6 +180,12 @@
                             'X-CSRFToken': getCookie('csrftoken')
                         },
                         body: `title=${encodeURIComponent(newTitle)}`
+                    }).then(() => {
+                        // Update text in main view
+                        const mainViewText = document.querySelector(`#taskList li[data-task-id="${taskId}"] .task-text`);
+                        if (mainViewText) {
+                            mainViewText.textContent = newTitle;
+                        }
                     });
                 }
                 function toggleRecurring(taskId) {
