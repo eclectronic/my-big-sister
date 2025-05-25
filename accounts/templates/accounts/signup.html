@@ -14,7 +14,7 @@
                 {% for field in form %}
                 <div style="text-align: left;">
                     <label for="{{ field.id_for_label }}" style="display: block; margin-bottom: 5px; color: #666;">{{ field.label }}</label>
-                    {{ field }}
+                    {{ field|add_class:"form-control"|attr:"style:width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ddd; border-radius: 4px;" }}
                     {% if field.errors %}
                     <small style="color: red;">{{ field.errors|join:", " }}</small>
                     {% endif %}
