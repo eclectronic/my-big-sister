@@ -241,15 +241,30 @@
                 }
 
                 function toggleTask(taskId, checkbox) {
-                    fetch(`/toggle-task/${taskId}/`, {
-                        method: 'POST',
-                        headers: {
-                            'X-CSRFToken': getCookie('csrftoken')
-                        }
-                    }).then(() => {
-                        const textSpan = checkbox.nextElementSibling;
-                        textSpan.classList.toggle('completed');
-                    });
+                    const listItem = checkbox.closest('li');
+                    if (listItem && listItem.classList.contains('deleted')) {
+                        fetch(`/delete-task/${taskId}/`, {
+                            method: 'POST',
+                            headers: {
+                                'X-CSRFToken': getCookie('csrftoken')
+                            }
+                        }).then(() => {
+                            // Remove from both views
+                            document.querySelectorAll(`li[data-task-id="${taskId}"]`).forEach(item => {
+                                item.remove();
+                            });
+                        });
+                    } else {
+                        fetch(`/toggle-task/${taskId}/`, {
+                            method: 'POST',
+                            headers: {
+                                'X-CSRFToken': getCookie('csrftoken')
+                            }
+                        }).then(() => {
+                            const textSpan = checkbox.nextElementSibling;
+                            textSpan.classList.toggle('completed');
+                        });
+                    }
                 }
 
                 // Add CSS for completed tasks
