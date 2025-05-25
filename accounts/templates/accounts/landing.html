@@ -18,7 +18,7 @@
                 <div class="modal-content" style="background: white; padding: 20px; border-radius: 10px; width: 90%; max-width: 400px; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
                     <span class="close" onclick="closeLoginModal()" style="position: absolute; right: 20px; top: 10px; font-size: 24px; cursor: pointer;">&times;</span>
                     <h2>Log In</h2>
-                    <form method="post" action="{% url 'account_login' %}" style="display: flex; flex-direction: column; gap: 15px;">
+                    <form method="post" action="/" style="display: flex; flex-direction: column; gap: 15px;">
                         {% csrf_token %}
                         <div>
                             <label for="id_login">Email:</label>

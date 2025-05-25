@@ -14,9 +14,20 @@ def reset_recurring_tasks():
         task.last_reset = today
         task.save()
 
+from django.contrib.auth import login, authenticate
+
 def landing(request):
     if request.user.is_authenticated:
         return redirect('home')
+    
+    if request.method == 'POST':
+        username = request.POST.get('login')
+        password = request.POST.get('password')
+        user = authenticate(request, username=username, password=password)
+        if user:
+            login(request, user)
+            return redirect('home')
+        
     return render(request, 'accounts/landing.html')
 
 @login_required
