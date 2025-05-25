@@ -295,6 +295,24 @@
                         color: #666;
                     }
 
+                .delete-task {
+                    background: #ff4444;
+                    color: white;
+                    border: none;
+                    border-radius: 50%;
+                    width: 24px;
+                    height: 24px;
+                    line-height: 24px;
+                    font-size: 16px;
+                    cursor: pointer;
+                    padding: 0;
+                    margin-left: 8px;
+                }
+
+                .delete-task:hover {
+                    background: #ff0000;
+                }
+
                 li.deleted {
                     text-decoration: line-through;
                 }
@@ -309,7 +327,7 @@
                     const editLi = document.querySelector(`#taskEditList li[data-task-id="${taskId}"]`);
                     const mainLi = document.querySelector(`#taskList li[data-task-id="${taskId}"]`);
                     const deleteButton = document.querySelector(`#taskEditList li[data-task-id="${taskId}"] .delete-task`);
-                    
+
                     if (editLi.classList.contains('deleted')) {
                         // Undelete
                         editLi.classList.remove('deleted');
