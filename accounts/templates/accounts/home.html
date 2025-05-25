@@ -410,14 +410,137 @@
 
         <div class="card when-is">
             <h2>When is...</h2>
-            <ul class="checkbox-list">
-                <li>Girl Scouts Gold Proposal review</li>
-                <li>• Today - 6:50pm</li>
-                <li>See Zora, Dylan, and Sam</li>
-                <li>• Tomorrow - 3pm</li>
-                <li>Bjorn's birthday</li>
-                <li>• Next Monday</li>
-            </ul>
+            <div id="eventMainView">
+                <ul class="event-list">
+                    <li>Girl Scouts Gold Proposal review</li>
+                    <li>• Today - 6:50pm</li>
+                    <li>See Zora, Dylan, and Sam</li>
+                    <li>• Tomorrow - 3pm</li>
+                    <li>Bjorn's birthday</li>
+                    <li>• Next Monday</li>
+                </ul>
+                <button class="edit-button" onclick="toggleEventEditMode()" id="eventEditButton">Edit</button>
+            </div>
+            <div id="eventEditView" style="display: none;">
+                <div class="event-input">
+                    <input type="text" id="newEvent" placeholder="Add new event..." onkeypress="if(event.key === 'Enter') addEvent()">
+                    <input type="text" id="newEventTime" placeholder="Add time/date..." onkeypress="if(event.key === 'Enter') addEvent()">
+                    <button onclick="addEvent()">Add</button>
+                </div>
+                <ul class="event-list" id="eventEditList">
+                    <li draggable="true">
+                        <span class="drag-handle">⋮⋮</span>
+                        <span class="editable-text" onclick="makeEventEditable(this)">Girl Scouts Gold Proposal review</span>
+                        <span class="editable-text time" onclick="makeEventEditable(this)">Today - 6:50pm</span>
+                        <button class="delete-event" onclick="deleteEvent(this)">×</button>
+                    </li>
+                    <li draggable="true">
+                        <span class="drag-handle">⋮⋮</span>
+                        <span class="editable-text" onclick="makeEventEditable(this)">See Zora, Dylan, and Sam</span>
+                        <span class="editable-text time" onclick="makeEventEditable(this)">Tomorrow - 3pm</span>
+                        <button class="delete-event" onclick="deleteEvent(this)">×</button>
+                    </li>
+                    <li draggable="true">
+                        <span class="drag-handle">⋮⋮</span>
+                        <span class="editable-text" onclick="makeEventEditable(this)">Bjorn's birthday</span>
+                        <span class="editable-text time" onclick="makeEventEditable(this)">Next Monday</span>
+                        <button class="delete-event" onclick="deleteEvent(this)">×</button>
+                    </li>
+                </ul>
+                <button class="ok-button" onclick="toggleEventEditMode()">OK</button>
+            </div>
+            <style>
+                .event-input {
+                    display: flex;
+                    gap: 8px;
+                    margin-bottom: 16px;
+                }
+                .event-input input[type="text"] {
+                    flex: 1;
+                    padding: 8px;
+                }
+                .event-list li {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    margin: 10px 0;
+                }
+                .delete-event {
+                    background: #ff4444;
+                    color: white;
+                    border: none;
+                    border-radius: 50%;
+                    width: 24px;
+                    height: 24px;
+                    line-height: 24px;
+                    font-size: 16px;
+                    cursor: pointer;
+                    padding: 0;
+                }
+                .time {
+                    color: #666;
+                    font-size: 0.9em;
+                }
+            </style>
+            <script>
+                function toggleEventEditMode() {
+                    const mainView = document.getElementById('eventMainView');
+                    const editView = document.getElementById('eventEditView');
+                    const editButton = document.getElementById('eventEditButton');
+
+                    if (editView.style.display === 'none') {
+                        mainView.style.display = 'none';
+                        editView.style.display = 'block';
+                        editButton.textContent = 'OK';
+                    } else {
+                        mainView.style.display = 'block';
+                        editView.style.display = 'none';
+                        editButton.textContent = 'Edit';
+                    }
+                }
+
+                function makeEventEditable(element) {
+                    const text = element.textContent;
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.value = text;
+                    input.style.width = '100%';
+                    input.onblur = function() {
+                        element.textContent = this.value;
+                        element.style.display = '';
+                        this.remove();
+                    };
+                    element.style.display = 'none';
+                    element.parentNode.insertBefore(input, element);
+                    input.focus();
+                }
+
+                function addEvent() {
+                    const eventInput = document.getElementById('newEvent');
+                    const timeInput = document.getElementById('newEventTime');
+                    const event = eventInput.value.trim();
+                    const time = timeInput.value.trim();
+
+                    if (!event || !time) return;
+
+                    const li = document.createElement('li');
+                    li.draggable = true;
+                    li.innerHTML = `
+                        <span class="drag-handle">⋮⋮</span>
+                        <span class="editable-text" onclick="makeEventEditable(this)">${event}</span>
+                        <span class="editable-text time" onclick="makeEventEditable(this)">${time}</span>
+                        <button class="delete-event" onclick="deleteEvent(this)">×</button>
+                    `;
+
+                    document.getElementById('eventEditList').appendChild(li);
+                    eventInput.value = '';
+                    timeInput.value = '';
+                }
+
+                function deleteEvent(button) {
+                    button.closest('li').remove();
+                }
+            </script>
         </div>
 
         <div class="card where-is">
