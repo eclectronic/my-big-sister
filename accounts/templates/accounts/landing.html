@@ -20,17 +20,17 @@
                         {% csrf_token %}
                         <div>
                             <label for="id_login">Email:</label>
-                            <input type="email" name="login" id="id_login" style="width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ddd; border-radius: 4px;">
+                            <input type="email" name="login" id="id_login" style="width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ddd; border-radius: 4px;">
                         </div>
-                        <div>
+                        <div style="margin-top: 15px;">
                             <label for="id_password">Password:</label>
-                            <input type="password" name="password" id="id_password" style="width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ddd; border-radius: 4px;">
+                            <input type="password" name="password" id="id_password" style="width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ddd; border-radius: 4px;">
                         </div>
                         {% if error_message %}
-                        <div style="color: red; margin: 10px 0;">{{ error_message }}</div>
+                        <div style="color: #ff4444; margin: 15px 0; padding: 10px; background: #ffebee; border-radius: 4px;">{{ error_message }}</div>
                         {% endif %}
-                        <button type="submit" style="background: #ff69b4; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer;">Log In</button>
-                        <div style="margin-top: 15px;">
+                        <button type="submit" style="background: #ff69b4; color: white; border: none; padding: 12px; border-radius: 5px; cursor: pointer; width: 100%; margin-top: 20px; font-weight: bold;">Log In</button>
+                        <div style="margin-top: 15px; text-align: center;">
                             <a href="{% url 'account_reset_password' %}" style="color: #4285f4; text-decoration: none;">Forgot Password?</a>
                         </div>
                     </form>
