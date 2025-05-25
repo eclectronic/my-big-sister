@@ -1,6 +1,7 @@
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages
 from django.http import JsonResponse
 from django.utils import timezone
 from datetime import date
@@ -87,3 +88,20 @@ def update_task(request, task_id):
         task.save()
         return JsonResponse({'status': 'success'})
     return JsonResponse({'error': 'Invalid request'}, status=400)
+@login_required
+def profile(request):
+    if request.method == 'POST':
+        user = request.user
+        email = request.POST.get('email')
+        username = request.POST.get('username')
+        
+        if email:
+            user.email = email
+        if username:
+            user.username = username
+        
+        user.save()
+        messages.success(request, 'Profile updated successfully!')
+        return redirect('profile')
+        
+    return render(request, 'accounts/profile.html')
