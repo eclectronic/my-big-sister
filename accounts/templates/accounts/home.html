@@ -74,6 +74,21 @@
                     .recurring-toggle input:checked + .task-icon {
                         opacity: 1;
                     }
+
+                    .ok-button {
+                        background-color: #4CAF50; /* Green */
+                        border: none;
+                        color: white;
+                        padding: 10px 20px;
+                        text-align: center;
+                        text-decoration: none;
+                        display: inline-block;
+                        font-size: 16px;
+                        margin: 4px 2px;
+                        cursor: pointer;
+                        border-radius: 5px;
+                    }
+
                 </style>
                 <script>
                     const taskList = document.getElementById('taskEditList');
@@ -130,7 +145,7 @@
                             if (!item) return;
                             const taskId = item.dataset.taskId;
                             if (!taskId) return;
-                            
+
                             fetch(`/delete-task/${taskId}/`, {
                                 method: 'POST',
                                 headers: {
@@ -363,6 +378,14 @@
                     let parts = value.split(`; ${name}=`);
                     if (parts.length === 2) return parts.pop().split(';').shift();
                 }
+
+                // Add OK button to the end of edit view
+                const editView = document.getElementById('taskEditView');
+                const okButton = document.createElement('button');
+                okButton.className = 'ok-button';
+                okButton.textContent = 'OK';
+                okButton.onclick = toggleEditMode;
+                editView.appendChild(okButton);
             </script>
         </div>
 
