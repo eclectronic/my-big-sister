@@ -40,21 +40,71 @@
             <script>
                 function openLoginModal() {
                     document.getElementById('loginModal').style.display = 'block';
+                    document.getElementById('signupModal').style.display = 'none';
                 }
 
                 function closeLoginModal() {
                     document.getElementById('loginModal').style.display = 'none';
                 }
 
-                // Close modal when clicking outside
+                function openSignupModal() {
+                    document.getElementById('signupModal').style.display = 'block';
+                    document.getElementById('loginModal').style.display = 'none';
+                }
+
+                function closeSignupModal() {
+                    document.getElementById('signupModal').style.display = 'none';
+                }
+
+                // Close modals when clicking outside
                 window.onclick = function(event) {
-                    var modal = document.getElementById('loginModal');
-                    if (event.target == modal) {
-                        modal.style.display = 'none';
+                    var loginModal = document.getElementById('loginModal');
+                    var signupModal = document.getElementById('signupModal');
+                    if (event.target == loginModal) {
+                        loginModal.style.display = 'none';
+                    }
+                    if (event.target == signupModal) {
+                        signupModal.style.display = 'none';
                     }
                 }
             </script>
-            <a href="{% url 'account_signup' %}" style="background: #4285f4; color: white; padding: 12px 30px; border-radius: 5px; text-decoration: none; font-weight: bold;">Sign Up</a>
+            <button onclick="openSignupModal()" style="background: #4285f4; color: white; padding: 12px 30px; border-radius: 5px; border: none; font-weight: bold; cursor: pointer;">Sign Up</button>
+
+            <!-- Signup Modal -->
+            <div id="signupModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000;">
+                <div class="modal-content" style="background: white; padding: 20px; border-radius: 10px; width: 90%; max-width: 400px; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                    <span class="close" onclick="closeSignupModal()" style="position: absolute; right: 20px; top: 10px; font-size: 24px; cursor: pointer;">&times;</span>
+                    <h2>Sign Up</h2>
+                    <form method="post" action="{% url 'account_signup' %}" style="display: flex; flex-direction: column; gap: 15px;">
+                        {% csrf_token %}
+                        <div>
+                            <label for="id_email">Email:</label>
+                            <input type="email" name="email" id="id_email" style="width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ddd; border-radius: 4px;">
+                        </div>
+                        <div>
+                            <label for="id_username">Username:</label>
+                            <input type="text" name="username" id="id_username" style="width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ddd; border-radius: 4px;">
+                        </div>
+                        <div>
+                            <label for="id_password1">Password:</label>
+                            <input type="password" name="password1" id="id_password1" style="width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ddd; border-radius: 4px;">
+                        </div>
+                        <div>
+                            <label for="id_password2">Confirm Password:</label>
+                            <input type="password" name="password2" id="id_password2" style="width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ddd; border-radius: 4px;">
+                        </div>
+                        <button type="submit" style="background: #ff69b4; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer;">Create Account</button>
+                    </form>
+                    <div style="margin-top: 20px; text-align: center;">
+                        <h3>Or sign up with:</h3>
+                        <div style="display: flex; gap: 10px; justify-content: center; margin-top: 10px;">
+                            <a href="{% provider_login_url 'google' %}" style="background: #4285f4; color: white; padding: 8px 15px; border-radius: 5px; text-decoration: none;">Google</a>
+                            <a href="{% provider_login_url 'apple' %}" style="background: #000; color: white; padding: 8px 15px; border-radius: 5px; text-decoration: none;">Apple</a>
+                            <a href="{% provider_login_url 'facebook' %}" style="background: #3b5998; color: white; padding: 8px 15px; border-radius: 5px; text-decoration: none;">Facebook</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
         {% endif %}
     </div>
