@@ -1,0 +1,49 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="header">My Big Sister</div>
+<div class="dashboard">
+    <div class="card" style="grid-column: span 3; text-align: center;">
+        <h1>Your Personal Life Assistant</h1>
+        <p style="font-size: 1.2em; margin: 20px 0;">Keep track of your tasks, appointments, and important information - all in one place!</p>
+        
+        {% if not user.is_authenticated %}
+        <div style="display: flex; gap: 20px; justify-content: center; margin: 30px 0;">
+            <a href="{% url 'account_login' %}" style="background: #ff69b4; color: white; padding: 12px 30px; border-radius: 5px; text-decoration: none; font-weight: bold;">Log In</a>
+            <a href="{% url 'account_signup' %}" style="background: #4285f4; color: white; padding: 12px 30px; border-radius: 5px; text-decoration: none; font-weight: bold;">Sign Up</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="card did-i">
+        <h2>Track Daily Tasks</h2>
+        <p>Never forget important tasks with our smart checklist system</p>
+        <ul class="checkbox-list">
+            <li>✓ Create recurring reminders</li>
+            <li>✓ Track one-time tasks</li>
+            <li>✓ Edit and organize your lists</li>
+        </ul>
+    </div>
+
+    <div class="card when-is">
+        <h2>Manage Events</h2>
+        <p>Keep track of important dates and appointments</p>
+        <ul class="checkbox-list">
+            <li>✓ Track upcoming events</li>
+            <li>✓ Get reminders</li>
+            <li>✓ Never miss important dates</li>
+        </ul>
+    </div>
+
+    <div class="card where-is">
+        <h2>Quick Access Links</h2>
+        <p>Store and organize important links in one place</p>
+        <ul class="link-list">
+            <li>✓ School resources</li>
+            <li>✓ Important documents</li>
+            <li>✓ Frequently used websites</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

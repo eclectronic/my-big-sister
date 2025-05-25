@@ -14,6 +14,11 @@ def reset_recurring_tasks():
         task.last_reset = today
         task.save()
 
+def landing(request):
+    if request.user.is_authenticated:
+        return redirect('home')
+    return render(request, 'accounts/landing.html')
+
 @login_required
 def home(request):
     reset_recurring_tasks()
