@@ -6,11 +6,11 @@
 {% block content %}
 <div class="header">My Big Sister</div>
 <div class="dashboard">
-    <div class="card" style="grid-column: span 3; text-align: center; background: white;">
+    <div class="card" style="grid-column: span 3; text-align: center;">
         <h1>Create Your Account</h1>
         <p style="font-size: 1.2em; margin: 20px 0;">Join us to keep track of your tasks, appointments, and important information!</p>
         
-        <div class="card" style="max-width: 500px; margin: 30px auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+        <div style="max-width: 500px; margin: 30px auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
             <form method="post">
                 {% csrf_token %}
                 {% for field in form %}
