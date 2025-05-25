@@ -67,7 +67,47 @@
     <div class="auth-controls">
         {% if user.is_authenticated %}
             <span style="color: white;">Welcome, {{ user.username }}</span>
-            <a href="{% url 'account_logout' %}">Logout</a>
+            <a href="#" onclick="openLogoutModal()">Logout</a>
+            
+            <!-- Logout Modal -->
+            <div id="logoutModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000;">
+                <div class="modal-content" style="background: white; padding: 20px; border-radius: 10px; width: 90%; max-width: 400px; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                    <h2>Confirm Logout</h2>
+                    <p>Are you sure you want to log out?</p>
+                    <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                        <button onclick="closeLogoutModal()" style="padding: 8px 16px; border-radius: 5px; border: 1px solid #ddd; background: white; cursor: pointer;">Cancel</button>
+                        <button onclick="confirmLogout()" style="padding: 8px 16px; border-radius: 5px; border: none; background: #ff69b4; color: white; cursor: pointer;">Logout</button>
+                    </div>
+                </div>
+            </div>
+
+            <script>
+                function openLogoutModal() {
+                    document.getElementById('logoutModal').style.display = 'block';
+                }
+
+                function closeLogoutModal() {
+                    document.getElementById('logoutModal').style.display = 'none';
+                }
+
+                function confirmLogout() {
+                    window.location.href = "{% url 'landing' %}";
+                    fetch("{% url 'account_logout' %}", {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': document.cookie.split('csrftoken=')[1].split(';')[0]
+                        }
+                    });
+                }
+
+                // Close modal when clicking outside
+                window.onclick = function(event) {
+                    var modal = document.getElementById('logoutModal');
+                    if (event.target == modal) {
+                        modal.style.display = 'none';
+                    }
+                }
+            </script>
         {% else %}
             <a href="{% url 'account_login' %}">Login</a>
             <a href="{% url 'account_signup' %}">Sign Up</a>
