@@ -309,6 +309,14 @@ socialaccount = ["pyjwt[crypto] (>=2.0,<3)", "requests (>=2.0.0,<3)", "requests-
 steam = ["python3-openid (>=3.0.8,<4)"]
 
 [[package]]
+name = "django-widget-tweaks"
+version = "1.5.0"
+description = "Tweak the form field rendering in templates, not in python-level form definitions."
+optional = false
+python-versions = "*"
+files = []
+
+[[package]]
 name = "idna"
 version = "3.10"
 description = "Internationalized Domain Names in Applications (IDNA)"
@@ -432,4 +440,4 @@ zstd = ["zstandard (>=0.18.0)"]
 [metadata]
 lock-version = "2.0"
 python-versions = "^3.10"
-content-hash = "5b62dafbbb402695dbdd8ac23b49a693a03b5b1f1511d098152b5e937f126ab7"
+content-hash = "adef2e9a38301c73bd12ceb0725c46e7d62ab117eb663e5976bf0f826b7efeb3"
