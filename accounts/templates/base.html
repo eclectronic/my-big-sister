@@ -91,12 +91,14 @@
                 }
 
                 function confirmLogout() {
-                    window.location.href = "{% url 'landing' %}";
                     fetch("{% url 'account_logout' %}", {
                         method: 'POST',
                         headers: {
                             'X-CSRFToken': document.cookie.split('csrftoken=')[1].split(';')[0]
-                        }
+                        },
+                        redirect: 'follow'
+                    }).then(() => {
+                        window.location.href = "{% url 'landing' %}";
                     });
                 }
 
