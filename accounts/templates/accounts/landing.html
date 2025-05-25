@@ -16,7 +16,7 @@
                 <div class="modal-content" style="background: white; padding: 20px; border-radius: 10px; width: 90%; max-width: 400px; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
                     <span class="close" onclick="closeLoginModal()" style="position: absolute; right: 20px; top: 10px; font-size: 24px; cursor: pointer;">&times;</span>
                     <h2>Log In</h2>
-                    <form method="post" action="/" style="display: flex; flex-direction: column; gap: 15px;">
+                    <form id="loginForm" method="post" action="/" style="display: flex; flex-direction: column; gap: 15px;" onsubmit="handleLogin(event)">
                         {% csrf_token %}
                         <div>
                             <label for="id_login">Email:</label>
@@ -26,6 +26,7 @@
                             <label for="id_password">Password:</label>
                             <input type="password" name="password" id="id_password" style="width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ddd; border-radius: 4px;">
                         </div>
+                        <div id="loginError" style="color: #ff4444; margin: 15px 0; padding: 10px; background: #ffebee; border-radius: 4px; display: none;"></div>
                         {% if error_message %}
                         <div style="color: #ff4444; margin: 15px 0; padding: 10px; background: #ffebee; border-radius: 4px;">{{ error_message }}</div>
                         {% endif %}
@@ -69,6 +70,36 @@
                     }
                     if (event.target == signupModal) {
                         signupModal.style.display = 'none';
+                    }
+                }
+
+                async function handleLogin(event) {
+                    event.preventDefault();
+                    const form = event.target;
+                    const formData = new FormData(form);
+                    
+                    try {
+                        const response = await fetch('/', {
+                            method: 'POST',
+                            body: formData,
+                            headers: {
+                                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                            }
+                        });
+                        
+                        if (response.redirected) {
+                            window.location.href = response.url;
+                        } else {
+                            const html = await response.text();
+                            const errorMatch = html.match(/<div style="color: #ff4444[^>]*>([^<]+)<\/div>/);
+                            if (errorMatch) {
+                                const errorDiv = document.getElementById('loginError');
+                                errorDiv.textContent = errorMatch[1];
+                                errorDiv.style.display = 'block';
+                            }
+                        }
+                    } catch (error) {
+                        console.error('Login error:', error);
                     }
                 }
             </script>
