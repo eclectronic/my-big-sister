@@ -4,7 +4,7 @@
     <div class="header">My Big Sister</div>
     <div class="dashboard">
         <div class="card did-i">
-            <h2>Did I... <button class="edit-toggle" onclick="toggleEditMode()" id="editButton">✎</button></h2>
+            <h2>Did I...</h2>
             <div id="taskMainView">
                 <ul class="checkbox-list" id="taskList">
                     {% for task in tasks %}
@@ -17,6 +17,7 @@
                     </li>
                     {% endfor %}
                 </ul>
+                <button class="edit-button" onclick="toggleEditMode()" id="editButton">Edit</button>
             </div>
             <div id="taskEditView" style="display: none;">
                 <div class="task-input">
@@ -73,6 +74,24 @@
                     }
                     .recurring-toggle input:checked + .task-icon {
                         opacity: 1;
+                    }
+
+                    .edit-button, .ok-button {
+                        background-color: #4CAF50;
+                        border: none;
+                        color: white;
+                        padding: 10px 20px;
+                        text-align: center;
+                        text-decoration: none;
+                        display: inline-block;
+                        font-size: 16px;
+                        margin: 4px 2px;
+                        cursor: pointer;
+                        border-radius: 5px;
+                    }
+
+                    .edit-button {
+                        background-color: #2196F3;
                     }
 
                     .ok-button {
