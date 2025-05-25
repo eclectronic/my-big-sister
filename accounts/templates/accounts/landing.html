@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block content %}
@@ -7,7 +6,7 @@
     <div class="card" style="grid-column: span 3; text-align: center;">
         <h1>Your Personal Life Assistant</h1>
         <p style="font-size: 1.2em; margin: 20px 0;">Keep track of your tasks, appointments, and important information - all in one place!</p>
-        
+
         {% if not user.is_authenticated %}
         <div style="display: flex; gap: 20px; justify-content: center; margin: 30px 0;">
             <button onclick="openLoginModal()" style="background: #ff69b4; color: white; padding: 12px 30px; border-radius: 5px; border: none; font-weight: bold; cursor: pointer;">Log In</button>
@@ -27,7 +26,13 @@
                             <label for="id_password">Password:</label>
                             <input type="password" name="password" id="id_password" style="width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ddd; border-radius: 4px;">
                         </div>
+                        {% if error_message %}
+                        <div style="color: red; margin: 10px 0;">{{ error_message }}</div>
+                        {% endif %}
                         <button type="submit" style="background: #ff69b4; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer;">Log In</button>
+                        <div style="margin-top: 15px;">
+                            <a href="{% url 'account_reset_password' %}" style="color: #4285f4; text-decoration: none;">Forgot Password?</a>
+                        </div>
                     </form>
                     <div style="margin-top: 20px; text-align: center;">
                         <h3>Or log in with:</h3>

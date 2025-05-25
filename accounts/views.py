@@ -21,6 +21,7 @@ def landing(request):
     if request.user.is_authenticated:
         return redirect('home')
     
+    error_message = None
     if request.method == 'POST':
         username = request.POST.get('login')
         password = request.POST.get('password')
@@ -28,8 +29,9 @@ def landing(request):
         if user:
             login(request, user)
             return redirect('home')
+        error_message = "Invalid username or password. Please try again."
         
-    return render(request, 'accounts/landing.html')
+    return render(request, 'accounts/landing.html', {'error_message': error_message})
 
 @login_required
 def home(request):
