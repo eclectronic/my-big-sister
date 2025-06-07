@@ -1,4 +1,3 @@
-
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
@@ -35,15 +34,12 @@ export class TaskService {
     return '';
   }
 
-  getTasks(): Observable<Task[]> {
-    return this.http.get<any>(`${this.apiUrl}/home/`, this.getHttpOptions()).pipe(
-      // Transform the response to extract tasks array
-      map((response: any) => response.tasks || [])
-    );
+  getTasks(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}home/`, this.getHttpOptions());
   }
 
-  createTask(task: Partial<Task>): Observable<Task> {
-    return this.http.post<Task>(`${this.apiUrl}/add-task/`, task, this.getHttpOptions());
+  createTask(task: any): Observable<Task> {
+    return this.http.post<Task>(`${this.apiUrl}add-task/`, task, this.getHttpOptions());
   }
 
   updateTask(taskId: number, task: Partial<Task>): Observable<Task> {
@@ -55,7 +51,7 @@ export class TaskService {
   }
 
   toggleTask(taskId: number): Observable<Task> {
-    return this.http.post<Task>(`${this.apiUrl}/toggle-task/${taskId}/`, {}, this.getHttpOptions());
+    return this.http.post<Task>(`${this.apiUrl}toggle-task/${taskId}/`, {}, this.getHttpOptions());
   }
 
   toggleRecurring(taskId: number): Observable<Task> {
