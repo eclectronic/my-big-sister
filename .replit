@@ -1,6 +1,6 @@
 run = ["python", "manage.py", "runserver", "0.0.0.0:3000"]
 entrypoint = "manage.py"
-modules = ["python-3.10:v18-20230807-322e88b"]
+modules = ["nodejs-20", "python-3.10:v18-20230807-322e88b"]
 
 hidden = [".pythonlibs"]
 
@@ -18,3 +18,7 @@ build = ["sh", "-c", "python manage.py collectstatic --noinput"]
 [[ports]]
 localPort = 3000
 externalPort = 80
+
+[[ports]]
+localPort = 4200
+externalPort = 4200
