@@ -26,7 +26,7 @@
                 {% endfor %}
             </ul>
             <div style="text-align: center; margin-top: 20px;">
-                <a href="{% url 'home' %}" class="ok-button">Done</a>
+                <button class="ok-button" onclick="handleDone()">Done</button>
             </div>
         </div>
     </div>
@@ -255,6 +255,35 @@
             const icon = checkbox.nextElementSibling;
             icon.textContent = checkbox.checked ? '🔄' : '①';
             icon.title = checkbox.checked ? 'Click to make this a one-time task' : 'Click to make this a recurring task';
+        }
+
+        function handleDone() {
+            const deletedItems = document.querySelectorAll('#taskEditList li.deleted');
+            const deletePromises = [];
+
+            deletedItems.forEach(item => {
+                const taskId = item.dataset.taskId;
+                const deletePromise = fetch(`/delete-task/${taskId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }
+                });
+                deletePromises.push(deletePromise);
+            });
+
+            if (deletePromises.length > 0) {
+                Promise.all(deletePromises)
+                    .then(() => {
+                        window.location.href = '{% url "home" %}';
+                    })
+                    .catch(error => {
+                        console.error('Error deleting tasks:', error);
+                        window.location.href = '{% url "home" %}';
+                    });
+            } else {
+                window.location.href = '{% url "home" %}';
+            }
         }
 
         function getCookie(name) {
