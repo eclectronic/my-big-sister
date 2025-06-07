@@ -424,9 +424,12 @@
             <div id="eventEditView" style="display: none;">
                 <div class="event-input">
                     <input type="text" id="newEvent" placeholder="Add new event..." onkeypress="if(event.key === 'Enter') addEvent()">
-                    <input type="text" id="newEventTime" placeholder="Add time/date..." onkeypress="if(event.key === 'Enter') addEvent()">
+                    <div class="datetime-inputs">
+                        <input type="date" id="newEventDate" onkeypress="if(event.key === 'Enter') addEvent()">
+                        <input type="time" id="newEventTime" onkeypress="if(event.key === 'Enter') addEvent()">
+                    </div>
                     <button onclick="addEvent()">Add</button>
-                </div>
+                </div></div>
                 <ul class="event-list" id="eventEditList">
                     <li draggable="true">
                         <span class="drag-handle">⋮⋮</span>
@@ -454,10 +457,22 @@
                     display: flex;
                     gap: 8px;
                     margin-bottom: 16px;
+                    align-items: center;
                 }
                 .event-input input[type="text"] {
-                    flex: 1;
+                    flex: 2;
                     padding: 8px;
+                }
+                .datetime-inputs {
+                    display: flex;
+                    gap: 4px;
+                    flex: 1;
+                }
+                .datetime-inputs input {
+                    padding: 8px;
+                    border: 1px solid #ddd;
+                    border-radius: 4px;
+                    font-size: 14px;
                 }
                 .event-list li {
                     display: flex;
@@ -501,39 +516,131 @@
 
                 function makeEventEditable(element) {
                     const text = element.textContent;
-                    const input = document.createElement('input');
-                    input.type = 'text';
-                    input.value = text;
-                    input.style.width = '100%';
-                    input.onblur = function() {
-                        element.textContent = this.value;
-                        element.style.display = '';
-                        this.remove();
-                    };
-                    element.style.display = 'none';
-                    element.parentNode.insertBefore(input, element);
-                    input.focus();
+                    
+                    if (element.classList.contains('time')) {
+                        // For time elements, create date/time inputs
+                        const container = document.createElement('div');
+                        container.style.display = 'flex';
+                        container.style.gap = '4px';
+                        
+                        const dateInput = document.createElement('input');
+                        dateInput.type = 'date';
+                        dateInput.style.padding = '4px';
+                        dateInput.style.border = '1px solid #ddd';
+                        dateInput.style.borderRadius = '4px';
+                        dateInput.style.fontSize = '12px';
+                        
+                        const timeInput = document.createElement('input');
+                        timeInput.type = 'time';
+                        timeInput.style.padding = '4px';
+                        timeInput.style.border = '1px solid #ddd';
+                        timeInput.style.borderRadius = '4px';
+                        timeInput.style.fontSize = '12px';
+                        
+                        // Try to parse existing text for date/time
+                        const dateTimeMatch = text.match(/(\w+day|\w+)\s*-?\s*(\d{1,2}:\d{2}(?:am|pm)?)/i);
+                        if (dateTimeMatch && dateTimeMatch[2]) {
+                            // Convert 12-hour to 24-hour format if needed
+                            let timeStr = dateTimeMatch[2].toLowerCase();
+                            if (timeStr.includes('pm') && !timeStr.startsWith('12')) {
+                                const hour = parseInt(timeStr.split(':')[0]) + 12;
+                                timeStr = hour + ':' + timeStr.split(':')[1].replace(/[ap]m/i, '');
+                            } else if (timeStr.includes('am') && timeStr.startsWith('12')) {
+                                timeStr = '00:' + timeStr.split(':')[1].replace(/[ap]m/i, '');
+                            } else {
+                                timeStr = timeStr.replace(/[ap]m/i, '');
+                            }
+                            timeInput.value = timeStr;
+                        }
+                        
+                        container.appendChild(dateInput);
+                        container.appendChild(timeInput);
+                        
+                        container.onblur = function(e) {
+                            // Only close if focus is leaving the container entirely
+                            setTimeout(() => {
+                                if (!container.contains(document.activeElement)) {
+                                    let newText = '';
+                                    if (dateInput.value) {
+                                        const date = new Date(dateInput.value);
+                                        const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+                                        const dayName = days[date.getDay()];
+                                        newText += dayName;
+                                    }
+                                    if (timeInput.value) {
+                                        if (newText) newText += ' - ';
+                                        // Convert 24-hour to 12-hour format
+                                        const [hours, minutes] = timeInput.value.split(':');
+                                        const hour12 = ((parseInt(hours) + 11) % 12 + 1);
+                                        const ampm = parseInt(hours) >= 12 ? 'pm' : 'am';
+                                        newText += `${hour12}:${minutes}${ampm}`;
+                                    }
+                                    element.textContent = newText || text;
+                                    element.style.display = '';
+                                    container.remove();
+                                }
+                            }, 100);
+                        };
+                        
+                        element.style.display = 'none';
+                        element.parentNode.insertBefore(container, element);
+                        dateInput.focus();
+                    } else {
+                        // For event title, use regular text input
+                        const input = document.createElement('input');
+                        input.type = 'text';
+                        input.value = text;
+                        input.style.width = '100%';
+                        input.onblur = function() {
+                            element.textContent = this.value;
+                            element.style.display = '';
+                            this.remove();
+                        };
+                        element.style.display = 'none';
+                        element.parentNode.insertBefore(input, element);
+                        input.focus();
+                    }
                 }
 
                 function addEvent() {
                     const eventInput = document.getElementById('newEvent');
+                    const dateInput = document.getElementById('newEventDate');
                     const timeInput = document.getElementById('newEventTime');
                     const event = eventInput.value.trim();
-                    const time = timeInput.value.trim();
+                    const dateValue = dateInput.value;
+                    const timeValue = timeInput.value;
 
-                    if (!event || !time) return;
+                    if (!event || (!dateValue && !timeValue)) return;
+
+                    // Format the date/time display
+                    let timeDisplay = '';
+                    if (dateValue) {
+                        const date = new Date(dateValue);
+                        const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+                        const dayName = days[date.getDay()];
+                        timeDisplay += dayName;
+                    }
+                    if (timeValue) {
+                        if (timeDisplay) timeDisplay += ' - ';
+                        // Convert 24-hour to 12-hour format
+                        const [hours, minutes] = timeValue.split(':');
+                        const hour12 = ((parseInt(hours) + 11) % 12 + 1);
+                        const ampm = parseInt(hours) >= 12 ? 'pm' : 'am';
+                        timeDisplay += `${hour12}:${minutes}${ampm}`;
+                    }
 
                     const li = document.createElement('li');
                     li.draggable = true;
                     li.innerHTML = `
                         <span class="drag-handle">⋮⋮</span>
                         <span class="editable-text" onclick="makeEventEditable(this)">${event}</span>
-                        <span class="editable-text time" onclick="makeEventEditable(this)">${time}</span>
+                        <span class="editable-text time" onclick="makeEventEditable(this)">${timeDisplay}</span>
                         <button class="delete-event" onclick="deleteEvent(this)">×</button>
                     `;
 
                     document.getElementById('eventEditList').appendChild(li);
                     eventInput.value = '';
+                    dateInput.value = '';
                     timeInput.value = '';
                 }
 
