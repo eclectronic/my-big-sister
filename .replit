@@ -1,6 +1,6 @@
 run = ["python", "manage.py", "runserver", "0.0.0.0:3000"]
 entrypoint = "manage.py"
-modules = ["nodejs-20", "python-3.10:v18-20230807-322e88b"]
+modules = ["python-3.10:v18-20230807-322e88b"]
 
 hidden = [".pythonlibs"]
 
@@ -18,32 +18,3 @@ build = ["sh", "-c", "python manage.py collectstatic --noinput"]
 [[ports]]
 localPort = 3000
 externalPort = 80
-
-[[ports]]
-localPort = 4200
-externalPort = 4200
-
-[workflows]
-runButton = "Full Stack App"
-
-[[workflows.workflow]]
-name = "Angular Frontend"
-author = 42983083
-mode = "sequential"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "cd frontend && ng serve --host 0.0.0.0 --port 4200 --disable-host-check"
-
-[[workflows.workflow]]
-name = "Full Stack App"
-author = 42983083
-mode = "parallel"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python manage.py runserver 0.0.0.0:3000"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "cd frontend && ng serve --host 0.0.0.0 --port 4200 --disable-host-check --ssr=false --proxy-config proxy.conf.json"

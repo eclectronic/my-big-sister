@@ -24,20 +24,6 @@ class TaskDetailView(generics.RetrieveUpdateDestroyAPIView):
     def get_queryset(self):
         return Task.objects.filter(user=self.request.user)
 
-@method_decorator(login_required, name='dispatch')
-class ToggleTaskView(generics.UpdateAPIView):
-    serializer_class = TaskSerializer
-    
-    def get_queryset(self):
-        return Task.objects.filter(user=self.request.user)
-    
-    def patch(self, request, *args, **kwargs):
-        task = self.get_object()
-        task.completed = not task.completed
-        task.save()
-        serializer = TaskSerializer(task)
-        return Response(serializer.data)
-
 @api_view(['POST'])
 def toggle_task(request, task_id):
     try:

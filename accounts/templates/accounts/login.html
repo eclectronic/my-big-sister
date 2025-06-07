@@ -1,0 +1,27 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="header">My Big Sister</div>
+<div class="dashboard">
+    <div class="card" style="grid-column: span 3; text-align: center;">
+        <h1>Log In</h1>
+        <p style="font-size: 1.2em; margin: 20px 0;">Welcome back!</p>
+        
+        <div style="max-width: 500px; margin: 30px auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+            <form method="post" style="display: flex; flex-direction: column; gap: 15px;">
+                {% csrf_token %}
+                {% for field in form %}
+                <div style="text-align: left; margin-bottom: 20px;">
+                    <label for="{{ field.id_for_label }}" style="display: block; margin-bottom: 8px; color: #333; font-weight: bold;">{{ field.label }}</label>
+                    {{ field|add_class:"form-control"|attr:"style:width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;" }}
+                </div>
+                {% endfor %}
+                <button type="submit" style="background: #ff69b4; color: white; padding: 12px 30px; border-radius: 5px; border: none; font-weight: bold; cursor: pointer; width: 100%; font-size: 16px;">Log In</button>
+            </form>
+
+            
+        </div>
+    </div>
+</div>
+{% endblock %}
