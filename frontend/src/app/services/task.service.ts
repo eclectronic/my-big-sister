@@ -23,6 +23,9 @@ export class TaskService {
   }
 
   private getCsrfToken(): string {
+    if (typeof document === 'undefined') {
+      return ''; // Return empty string during SSR
+    }
     const value = `; ${document.cookie}`;
     const parts = value.split(`; csrftoken=`);
     if (parts.length === 2) {
