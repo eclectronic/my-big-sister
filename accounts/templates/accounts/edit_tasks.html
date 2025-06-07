@@ -1,4 +1,3 @@
-
 {% extends 'base.html' %}
 
 {% block content %}
@@ -22,7 +21,7 @@
                     <span class="task-icon" onclick="toggleRecurring({{ task.id }}, this)" title="{% if task.is_recurring %}Click to make this a one-time task{% else %}Click to make this a recurring task{% endif %}">
                         {% if task.is_recurring %}🔄{% else %}①{% endif %}
                     </span>
-                    <button class="delete-task" onclick="deleteTask({{ task.id }})">×</button>
+                    <button class="delete-task" onclick="deleteTask({{ task.id }}, this)">×</button>
                 </li>
                 {% endfor %}
             </ul>
@@ -227,7 +226,7 @@
                     <span class="drag-handle">⋮⋮</span>
                     <span class="editable-text" onclick="makeEditable(this)">${data.title}</span>
                     <span class="task-icon" onclick="toggleRecurring(${data.id})" title="Click to make this a recurring task">${data.is_recurring ? '🔄' : '①'}</span>
-                    <button class="delete-task" onclick="deleteTask(${data.id})">×</button>
+                    <button class="delete-task" onclick="deleteTask(${data.id}, this)">×</button>
                 `;
                 if (data.is_recurring) {
                     editLi.classList.add('recurring');
@@ -239,23 +238,16 @@
 
         function deleteTask(taskId, button) {
             const editLi = document.querySelector(`#taskEditList li[data-task-id="${taskId}"]`);
-            
-            if (confirm('Are you sure you want to delete this task?')) {
-                fetch(`/delete-task/${taskId}/`, {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRFToken': getCookie('csrftoken')
-                    }
-                })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.status === 'success') {
-                        editLi.remove();
-                    }
-                })
-                .catch(error => {
-                    console.error('Error deleting task:', error);
-                });
+            const deleteButton = button;
+
+            if (editLi.classList.contains('deleted')) {
+                // Undelete
+                editLi.classList.remove('deleted');
+                deleteButton.textContent = '×';
+            } else {
+                // Soft delete
+                editLi.classList.add('deleted');
+                deleteButton.textContent = '+';
             }
         }
 
