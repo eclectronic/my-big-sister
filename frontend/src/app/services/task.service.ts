@@ -7,7 +7,7 @@ import { Task } from '../app.component';
   providedIn: 'root'
 })
 export class TaskService {
-  private apiUrl = '/api'; // Django backend URL
+  private apiUrl = '/api'; // Relative URL for proxy
 
   constructor(private http: HttpClient) {}
 
