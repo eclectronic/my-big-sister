@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.urls import path, include
+from accounts import views
 from accounts.views import landing, home, add_task, toggle_task, delete_task, toggle_recurring, update_task, profile
 
 urlpatterns = [
