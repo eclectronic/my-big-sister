@@ -1,10 +1,9 @@
-
-from django.shortcuts import get_object_or_404
-from django.contrib.auth import login, authenticate
+from django.shortcuts import render, redirect
+from django.contrib.auth import authenticate, login
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
-from django.views.decorators.csrf import csrf_exempt
-from django.contrib.auth.forms import UserCreationForm
+from django.views.decorators.csrf import csrf_exempt, ensure_csrf_cookie
+from django.middleware.csrf import get_token
 from .models import Task
 import json
 from datetime import date
@@ -13,11 +12,17 @@ from datetime import date
 from .models import Task
 
 def add_cors_headers(response):
+    """Add CORS headers to response"""
     response['Access-Control-Allow-Origin'] = '*'
     response['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS'
-    response['Access-Control-Allow-Headers'] = 'Content-Type, X-CSRFToken, Authorization'
+    response['Access-Control-Allow-Headers'] = 'Content-Type, Authorization, X-CSRFToken'
     response['Access-Control-Allow-Credentials'] = 'true'
     return response
+
+@ensure_csrf_cookie
+def get_csrf_token(request):
+    """Get CSRF token for Angular frontend"""
+    return JsonResponse({'csrfToken': get_token(request)})
 
 def reset_recurring_tasks():
     today = date.today()
@@ -39,7 +44,7 @@ def landing(request):
             login(request, user)
             return JsonResponse({'status': 'success', 'redirect': '/home/'})
         return JsonResponse({'error': 'Invalid username or password'}, status=400)
-    
+
     return JsonResponse({'message': 'Use POST to authenticate'}, status=405)
 
 @login_required
@@ -49,7 +54,7 @@ def home(request):
     if request.method == 'OPTIONS':
         response = JsonResponse({})
         return add_cors_headers(response)
-    
+
     reset_recurring_tasks()
     tasks = Task.objects.filter(user=request.user)
     tasks_data = [{
@@ -162,7 +167,7 @@ def profile(request):
 
         user.save()
         return JsonResponse({'status': 'success', 'message': 'Profile updated successfully'})
-    
+
     return JsonResponse({'error': 'Method not allowed'}, status=405)
 
 @login_required

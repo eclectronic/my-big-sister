@@ -8,7 +8,7 @@ import { Task } from '../app.component';
   providedIn: 'root'
 })
 export class TaskService {
-  private apiUrl = '/api'; // Relative URL for proxy
+  private apiUrl = '/api/'; // Relative URL for proxy
 
   constructor(private http: HttpClient) {}
 
@@ -34,6 +34,11 @@ export class TaskService {
     return '';
   }
 
+  // Initialize CSRF token
+  initializeCsrf(): Observable<any> {
+    return this.http.get(`${this.apiUrl}csrf/`, { withCredentials: true });
+  }
+
   getTasks(): Observable<any> {
     return this.http.get<any>(`${this.apiUrl}home/`, this.getHttpOptions());
   }
@@ -43,11 +48,11 @@ export class TaskService {
   }
 
   updateTask(taskId: number, task: Partial<Task>): Observable<Task> {
-    return this.http.put<Task>(`${this.apiUrl}/update-task/${taskId}/`, task, this.getHttpOptions());
+    return this.http.put<Task>(`${this.apiUrl}update-task/${taskId}/`, task, this.getHttpOptions());
   }
 
   deleteTask(taskId: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/delete-task/${taskId}/`, this.getHttpOptions());
+    return this.http.delete<void>(`${this.apiUrl}delete-task/${taskId}/`, this.getHttpOptions());
   }
 
   toggleTask(taskId: number): Observable<Task> {
@@ -55,6 +60,6 @@ export class TaskService {
   }
 
   toggleRecurring(taskId: number): Observable<Task> {
-    return this.http.post<Task>(`${this.apiUrl}/toggle-recurring/${taskId}/`, {}, this.getHttpOptions());
+    return this.http.post<Task>(`${this.apiUrl}toggle-recurring/${taskId}/`, {}, this.getHttpOptions());
   }
 }

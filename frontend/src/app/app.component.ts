@@ -32,8 +32,8 @@ export class AppComponent implements OnInit {
 
   loadTasks() {
     this.taskService.getTasks().subscribe({
-      next: (tasks) => {
-        this.tasks = tasks;
+      next: (response: any) => {
+        this.tasks = response.tasks || [];
       },
       error: (error) => {
         console.error('Error loading tasks:', error);

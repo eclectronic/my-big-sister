@@ -4,6 +4,7 @@ from . import views
 
 urlpatterns = [
     path('accounts/', include('allauth.urls')),
+    path('api/csrf/', views.get_csrf_token, name='api_csrf'),
     path('api/auth/', views.landing, name='api_auth'),
     path('api/home/', views.home, name='api_home'),
     path('api/add-task/', views.add_task, name='api_add_task'),
