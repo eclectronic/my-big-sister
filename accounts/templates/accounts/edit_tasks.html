@@ -1,0 +1,267 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+    <div class="header">My Big Sister</div>
+    <div class="dashboard">
+        <div class="card did-i" style="width: 100%; max-width: 600px; margin: 0 auto;">
+            <h2>Edit Tasks - Did I...</h2>
+            <div class="task-input">
+                <input type="text" id="newTask" placeholder="Add new task..." onkeypress="if(event.key === 'Enter') addTask()">
+                <label class="recurring-toggle">
+                    <input type="checkbox" id="newTaskRecurring" onchange="toggleAddRecurring(this)">
+                    <span class="task-icon" title="Click to toggle recurring task">①</span>
+                </label>
+                <button onclick="addTask()">Add</button>
+            </div>
+            <ul class="checkbox-list" id="taskEditList">
+                {% for task in tasks %}
+                <li draggable="true" data-task-id="{{ task.id }}" {% if task.is_recurring %}class="recurring"{% endif %}>
+                    <span class="drag-handle">⋮⋮</span>
+                    <span class="editable-text" onclick="makeEditable(this)">{{ task.title }}</span>
+                    <span class="task-icon" onclick="toggleRecurring({{ task.id }}, this)" title="{% if task.is_recurring %}Click to make this a one-time task{% else %}Click to make this a recurring task{% endif %}">
+                        {% if task.is_recurring %}🔄{% else %}①{% endif %}
+                    </span>
+                    <button class="delete-task" onclick="deleteTask({{ task.id }})">×</button>
+                </li>
+                {% endfor %}
+            </ul>
+            <div style="text-align: center; margin-top: 20px;">
+                <a href="{% url 'home' %}" class="ok-button">Done</a>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .drag-handle {
+            cursor: move;
+            padding: 0 8px;
+            color: #666;
+        }
+        .dragging {
+            opacity: 0.5;
+        }
+        .task-input {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .task-input input[type="text"] {
+            flex: 1;
+            padding: 8px;
+        }
+        .task-input input[type="text"].error {
+            border-color: red;
+        }
+        .recurring-toggle {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        .recurring-toggle input {
+            display: none;
+        }
+        .recurring-toggle .task-icon {
+            opacity: 0.5;
+        }
+        .recurring-toggle input:checked + .task-icon {
+            opacity: 1;
+        }
+        .ok-button {
+            background-color: #4CAF50;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 4px 2px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        .delete-task {
+            background: #ff4444;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            line-height: 24px;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 0;
+            margin-left: 8px;
+        }
+        .delete-task:hover {
+            background: #ff0000;
+        }
+        li.deleted {
+            text-decoration: line-through;
+        }
+        li.deleted .editable-text {
+            pointer-events: none;
+        }
+    </style>
+
+    <script>
+        const taskList = document.getElementById('taskEditList');
+        let draggingElem;
+
+        taskList.addEventListener('dragstart', e => {
+            draggingElem = e.target;
+            draggingElem.classList.add('dragging');
+        });
+
+        taskList.addEventListener('dragend', e => {
+            draggingElem.classList.remove('dragging');
+        });
+
+        taskList.addEventListener('dragover', e => {
+            e.preventDefault();
+            const afterElement = getDragAfterElement(taskList, e.clientY);
+            const draggable = draggingElem;
+            if (afterElement == null) {
+                taskList.appendChild(draggable);
+            } else {
+                taskList.insertBefore(draggable, afterElement);
+            }
+        });
+
+        function getDragAfterElement(container, y) {
+            const draggableElements = [...container.querySelectorAll('li:not(.dragging)')];
+
+            return draggableElements.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = y - box.top - box.height / 2;
+                if (offset < 0 && offset > closest.offset) {
+                    return { offset: offset, element: child };
+                } else {
+                    return closest;
+                }
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+        }
+
+        function makeEditable(element) {
+            const text = element.textContent;
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = text;
+            input.onblur = function() {
+                const newText = this.value;
+                if (newText !== text) {
+                    const taskId = this.closest('li').dataset.taskId;
+                    updateTaskTitle(taskId, newText);
+                }
+                element.textContent = newText;
+                element.style.display = '';
+                this.remove();
+            };
+            element.style.display = 'none';
+            element.parentNode.insertBefore(input, element);
+            input.focus();
+        }
+
+        function updateTaskTitle(taskId, newTitle) {
+            fetch(`/update-task/${taskId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: `title=${encodeURIComponent(newTitle)}`
+            });
+        }
+
+        function toggleRecurring(taskId) {
+            fetch(`/toggle-recurring/${taskId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                const items = document.querySelectorAll(`li[data-task-id="${taskId}"]`);
+                items.forEach(item => {
+                    item.classList.toggle('recurring', data.is_recurring);
+                });
+                updateTaskIcon(taskId, data.is_recurring);
+            });
+        }
+
+        function updateTaskIcon(taskId, isRecurring) {
+            const icons = document.querySelectorAll(`li[data-task-id="${taskId}"] .task-icon`);
+            icons.forEach(icon => {
+                icon.textContent = isRecurring ? '🔄' : '①';
+                icon.title = isRecurring ? 'Click to make this a one-time task' : 'Click to make this a recurring task';
+            });
+        }
+
+        function addTask() {
+            const input = document.getElementById('newTask');
+            const isRecurring = document.getElementById('newTaskRecurring').checked;
+            const title = input.value.trim();
+
+            if (!title) {
+                input.classList.add('error');
+                setTimeout(() => input.classList.remove('error'), 1000);
+                return;
+            }
+
+            fetch('/add-task/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: `title=${encodeURIComponent(title)}&is_recurring=${isRecurring}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                const taskEditList = document.getElementById('taskEditList');
+                const editLi = document.createElement('li');
+                editLi.dataset.taskId = data.id;
+                editLi.draggable = true;
+                editLi.innerHTML = `
+                    <span class="drag-handle">⋮⋮</span>
+                    <span class="editable-text" onclick="makeEditable(this)">${data.title}</span>
+                    <span class="task-icon" onclick="toggleRecurring(${data.id})" title="Click to make this a recurring task">${data.is_recurring ? '🔄' : '①'}</span>
+                    <button class="delete-task" onclick="deleteTask(${data.id}, this)">×</button>
+                `;
+                if (data.is_recurring) {
+                    editLi.classList.add('recurring');
+                }
+                taskEditList.appendChild(editLi);
+                input.value = '';
+            });
+        }
+
+        function deleteTask(taskId, button) {
+            const editLi = document.querySelector(`#taskEditList li[data-task-id="${taskId}"]`);
+            const deleteButton = document.querySelector(`#taskEditList li[data-task-id="${taskId}"] .delete-task`);
+
+            if (editLi.classList.contains('deleted')) {
+                // Undelete
+                editLi.classList.remove('deleted');
+                deleteButton.textContent = '×';
+            } else {
+                // Soft delete
+                editLi.classList.add('deleted');
+                deleteButton.textContent = '+';
+            }
+        }
+
+        function toggleAddRecurring(checkbox) {
+            const icon = checkbox.nextElementSibling;
+            icon.textContent = checkbox.checked ? '🔄' : '①';
+            icon.title = checkbox.checked ? 'Click to make this a one-time task' : 'Click to make this a recurring task';
+        }
+
+        function getCookie(name) {
+            let value = `; ${document.cookie}`;
+            let parts = value.split(`; ${name}=`);
+            if (parts.length === 2) return parts.pop().split(';').shift();
+        }
+    </script>
+{% endblock %}

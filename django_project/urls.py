@@ -13,4 +13,6 @@ urlpatterns = [
     path('toggle-recurring/<int:task_id>/', toggle_recurring, name='toggle_recurring'),
     path('update-task/<int:task_id>/', update_task, name='update_task'),
     path('profile/', profile, name='profile'),
+    path('edit-tasks/', views.edit_tasks, name='edit_tasks'),
+    path('edit-events/', views.edit_events, name='edit_events'),
 ]

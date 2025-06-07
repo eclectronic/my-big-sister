@@ -1,8 +1,12 @@
-
 from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.contrib import messages
 from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.contrib.auth.forms import UserCreationForm
+from .models import Task
+import json
+from datetime import date
 from django.utils import timezone
 from datetime import date
 from .models import Task
@@ -20,7 +24,7 @@ from django.contrib.auth import login, authenticate
 def landing(request):
     if request.user.is_authenticated:
         return redirect('home')
-    
+
     error_message = None
     if request.method == 'POST':
         username = request.POST.get('login')
@@ -30,7 +34,7 @@ def landing(request):
             login(request, user)
             return redirect('home')
         error_message = "Invalid username or password. Please try again."
-        
+
     return render(request, 'accounts/landing.html', {'error_message': error_message})
 
 @login_required
@@ -96,14 +100,24 @@ def profile(request):
         user = request.user
         email = request.POST.get('email')
         username = request.POST.get('username')
-        
+
         if email:
             user.email = email
         if username:
             user.username = username
-        
+
         user.save()
         messages.success(request, 'Profile updated successfully!')
         return redirect('home')
-        
+
     return render(request, 'accounts/profile.html')
+
+@login_required
+def edit_tasks(request):
+    tasks = Task.objects.filter(user=request.user)
+    return render(request, 'accounts/edit_tasks.html', {'tasks': tasks})
+
+@login_required
+def edit_events(request):
+    # For now, we'll use static events. Later you can create an Event model similar to Task
+    return render(request, 'accounts/edit_events.html')

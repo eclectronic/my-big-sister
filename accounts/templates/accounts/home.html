@@ -17,9 +17,8 @@
                     </li>
                     {% endfor %}
                 </ul>
-                <button class="edit-button" onclick="toggleEditMode()" id="editButton">Edit</button>
+                <a href="{% url 'edit_tasks' %}" class="edit-button">Edit</a>
             </div>
-            <div id="taskEditView" style="display: none;">
                 <div class="task-input">
                     <input type="text" id="newTask" placeholder="Add new task..." onkeypress="if(event.key === 'Enter') addTask()">
                     <label class="recurring-toggle">
@@ -149,187 +148,22 @@
                 </script>
             </div>
             <script>
-                function toggleEditMode() {
-                    const mainView = document.getElementById('taskMainView');
-                    const editView = document.getElementById('taskEditView');
-                    const editButton = document.getElementById('editButton');
-
-                    editButton.style.fontSize = '24px';
-                    editButton.style.padding = '4px 8px';
-
-                    if (mainView.style.display === 'none') {
-                        // Switching back to main view - handle deletions
-                        const deletedItems = document.querySelectorAll('#taskEditList li.deleted');
-                        deletedItems.forEach(item => {
-                            if (!item) return;
-                            const taskId = item.dataset.taskId;
-                            if (!taskId) return;
-
-                            fetch(`/delete-task/${taskId}/`, {
-                                method: 'POST',
-                                headers: {
-                                    'X-CSRFToken': getCookie('csrftoken')
-                                }
-                            }).then(() => {
-                                // Remove from both views
-                                document.querySelectorAll(`li[data-task-id="${taskId}"]`).forEach(li => {
-                                    if (li && li.parentNode) {
-                                        li.parentNode.removeChild(li);
-                                    }
-                                });
-                            });
-                        });
-                        mainView.style.display = 'block';
-                        editView.style.display = 'none';
-                        editButton.textContent = 'Edit';
-                    } else {
-                        mainView.style.display = 'none';
-                        editView.style.display = 'block';
-                        editButton.textContent = 'OK';
-                    }
-                }
-
-                function updateTaskIcon(taskId, isRecurring) {
-                    const icons = document.querySelectorAll(`li[data-task-id="${taskId}"] .task-icon`);
-                    icons.forEach(icon => {
-                        icon.textContent = isRecurring ? '🔄' : '①';
-                        icon.title = isRecurring ? 'Click to make this a one-time task' : 'Click to make this a recurring task';
-                    });
-                }
-
-                function makeEditable(element) {
-                    const text = element.textContent;
-                    const input = document.createElement('input');
-                    input.type = 'text';
-                    input.value = text;
-                    input.onblur = function() {
-                        const newText = this.value;
-                        if (newText !== text) {
-                            const taskId = this.closest('li').dataset.taskId;
-                            updateTaskTitle(taskId, newText);
-                        }
-                        element.textContent = newText;
-                        element.style.display = '';
-                        this.remove();
-                    };
-                    element.style.display = 'none';
-                    element.parentNode.insertBefore(input, element);
-                    input.focus();
-                }
-
-                function updateTaskTitle(taskId, newTitle) {
-                    fetch(`/update-task/${taskId}/`, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/x-www-form-urlencoded',
-                            'X-CSRFToken': getCookie('csrftoken')
-                        },
-                        body: `title=${encodeURIComponent(newTitle)}`
-                    }).then(() => {
-                        // Update text in main view
-                        const mainViewText = document.querySelector(`#taskList li[data-task-id="${taskId}"] .task-text`);
-                        if (mainViewText) {
-                            mainViewText.textContent = newTitle;
-                        }
-                    });
-                }
-                function toggleRecurring(taskId) {
-                    fetch(`/toggle-recurring/${taskId}/`, {
-                        method: 'POST',
-                        headers: {
-                            'X-CSRFToken': getCookie('csrftoken')
-                        }
-                    })
-                    .then(response => response.json())
-                    .then(data => {
-                        const items = document.querySelectorAll(`li[data-task-id="${taskId}"]`);
-                        items.forEach(item => {
-                            item.classList.toggle('recurring', data.is_recurring);
-                        });
-                        updateTaskIcon(taskId, data.is_recurring);
-                    });
-                }
-
-                function addTask() {
-                    const input = document.getElementById('newTask');
-                    const isRecurring = document.getElementById('newTaskRecurring').checked;
-                    const title = input.value.trim();
-
-                    if (!title) {
-                        input.classList.add('error');
-                        setTimeout(() => input.classList.remove('error'), 1000);
-                        return;
-                    }
-
-                    fetch('/add-task/', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/x-www-form-urlencoded',
-                            'X-CSRFToken': getCookie('csrftoken')
-                        },
-                        body: `title=${encodeURIComponent(title)}&is_recurring=${isRecurring}`
-                    })
-                    .then(response => response.json())
-                    .then(data => {
-                        // Add to main view
-                        const taskList = document.getElementById('taskList');
-                        const li = document.createElement('li');
-                        li.dataset.taskId = data.id;
-                        li.innerHTML = `
-                            <input type="checkbox" onchange="toggleTask(${data.id}, this)">
-                            <span class="task-text">${data.title}</span>
-                            <span class="task-icon">①</span>
-                        `;
-                        if (data.is_recurring) {
-                            li.classList.add('recurring');
-                        }
-                        taskList.appendChild(li);
-
-                        // Add to edit view
-                        const taskEditList = document.getElementById('taskEditList');
-                        const editLi = document.createElement('li');
-                        editLi.dataset.taskId = data.id;
-                        editLi.draggable = true;
-                        editLi.innerHTML = `
-                            <span class="drag-handle">⋮⋮</span>
-                            <span class="editable-text" onclick="makeEditable(this)">${data.title}</span>
-                            <span class="task-icon" onclick="toggleRecurring(${data.id})" title="Click to make this a recurring task">${data.is_recurring ? '🔄' : '①'}</span>
-                            <button class="delete-task" onclick="deleteTask(${data.id}, this)">×</button>
-                        `;
-                        if (data.is_recurring) {
-                            editLi.classList.add('recurring');
-                        }
-                        taskEditList.appendChild(editLi);
-
-                        input.value = '';
-                    });
-                }
-
                 function toggleTask(taskId, checkbox) {
-                    const listItem = checkbox.closest('li');
-                    if (listItem && listItem.classList.contains('deleted')) {
-                        fetch(`/delete-task/${taskId}/`, {
-                            method: 'POST',
-                            headers: {
-                                'X-CSRFToken': getCookie('csrftoken')
-                            }
-                        }).then(() => {
-                            // Remove from both views
-                            document.querySelectorAll(`li[data-task-id="${taskId}"]`).forEach(item => {
-                                item.remove();
-                            });
-                        });
-                    } else {
-                        fetch(`/toggle-task/${taskId}/`, {
-                            method: 'POST',
-                            headers: {
-                                'X-CSRFToken': getCookie('csrftoken')
-                            }
-                        }).then(() => {
-                            const textSpan = checkbox.nextElementSibling;
-                            textSpan.classList.toggle('completed');
-                        });
-                    }
+                    fetch(`/toggle-task/${taskId}/`, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': getCookie('csrftoken')
+                        }
+                    }).then(() => {
+                        const textSpan = checkbox.nextElementSibling;
+                        textSpan.classList.toggle('completed');
+                    });
+                }
+
+                function getCookie(name) {
+                    let value = `; ${document.cookie}`;
+                    let parts = value.split(`; ${name}=`);
+                    if (parts.length === 2) return parts.pop().split(';').shift();
                 }
 
                 // Add CSS for completed tasks
@@ -339,72 +173,21 @@
                         text-decoration: line-through;
                         color: #666;
                     }
-
-                .delete-task {
-                    background: #ff4444;
-                    color: white;
-                    border: none;
-                    border-radius: 50%;
-                    width: 24px;
-                    height: 24px;
-                    line-height: 24px;
-                    font-size: 16px;
-                    cursor: pointer;
-                    padding: 0;
-                    margin-left: 8px;
-                }
-
-                .delete-task:hover {
-                    background: #ff0000;
-                }
-
-                li.deleted {
-                    text-decoration: line-through;
-                }
-
-                li.deleted .editable-text {
-                    pointer-events: none;
-                }
+                    .edit-button {
+                        background-color: #2196F3;
+                        border: none;
+                        color: white;
+                        padding: 10px 20px;
+                        text-align: center;
+                        text-decoration: none;
+                        display: inline-block;
+                        font-size: 16px;
+                        margin: 4px 2px;
+                        cursor: pointer;
+                        border-radius: 5px;
+                    }
                 `;
                 document.head.appendChild(style);
-
-                function deleteTask(taskId, button) {
-                    const editLi = document.querySelector(`#taskEditList li[data-task-id="${taskId}"]`);
-                    const mainLi = document.querySelector(`#taskList li[data-task-id="${taskId}"]`);
-                    const deleteButton = document.querySelector(`#taskEditList li[data-task-id="${taskId}"] .delete-task`);
-
-                    if (editLi.classList.contains('deleted')) {
-                        // Undelete
-                        editLi.classList.remove('deleted');
-                        mainLi.classList.remove('deleted');
-                        deleteButton.textContent = '×';
-                    } else {
-                        // Soft delete
-                        editLi.classList.add('deleted');
-                        mainLi.classList.add('deleted');
-                        deleteButton.textContent = '+';
-                    }
-                }
-
-                function toggleAddRecurring(checkbox) {
-                    const icon = checkbox.nextElementSibling;
-                    icon.textContent = checkbox.checked ? '🔄' : '①';
-                    icon.title = checkbox.checked ? 'Click to make this a one-time task' : 'Click to make this a recurring task';
-                }
-
-                function getCookie(name) {
-                    let value = `; ${document.cookie}`;
-                    let parts = value.split(`; ${name}=`);
-                    if (parts.length === 2) return parts.pop().split(';').shift();
-                }
-
-                // Add OK button to the end of edit view
-                const editView = document.getElementById('taskEditView');
-                const okButton = document.createElement('button');
-                okButton.className = 'ok-button';
-                okButton.textContent = 'OK';
-                okButton.onclick = toggleEditMode;
-                editView.appendChild(okButton);
             </script>
         </div>
 
@@ -419,9 +202,8 @@
                     <li>Bjorn's birthday</li>
                     <li>• Next Monday</li>
                 </ul>
-                <button class="edit-button" onclick="toggleEventEditMode()" id="eventEditButton">Edit</button>
+                <a href="{% url 'edit_events' %}" class="edit-button">Edit</a>
             </div>
-            <div id="eventEditView" style="display: none;">
                 <div class="event-input">
                     <input type="text" id="newEvent" placeholder="Add new event..." onkeypress="if(event.key === 'Enter') addEvent()">
                     <div class="datetime-inputs">
@@ -497,189 +279,7 @@
                     font-size: 0.9em;
                 }
             </style>
-            <script>
-                function toggleEventEditMode() {
-                    const mainView = document.getElementById('eventMainView');
-                    const editView = document.getElementById('eventEditView');
-                    const editButton = document.getElementById('eventEditButton');
-
-                    if (editView.style.display === 'none') {
-                        mainView.style.display = 'none';
-                        editView.style.display = 'block';
-                        setDefaultDateTime();
-                    } else {
-                        mainView.style.display = 'block';
-                        editView.style.display = 'none';
-                    }
-                }
-
-                function setDefaultDateTime() {
-                    const now = new Date();
-                    const dateInput = document.getElementById('newEventDate');
-                    const timeInput = document.getElementById('newEventTime');
-                    
-                    // Set current date
-                    const today = now.toISOString().split('T')[0];
-                    dateInput.value = today;
-                    
-                    // Set current time (rounded to nearest 5 minutes)
-                    const hours = now.getHours().toString().padStart(2, '0');
-                    const minutes = Math.round(now.getMinutes() / 5) * 5;
-                    const roundedMinutes = minutes.toString().padStart(2, '0');
-                    timeInput.value = `${hours}:${roundedMinutes}`;
-                }
-
-                function makeEventEditable(element) {
-                    const text = element.textContent;
-                    
-                    if (element.classList.contains('time')) {
-                        // For time elements, create date/time inputs
-                        const container = document.createElement('div');
-                        container.style.display = 'flex';
-                        container.style.gap = '4px';
-                        
-                        const dateInput = document.createElement('input');
-                        dateInput.type = 'date';
-                        dateInput.style.padding = '4px';
-                        dateInput.style.border = '1px solid #ddd';
-                        dateInput.style.borderRadius = '4px';
-                        dateInput.style.fontSize = '12px';
-                        
-                        const timeInput = document.createElement('input');
-                        timeInput.type = 'time';
-                        timeInput.style.padding = '4px';
-                        timeInput.style.border = '1px solid #ddd';
-                        timeInput.style.borderRadius = '4px';
-                        timeInput.style.fontSize = '12px';
-                        
-                        // Set default values first
-                        const now = new Date();
-                        dateInput.value = now.toISOString().split('T')[0];
-                        const hours = now.getHours().toString().padStart(2, '0');
-                        const minutes = now.getMinutes().toString().padStart(2, '0');
-                        timeInput.value = `${hours}:${minutes}`;
-                        
-                        // Try to parse existing text for date/time to override defaults
-                        const dateTimeMatch = text.match(/(\w+day|\w+)\s*-?\s*(\d{1,2}:\d{2}(?:am|pm)?)/i);
-                        if (dateTimeMatch && dateTimeMatch[2]) {
-                            // Convert 12-hour to 24-hour format if needed
-                            let timeStr = dateTimeMatch[2].toLowerCase();
-                            if (timeStr.includes('pm') && !timeStr.startsWith('12')) {
-                                const hour = parseInt(timeStr.split(':')[0]) + 12;
-                                timeStr = hour + ':' + timeStr.split(':')[1].replace(/[ap]m/i, '');
-                            } else if (timeStr.includes('am') && timeStr.startsWith('12')) {
-                                timeStr = '00:' + timeStr.split(':')[1].replace(/[ap]m/i, '');
-                            } else {
-                                timeStr = timeStr.replace(/[ap]m/i, '');
-                            }
-                            timeInput.value = timeStr;
-                        }
-                        
-                        container.appendChild(dateInput);
-                        container.appendChild(timeInput);
-                        
-                        container.onblur = function(e) {
-                            // Only close if focus is leaving the container entirely
-                            setTimeout(() => {
-                                if (!container.contains(document.activeElement)) {
-                                    let newText = '';
-                                    if (dateInput.value) {
-                                        const date = new Date(dateInput.value);
-                                        const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-                                        const dayName = days[date.getDay()];
-                                        newText += dayName;
-                                    }
-                                    if (timeInput.value) {
-                                        if (newText) newText += ' - ';
-                                        // Convert 24-hour to 12-hour format
-                                        const [hours, minutes] = timeInput.value.split(':');
-                                        const hour12 = ((parseInt(hours) + 11) % 12 + 1);
-                                        const ampm = parseInt(hours) >= 12 ? 'pm' : 'am';
-                                        newText += `${hour12}:${minutes}${ampm}`;
-                                    }
-                                    element.textContent = newText || text;
-                                    element.style.display = '';
-                                    container.remove();
-                                }
-                            }, 100);
-                        };
-                        
-                        element.style.display = 'none';
-                        element.parentNode.insertBefore(container, element);
-                        dateInput.focus();
-                    } else {
-                        // For event title, use regular text input
-                        const input = document.createElement('input');
-                        input.type = 'text';
-                        input.value = text;
-                        input.style.width = '100%';
-                        input.onblur = function() {
-                            element.textContent = this.value;
-                            element.style.display = '';
-                            this.remove();
-                        };
-                        element.style.display = 'none';
-                        element.parentNode.insertBefore(input, element);
-                        input.focus();
-                    }
-                }
-
-                function addEvent() {
-                    const eventInput = document.getElementById('newEvent');
-                    const dateInput = document.getElementById('newEventDate');
-                    const timeInput = document.getElementById('newEventTime');
-                    const event = eventInput.value.trim();
-                    const dateValue = dateInput.value;
-                    const timeValue = timeInput.value;
-
-                    if (!event || (!dateValue && !timeValue)) return;
-
-                    // Format the date/time display
-                    let timeDisplay = '';
-                    if (dateValue) {
-                        const date = new Date(dateValue);
-                        const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-                        const dayName = days[date.getDay()];
-                        timeDisplay += dayName;
-                    }
-                    if (timeValue) {
-                        if (timeDisplay) timeDisplay += ' - ';
-                        // Convert 24-hour to 12-hour format
-                        const [hours, minutes] = timeValue.split(':');
-                        const hour12 = ((parseInt(hours) + 11) % 12 + 1);
-                        const ampm = parseInt(hours) >= 12 ? 'pm' : 'am';
-                        timeDisplay += `${hour12}:${minutes}${ampm}`;
-                    }
-
-                    const li = document.createElement('li');
-                    li.draggable = true;
-                    li.innerHTML = `
-                        <span class="drag-handle">⋮⋮</span>
-                        <span class="editable-text" onclick="makeEventEditable(this)">${event}</span>
-                        <span class="editable-text time" onclick="makeEventEditable(this)">${timeDisplay}</span>
-                        <button class="delete-event" onclick="deleteEvent(this)">×</button>
-                    `;
-
-                    document.getElementById('eventEditList').appendChild(li);
-                    
-                    // Add to main view
-                    const mainList = document.querySelector('#eventMainView .event-list');
-                    const mainLi1 = document.createElement('li');
-                    mainLi1.textContent = event;
-                    const mainLi2 = document.createElement('li');
-                    mainLi2.textContent = `• ${timeDisplay}`;
-                    mainList.appendChild(mainLi1);
-                    mainList.appendChild(mainLi2);
-                    
-                    eventInput.value = '';
-                    // Reset to current date/time for next entry
-                    setDefaultDateTime();
-                }
-
-                function deleteEvent(button) {
-                    button.closest('li').remove();
-                }
-            </script>
+            
         </div>
 
         <div class="card where-is">
