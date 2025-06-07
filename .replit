@@ -22,3 +22,15 @@ externalPort = 80
 [[ports]]
 localPort = 4200
 externalPort = 4200
+
+[workflows]
+runButton = "Angular Frontend"
+
+[[workflows.workflow]]
+name = "Angular Frontend"
+author = 42983083
+mode = "sequential"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd frontend && ng serve --host 0.0.0.0 --port 4200 --disable-host-check"

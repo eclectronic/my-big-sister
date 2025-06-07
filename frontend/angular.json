@@ -32,33 +32,6 @@
             "scripts": [],
             "server": "src/main.server.ts",
             "outputMode": "server",
-
-            "development": {
-              "optimization": false,
-              "extractLicenses": false,
-              "sourceMap": true
-            }
-          },
-          "defaultConfiguration": "production"
-        },
-        "serve": {
-          "builder": "@angular-devkit/build-angular:dev-server",
-          "options": {
-            "disableHostCheck": true,
-            "host": "0.0.0.0",
-            "port": 4200,
-            "allowedHosts": [
-              "35f52ae2-3d11-4cf5-bd59-38154d0bb167-00-3kncx32u932ff.worf.replit.dev",
-              ".replit.dev"
-            ]
-          },
-          "configurations": {
-            "production": {
-              "buildTarget": "frontend:build:production"
-            },
-            "development": {
-              "buildTarget": "frontend:build:development"
-
             "ssr": {
               "entry": "src/server.ts"
             }
@@ -89,6 +62,15 @@
         },
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "disableHostCheck": true,
+            "host": "0.0.0.0",
+            "port": 4200,
+            "allowedHosts": [
+              "35f52ae2-3d11-4cf5-bd59-38154d0bb167-00-3kncx32u932ff.worf.replit.dev",
+              ".replit.dev"
+            ]
+          },
           "configurations": {
             "production": {
               "buildTarget": "frontend:build:production"
