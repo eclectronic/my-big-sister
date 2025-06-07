@@ -24,7 +24,7 @@ localPort = 4200
 externalPort = 4200
 
 [workflows]
-runButton = "Angular Frontend"
+runButton = "Full Stack App"
 
 [[workflows.workflow]]
 name = "Angular Frontend"
@@ -34,3 +34,16 @@ mode = "sequential"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "cd frontend && ng serve --host 0.0.0.0 --port 4200 --disable-host-check"
+
+[[workflows.workflow]]
+name = "Full Stack App"
+author = 42983083
+mode = "parallel"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python manage.py runserver 0.0.0.0:3000"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd frontend && ng serve --host 0.0.0.0 --port 4200 --disable-host-check --ssr=false"
