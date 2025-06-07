@@ -1,4 +1,3 @@
-
 import { Component, OnInit } from '@angular/core';
 import { RouterOutlet, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -20,8 +19,10 @@ export interface Task {
   styleUrl: './app.component.css'
 })
 export class AppComponent implements OnInit {
-  title = 'My Big Sister';
+  title = 'Task Manager';
   tasks: Task[] = [];
+  newTask = '';
+  newTaskRecurring = false;
 
   constructor(private taskService: TaskService, private router: Router) {}
 
@@ -36,12 +37,6 @@ export class AppComponent implements OnInit {
       },
       error: (error) => {
         console.error('Error loading tasks:', error);
-        // For demo purposes, load some sample tasks
-        this.tasks = [
-          { id: 1, title: 'Brush teeth', completed: false, is_recurring: true, created_at: '2024-01-01', last_reset: '2024-01-01' },
-          { id: 2, title: 'Take vitamins', completed: true, is_recurring: true, created_at: '2024-01-01', last_reset: '2024-01-01' },
-          { id: 3, title: 'Submit homework', completed: false, is_recurring: false, created_at: '2024-01-01', last_reset: '2024-01-01' }
-        ];
       }
     });
   }

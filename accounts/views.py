@@ -12,6 +12,13 @@ from django.utils import timezone
 from datetime import date
 from .models import Task
 
+def add_cors_headers(response):
+    response['Access-Control-Allow-Origin'] = '*'
+    response['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS'
+    response['Access-Control-Allow-Headers'] = 'Content-Type, X-CSRFToken, Authorization'
+    response['Access-Control-Allow-Credentials'] = 'true'
+    return response
+
 def reset_recurring_tasks():
     today = date.today()
     tasks = Task.objects.filter(is_recurring=True, last_reset__lt=today)
@@ -39,6 +46,10 @@ def landing(request):
 @csrf_exempt
 def home(request):
     """API endpoint to get user's tasks"""
+    if request.method == 'OPTIONS':
+        response = JsonResponse({})
+        return add_cors_headers(response)
+    
     reset_recurring_tasks()
     tasks = Task.objects.filter(user=request.user)
     tasks_data = [{
@@ -48,7 +59,8 @@ def home(request):
         'is_recurring': task.is_recurring,
         'created_at': task.created_at.isoformat() if hasattr(task, 'created_at') else None
     } for task in tasks]
-    return JsonResponse({'tasks': tasks_data})
+    response = JsonResponse({'tasks': tasks_data})
+    return add_cors_headers(response)
 
 @login_required
 @csrf_exempt
