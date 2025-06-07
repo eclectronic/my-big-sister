@@ -31,6 +31,27 @@
   border: 1px solid #e0e0e0;
 }
 
+/* Colored card backgrounds */
+.card.did-i {
+  background: #87ceeb;
+}
+
+.card.when-is {
+  background: #90ee90;
+}
+
+.card.where-is {
+  background: #ffb6c1;
+}
+
+.card.hey {
+  background: #ffa07a;
+}
+
+.card.how-do {
+  background: #9370db;
+}
+
 .card h2 {
   margin-top: 0;
   margin-bottom: 15px;
