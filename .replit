@@ -24,7 +24,7 @@ localPort = 4200
 externalPort = 4200
 
 [workflows]
-runButton = "Angular Frontend"
+runButton = "Full Stack App"
 
 [[workflows.workflow]]
 name = "Angular Frontend"

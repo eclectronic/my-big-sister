@@ -180,6 +180,8 @@ REST_FRAMEWORK = {
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:4200",  # Angular dev server
     "http://127.0.0.1:4200",
+    "https://35f52ae2-3d11-4cf5-bd59-38154d0bb167-00-3kncx32u932ff.worf.replit.dev",
 ]
 
 CORS_ALLOW_CREDENTIALS = True
+CORS_ALLOW_ALL_ORIGINS = True  # For development only
