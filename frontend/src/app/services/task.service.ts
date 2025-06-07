@@ -7,7 +7,7 @@ import { Task } from '../app.component';
   providedIn: 'root'
 })
 export class TaskService {
-  private apiUrl = '/api'; // Relative URL for proxy
+  private apiUrl = '/api/'; // Relative URL for proxy
 
   constructor(private http: HttpClient) {}
 
@@ -53,3 +53,4 @@ export class TaskService {
     return this.http.post<Task>(`${this.apiUrl}/toggle-task/${taskId}/`, {}, this.getHttpOptions());
   }
 }
+```
