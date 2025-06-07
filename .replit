@@ -46,4 +46,4 @@ args = "python manage.py runserver 0.0.0.0:3000"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "cd frontend && ng serve --host 0.0.0.0 --port 4200 --disable-host-check --ssr=false"
+args = "cd frontend && ng serve --host 0.0.0.0 --port 4200 --disable-host-check --ssr=false --proxy-config proxy.conf.json"
