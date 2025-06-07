@@ -29,8 +29,7 @@
             "styles": [
               "src/styles.css"
             ],
-            "scripts": [],
-            "outputMode": "spa"
+            "scripts": []
           },
           "configurations": {
             "production": {
