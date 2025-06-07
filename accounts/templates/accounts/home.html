@@ -429,7 +429,7 @@
                         <input type="time" id="newEventTime" onkeypress="if(event.key === 'Enter') addEvent()">
                     </div>
                     <button onclick="addEvent()">Add</button>
-                </div></div>
+                </div>
                 <ul class="event-list" id="eventEditList">
                     <li draggable="true">
                         <span class="drag-handle">⋮⋮</span>
@@ -506,12 +506,27 @@
                     if (editView.style.display === 'none') {
                         mainView.style.display = 'none';
                         editView.style.display = 'block';
-                        editButton.textContent = 'OK';
+                        setDefaultDateTime();
                     } else {
                         mainView.style.display = 'block';
                         editView.style.display = 'none';
-                        editButton.textContent = 'Edit';
                     }
+                }
+
+                function setDefaultDateTime() {
+                    const now = new Date();
+                    const dateInput = document.getElementById('newEventDate');
+                    const timeInput = document.getElementById('newEventTime');
+                    
+                    // Set current date
+                    const today = now.toISOString().split('T')[0];
+                    dateInput.value = today;
+                    
+                    // Set current time (rounded to nearest 5 minutes)
+                    const hours = now.getHours().toString().padStart(2, '0');
+                    const minutes = Math.round(now.getMinutes() / 5) * 5;
+                    const roundedMinutes = minutes.toString().padStart(2, '0');
+                    timeInput.value = `${hours}:${roundedMinutes}`;
                 }
 
                 function makeEventEditable(element) {
@@ -537,7 +552,14 @@
                         timeInput.style.borderRadius = '4px';
                         timeInput.style.fontSize = '12px';
                         
-                        // Try to parse existing text for date/time
+                        // Set default values first
+                        const now = new Date();
+                        dateInput.value = now.toISOString().split('T')[0];
+                        const hours = now.getHours().toString().padStart(2, '0');
+                        const minutes = now.getMinutes().toString().padStart(2, '0');
+                        timeInput.value = `${hours}:${minutes}`;
+                        
+                        // Try to parse existing text for date/time to override defaults
                         const dateTimeMatch = text.match(/(\w+day|\w+)\s*-?\s*(\d{1,2}:\d{2}(?:am|pm)?)/i);
                         if (dateTimeMatch && dateTimeMatch[2]) {
                             // Convert 12-hour to 24-hour format if needed
@@ -639,9 +661,19 @@
                     `;
 
                     document.getElementById('eventEditList').appendChild(li);
+                    
+                    // Add to main view
+                    const mainList = document.querySelector('#eventMainView .event-list');
+                    const mainLi1 = document.createElement('li');
+                    mainLi1.textContent = event;
+                    const mainLi2 = document.createElement('li');
+                    mainLi2.textContent = `• ${timeDisplay}`;
+                    mainList.appendChild(mainLi1);
+                    mainList.appendChild(mainLi2);
+                    
                     eventInput.value = '';
-                    dateInput.value = '';
-                    timeInput.value = '';
+                    // Reset to current date/time for next entry
+                    setDefaultDateTime();
                 }
 
                 function deleteEvent(button) {
