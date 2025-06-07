@@ -6,7 +6,7 @@ from accounts.views import landing, home, add_task, toggle_task, delete_task, to
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('accounts/', include('allauth.urls')),
-    path('api/', include('accounts.api_urls')),  # New API endpoints
+    path('api/', include('accounts.api_urls')),
     path('', landing, name='landing'),
     path('home/', home, name='home'),
     path('add-task/', add_task, name='add_task'),

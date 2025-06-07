@@ -1,11 +1,9 @@
 
-from django.urls import path, include
-from rest_framework.routers import DefaultRouter
-from .api_views import TaskViewSet
-
-router = DefaultRouter()
-router.register(r'tasks', TaskViewSet, basename='task')
+from django.urls import path
+from . import api_views
 
 urlpatterns = [
-    path('', include(router.urls)),
+    path('tasks/', api_views.TaskListCreateView.as_view(), name='task-list-create'),
+    path('tasks/<int:pk>/', api_views.TaskDetailView.as_view(), name='task-detail'),
+    path('tasks/<int:task_id>/toggle/', api_views.toggle_task, name='toggle-task'),
 ]
