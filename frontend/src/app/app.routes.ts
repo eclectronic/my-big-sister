@@ -1,10 +1,10 @@
 
 import { Routes } from '@angular/router';
 import { EditTasksComponent } from './components/edit-tasks/edit-tasks.component';
+import { AppComponent } from './app.component';
 
 export const routes: Routes = [
-  { path: '', redirectTo: '/dashboard', pathMatch: 'full' },
-  { path: 'dashboard', loadComponent: () => import('./app.component').then(m => m.AppComponent) },
+  { path: '', component: AppComponent },
   { path: 'edit-tasks', component: EditTasksComponent },
-  { path: '**', redirectTo: '/dashboard' }
+  { path: '**', redirectTo: '' }
 ];

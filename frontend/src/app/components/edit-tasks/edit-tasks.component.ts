@@ -2,6 +2,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { TaskService } from '../../services/task.service';
 import { Task } from '../../app.component';
 
@@ -123,7 +124,7 @@ export class EditTasksComponent implements OnInit {
   newTaskTitle: string = '';
   newTaskRecurring: boolean = false;
 
-  constructor(private taskService: TaskService) {}
+  constructor(private taskService: TaskService, private router: Router) {}
 
   ngOnInit() {
     this.loadTasks();
@@ -178,6 +179,6 @@ export class EditTasksComponent implements OnInit {
 
   goBack() {
     // Navigate back to dashboard
-    window.history.back();
+    this.router.navigate(['/']);
   }
 }

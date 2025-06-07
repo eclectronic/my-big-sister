@@ -1,6 +1,6 @@
 
 import { Component, OnInit } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { RouterOutlet, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { TaskService } from './services/task.service';
 
@@ -23,7 +23,7 @@ export class AppComponent implements OnInit {
   title = 'My Big Sister';
   tasks: Task[] = [];
 
-  constructor(private taskService: TaskService) {}
+  constructor(private taskService: TaskService, private router: Router) {}
 
   ngOnInit() {
     this.loadTasks();
@@ -68,7 +68,7 @@ export class AppComponent implements OnInit {
 
   editTasks() {
     // Navigate to edit tasks view
-    window.location.href = '/edit-tasks';
+    this.router.navigate(['/edit-tasks']);
   }
 
   editEvents() {
