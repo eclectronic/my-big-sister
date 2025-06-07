@@ -5,281 +5,71 @@
     <div class="dashboard">
         <div class="card did-i">
             <h2>Did I...</h2>
-            <div id="taskMainView">
-                <ul class="checkbox-list" id="taskList">
-                    {% for task in tasks %}
-                    <li data-task-id="{{ task.id }}" {% if task.is_recurring %}class="recurring"{% endif %}>
-                        <input type="checkbox" {% if task.completed %}checked{% endif %} onchange="toggleTask({{ task.id }}, this)">
-                        <span class="task-text {% if task.completed %}completed{% endif %}">{{ task.title }}</span>
-                        <span class="task-icon">
-                            {% if task.is_recurring %}🔄{% else %}①{% endif %}
-                        </span>
-                    </li>
-                    {% endfor %}
-                </ul>
-                <a href="{% url 'edit_tasks' %}" class="edit-button">Edit</a>
-            </div>
-                <div class="task-input">
-                    <input type="text" id="newTask" placeholder="Add new task..." onkeypress="if(event.key === 'Enter') addTask()">
-                    <label class="recurring-toggle">
-                        <input type="checkbox" id="newTaskRecurring" onchange="toggleAddRecurring(this)">
-                        <span class="task-icon" title="Click to toggle recurring task">①</span>
-                    </label>
-                    <button onclick="addTask()">Add</button>
-                </div>
-                <ul class="checkbox-list" id="taskEditList">
-                    {% for task in tasks %}
-                    <li draggable="true" data-task-id="{{ task.id }}" {% if task.is_recurring %}class="recurring"{% endif %}>
-                        <span class="drag-handle">⋮⋮</span>
-                        <span class="editable-text" onclick="makeEditable(this)">{{ task.title }}</span>
-                        <span class="task-icon" onclick="toggleRecurring({{ task.id }}, this)" title="{% if task.is_recurring %}Click to make this a one-time task{% else %}Click to make this a recurring task{% endif %}">
-                            {% if task.is_recurring %}🔄{% else %}①{% endif %}
-                        </span>
-                        <button class="delete-task" onclick="deleteTask({{ task.id }})">×</button>
-                    </li>
-                    {% endfor %}
-                </ul>
-                <style>
-                    .drag-handle {
-                        cursor: move;
-                        padding: 0 8px;
-                        color: #666;
-                    }
-                    .dragging {
-                        opacity: 0.5;
-                    }
-                    .task-input {
-                        display: flex;
-                        gap: 8px;
-                        margin-bottom: 16px;
-                    }
-                    .task-input input[type="text"] {
-                        flex: 1;
-                        padding: 8px;
-                    }
-                    .task-input input[type="text"].error {
-                        border-color: red;
-                    }
-                    .recurring-toggle {
-                        display: flex;
-                        align-items: center;
-                        cursor: pointer;
-                    }
-                    .recurring-toggle input {
-                        display: none;
-                    }
-                    .recurring-toggle .task-icon {
-                        opacity: 0.5;
-                    }
-                    .recurring-toggle input:checked + .task-icon {
-                        opacity: 1;
-                    }
+            <ul class="checkbox-list" id="taskList">
+                {% for task in tasks %}
+                <li data-task-id="{{ task.id }}" {% if task.is_recurring %}class="recurring"{% endif %}>
+                    <input type="checkbox" {% if task.completed %}checked{% endif %} onchange="toggleTask({{ task.id }}, this)">
+                    <span class="task-text {% if task.completed %}completed{% endif %}">{{ task.title }}</span>
+                    <span class="task-icon">
+                        {% if task.is_recurring %}🔄{% else %}①{% endif %}
+                    </span>
+                </li>
+                {% endfor %}
+            </ul>
+            <a href="{% url 'edit_tasks' %}" class="edit-button">Edit</a>
+                
+            <style>
+        .task-text.completed {
+            text-decoration: line-through;
+            color: #666;
+        }
+        .edit-button {
+            background-color: #2196F3;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 4px 2px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+    </style>
 
-                    .edit-button, .ok-button {
-                        background-color: #4CAF50;
-                        border: none;
-                        color: white;
-                        padding: 10px 20px;
-                        text-align: center;
-                        text-decoration: none;
-                        display: inline-block;
-                        font-size: 16px;
-                        margin: 4px 2px;
-                        cursor: pointer;
-                        border-radius: 5px;
-                    }
-
-                    .edit-button {
-                        background-color: #2196F3;
-                    }
-
-                    .ok-button {
-                        background-color: #4CAF50; /* Green */
-                        border: none;
-                        color: white;
-                        padding: 10px 20px;
-                        text-align: center;
-                        text-decoration: none;
-                        display: inline-block;
-                        font-size: 16px;
-                        margin: 4px 2px;
-                        cursor: pointer;
-                        border-radius: 5px;
-                    }
-
-                </style>
-                <script>
-                    const taskList = document.getElementById('taskEditList');
-                    let draggingElem;
-
-                    taskList.addEventListener('dragstart', e => {
-                        draggingElem = e.target;
-                        draggingElem.classList.add('dragging');
-                    });
-
-                    taskList.addEventListener('dragend', e => {
-                        draggingElem.classList.remove('dragging');
-                    });
-
-                    taskList.addEventListener('dragover', e => {
-                        e.preventDefault();
-                        const afterElement = getDragAfterElement(taskList, e.clientY);
-                        const draggable = draggingElem;
-                        if (afterElement == null) {
-                            taskList.appendChild(draggable);
-                        } else {
-                            taskList.insertBefore(draggable, afterElement);
-                        }
-                    });
-
-                    function getDragAfterElement(container, y) {
-                        const draggableElements = [...container.querySelectorAll('li:not(.dragging)')];
-
-                        return draggableElements.reduce((closest, child) => {
-                            const box = child.getBoundingClientRect();
-                            const offset = y - box.top - box.height / 2;
-                            if (offset < 0 && offset > closest.offset) {
-                                return { offset: offset, element: child };
-                            } else {
-                                return closest;
-                            }
-                        }, { offset: Number.NEGATIVE_INFINITY }).element;
-                    }
-                </script>
-            </div>
-            <script>
-                function toggleTask(taskId, checkbox) {
-                    fetch(`/toggle-task/${taskId}/`, {
-                        method: 'POST',
-                        headers: {
-                            'X-CSRFToken': getCookie('csrftoken')
-                        }
-                    }).then(() => {
-                        const textSpan = checkbox.nextElementSibling;
-                        textSpan.classList.toggle('completed');
-                    });
+    <script>
+        function toggleTask(taskId, checkbox) {
+            fetch(`/toggle-task/${taskId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken')
                 }
+            }).then(() => {
+                const textSpan = checkbox.nextElementSibling;
+                textSpan.classList.toggle('completed');
+            });
+        }
 
-                function getCookie(name) {
-                    let value = `; ${document.cookie}`;
-                    let parts = value.split(`; ${name}=`);
-                    if (parts.length === 2) return parts.pop().split(';').shift();
-                }
-
-                // Add CSS for completed tasks
-                const style = document.createElement('style');
-                style.textContent = `
-                    .task-text.completed {
-                        text-decoration: line-through;
-                        color: #666;
-                    }
-                    .edit-button {
-                        background-color: #2196F3;
-                        border: none;
-                        color: white;
-                        padding: 10px 20px;
-                        text-align: center;
-                        text-decoration: none;
-                        display: inline-block;
-                        font-size: 16px;
-                        margin: 4px 2px;
-                        cursor: pointer;
-                        border-radius: 5px;
-                    }
-                `;
-                document.head.appendChild(style);
-            </script>
+        function getCookie(name) {
+            let value = `; ${document.cookie}`;
+            let parts = value.split(`; ${name}=`);
+            if (parts.length === 2) return parts.pop().split(';').shift();
+        }
+    </script>
         </div>
 
         <div class="card when-is">
             <h2>When is...</h2>
-            <div id="eventMainView">
-                <ul class="event-list">
-                    <li>Girl Scouts Gold Proposal review</li>
-                    <li>• Today - 6:50pm</li>
-                    <li>See Zora, Dylan, and Sam</li>
-                    <li>• Tomorrow - 3pm</li>
-                    <li>Bjorn's birthday</li>
-                    <li>• Next Monday</li>
-                </ul>
-                <a href="{% url 'edit_events' %}" class="edit-button">Edit</a>
-            </div>
-                <div class="event-input">
-                    <input type="text" id="newEvent" placeholder="Add new event..." onkeypress="if(event.key === 'Enter') addEvent()">
-                    <div class="datetime-inputs">
-                        <input type="date" id="newEventDate" onkeypress="if(event.key === 'Enter') addEvent()">
-                        <input type="time" id="newEventTime" onkeypress="if(event.key === 'Enter') addEvent()">
-                    </div>
-                    <button onclick="addEvent()">Add</button>
-                </div>
-                <ul class="event-list" id="eventEditList">
-                    <li draggable="true">
-                        <span class="drag-handle">⋮⋮</span>
-                        <span class="editable-text" onclick="makeEventEditable(this)">Girl Scouts Gold Proposal review</span>
-                        <span class="editable-text time" onclick="makeEventEditable(this)">Today - 6:50pm</span>
-                        <button class="delete-event" onclick="deleteEvent(this)">×</button>
-                    </li>
-                    <li draggable="true">
-                        <span class="drag-handle">⋮⋮</span>
-                        <span class="editable-text" onclick="makeEventEditable(this)">See Zora, Dylan, and Sam</span>
-                        <span class="editable-text time" onclick="makeEventEditable(this)">Tomorrow - 3pm</span>
-                        <button class="delete-event" onclick="deleteEvent(this)">×</button>
-                    </li>
-                    <li draggable="true">
-                        <span class="drag-handle">⋮⋮</span>
-                        <span class="editable-text" onclick="makeEventEditable(this)">Bjorn's birthday</span>
-                        <span class="editable-text time" onclick="makeEventEditable(this)">Next Monday</span>
-                        <button class="delete-event" onclick="deleteEvent(this)">×</button>
-                    </li>
-                </ul>
-                <button class="ok-button" onclick="toggleEventEditMode()">OK</button>
-            </div>
-            <style>
-                .event-input {
-                    display: flex;
-                    gap: 8px;
-                    margin-bottom: 16px;
-                    align-items: center;
-                }
-                .event-input input[type="text"] {
-                    flex: 2;
-                    padding: 8px;
-                }
-                .datetime-inputs {
-                    display: flex;
-                    gap: 4px;
-                    flex: 1;
-                }
-                .datetime-inputs input {
-                    padding: 8px;
-                    border: 1px solid #ddd;
-                    border-radius: 4px;
-                    font-size: 14px;
-                }
-                .event-list li {
-                    display: flex;
-                    align-items: center;
-                    gap: 8px;
-                    margin: 10px 0;
-                }
-                .delete-event {
-                    background: #ff4444;
-                    color: white;
-                    border: none;
-                    border-radius: 50%;
-                    width: 24px;
-                    height: 24px;
-                    line-height: 24px;
-                    font-size: 16px;
-                    cursor: pointer;
-                    padding: 0;
-                }
-                .time {
-                    color: #666;
-                    font-size: 0.9em;
-                }
-            </style>
-            
+            <ul class="event-list">
+                <li>Girl Scouts Gold Proposal review</li>
+                <li>• Today - 6:50pm</li>
+                <li>See Zora, Dylan, and Sam</li>
+                <li>• Tomorrow - 3pm</li>
+                <li>Bjorn's birthday</li>
+                <li>• Next Monday</li>
+            </ul>
+            <a href="{% url 'edit_events' %}" class="edit-button">Edit</a>
         </div>
 
         <div class="card where-is">
