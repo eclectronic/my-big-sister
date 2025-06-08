@@ -925,30 +925,24 @@
                         }
                     }
                 } else if (e.key === 'Delete') {
+                    e.preventDefault();
                     const focusedElement = document.activeElement;
-                    let focusedTask = null;
-                    let focusedEvent = null;
                     
-                    // Check if the focused element is a task or contains a task
-                    if (focusedElement.closest('#taskList')) {
-                        focusedTask = focusedElement.matches('#taskList li') ? focusedElement : focusedElement.closest('#taskList li');
+                    // Check if focused element is a task list item
+                    if (focusedElement.tagName === 'LI' && focusedElement.closest('#taskList')) {
+                        const taskId = focusedElement.dataset.taskId;
+                        const deleteButton = focusedElement.querySelector('.delete-task');
+                        if (taskId && deleteButton) {
+                            deleteTask(taskId, deleteButton);
+                        }
                     }
-                    
-                    // Check if the focused element is an event or contains an event
-                    if (focusedElement.closest('.event-row')) {
-                        focusedEvent = focusedElement.matches('.event-row') ? focusedElement : focusedElement.closest('.event-row');
-                    }
-                    
-                    if (focusedTask) {
-                        e.preventDefault();
-                        const taskId = focusedTask.dataset.taskId;
-                        const deleteButton = focusedTask.querySelector('.delete-task');
-                        deleteTask(taskId, deleteButton);
-                    } else if (focusedEvent) {
-                        e.preventDefault();
-                        const eventId = focusedEvent.dataset.eventId;
-                        const deleteButton = focusedEvent.querySelector('.delete-event');
-                        deleteEvent(eventId, deleteButton);
+                    // Check if focused element is an event row
+                    else if (focusedElement.classList.contains('event-row')) {
+                        const eventId = focusedElement.dataset.eventId;
+                        const deleteButton = focusedElement.querySelector('.delete-event');
+                        if (eventId && deleteButton) {
+                            deleteEvent(eventId, deleteButton);
+                        }
                     }
                 } else if (e.key === ' ' || e.key === 'Spacebar') {
                     const focusedElement = document.activeElement;
