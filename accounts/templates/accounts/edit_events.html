@@ -8,7 +8,13 @@
             <div class="event-input">
                 <div class="datetime-inputs">
                     <input type="date" id="newEventDate" onkeypress="if(event.key === 'Enter') addEvent()">
-                    <input type="time" id="newEventTime" onkeypress="if(event.key === 'Enter') addEvent()">
+                    <div class="time-input-container">
+                        <label class="all-day-toggle">
+                            <input type="checkbox" id="newEventAllDay" checked onchange="toggleTimeInput()">
+                            All day
+                        </label>
+                        <input type="time" id="newEventTime" style="display: none;" onkeypress="if(event.key === 'Enter') addEvent()">
+                    </div>
                 </div>
                 <input type="text" id="newEvent" placeholder="Add new event..." onkeypress="if(event.key === 'Enter') addEvent()">
                 <button onclick="addEvent()">Add</button>
@@ -39,6 +45,22 @@
             display: flex;
             gap: 4px;
             flex: 1;
+        }
+        .time-input-container {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .all-day-toggle {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            color: #666;
+            cursor: pointer;
+        }
+        .all-day-toggle input[type="checkbox"] {
+            margin: 0;
         }
         .event-input input[type="text"] {
             flex: 2;
@@ -116,26 +138,48 @@
             const now = new Date();
             const dateInput = document.getElementById('newEventDate');
             const timeInput = document.getElementById('newEventTime');
+            const allDayCheckbox = document.getElementById('newEventAllDay');
 
             // Set current date
             const today = now.toISOString().split('T')[0];
             dateInput.value = today;
 
-            // Set current time (rounded to nearest 5 minutes)
+            // Default to all day
+            allDayCheckbox.checked = true;
+            timeInput.style.display = 'none';
+
+            // Set current time (rounded to nearest 5 minutes) for when needed
             const hours = now.getHours().toString().padStart(2, '0');
             const minutes = Math.round(now.getMinutes() / 5) * 5;
             const roundedMinutes = minutes.toString().padStart(2, '0');
             timeInput.value = `${hours}:${roundedMinutes}`;
         }
 
+        function toggleTimeInput() {
+            const allDayCheckbox = document.getElementById('newEventAllDay');
+            const timeInput = document.getElementById('newEventTime');
+            
+            if (allDayCheckbox.checked) {
+                timeInput.style.display = 'none';
+            } else {
+                timeInput.style.display = 'block';
+                timeInput.focus();
+            }
+        }
+
         function makeEventEditable(element) {
             const text = element.textContent;
 
             if (element.classList.contains('event-time')) {
-                // For time elements, create date/time inputs
+                // For time elements, create date/time inputs with all day toggle
                 const container = document.createElement('div');
                 container.style.display = 'flex';
+                container.style.flexDirection = 'column';
                 container.style.gap = '4px';
+
+                const topRow = document.createElement('div');
+                topRow.style.display = 'flex';
+                topRow.style.gap = '4px';
 
                 const dateInput = document.createElement('input');
                 dateInput.type = 'date';
@@ -143,6 +187,26 @@
                 dateInput.style.border = '1px solid #ddd';
                 dateInput.style.borderRadius = '4px';
                 dateInput.style.fontSize = '12px';
+
+                const timeContainer = document.createElement('div');
+                timeContainer.style.display = 'flex';
+                timeContainer.style.flexDirection = 'column';
+                timeContainer.style.gap = '2px';
+
+                const allDayLabel = document.createElement('label');
+                allDayLabel.style.display = 'flex';
+                allDayLabel.style.alignItems = 'center';
+                allDayLabel.style.gap = '4px';
+                allDayLabel.style.fontSize = '10px';
+                allDayLabel.style.color = '#666';
+                allDayLabel.style.cursor = 'pointer';
+
+                const allDayCheckbox = document.createElement('input');
+                allDayCheckbox.type = 'checkbox';
+                allDayCheckbox.style.margin = '0';
+
+                const allDayText = document.createElement('span');
+                allDayText.textContent = 'All day';
 
                 const timeInput = document.createElement('input');
                 timeInput.type = 'time';
@@ -158,24 +222,46 @@
                 const minutes = now.getMinutes().toString().padStart(2, '0');
                 timeInput.value = `${hours}:${minutes}`;
 
+                // Check if current event has time (contains " - ")
+                const hasTime = text.includes(' - ');
+                allDayCheckbox.checked = !hasTime;
+                timeInput.style.display = hasTime ? 'block' : 'none';
+
                 // Try to parse existing text for date/time to override defaults
-                const dateTimeMatch = text.match(/(\w+day|\w+)\s*-?\s*(\d{1,2}:\d{2}(?:am|pm)?)/i);
-                if (dateTimeMatch && dateTimeMatch[2]) {
-                    // Convert 12-hour to 24-hour format if needed
-                    let timeStr = dateTimeMatch[2].toLowerCase();
-                    if (timeStr.includes('pm') && !timeStr.startsWith('12')) {
-                        const hour = parseInt(timeStr.split(':')[0]) + 12;
-                        timeStr = hour + ':' + timeStr.split(':')[1].replace(/[ap]m/i, '');
-                    } else if (timeStr.includes('am') && timeStr.startsWith('12')) {
-                        timeStr = '00:' + timeStr.split(':')[1].replace(/[ap]m/i, '');
-                    } else {
-                        timeStr = timeStr.replace(/[ap]m/i, '');
+                if (hasTime) {
+                    const dateTimeMatch = text.match(/(\w+day|\w+)\s*-?\s*(\d{1,2}:\d{2}(?:am|pm)?)/i);
+                    if (dateTimeMatch && dateTimeMatch[2]) {
+                        // Convert 12-hour to 24-hour format if needed
+                        let timeStr = dateTimeMatch[2].toLowerCase();
+                        if (timeStr.includes('pm') && !timeStr.startsWith('12')) {
+                            const hour = parseInt(timeStr.split(':')[0]) + 12;
+                            timeStr = hour + ':' + timeStr.split(':')[1].replace(/[ap]m/i, '');
+                        } else if (timeStr.includes('am') && timeStr.startsWith('12')) {
+                            timeStr = '00:' + timeStr.split(':')[1].replace(/[ap]m/i, '');
+                        } else {
+                            timeStr = timeStr.replace(/[ap]m/i, '');
+                        }
+                        timeInput.value = timeStr;
                     }
-                    timeInput.value = timeStr;
                 }
 
-                container.appendChild(dateInput);
-                container.appendChild(timeInput);
+                allDayCheckbox.onchange = function() {
+                    if (allDayCheckbox.checked) {
+                        timeInput.style.display = 'none';
+                    } else {
+                        timeInput.style.display = 'block';
+                        timeInput.focus();
+                    }
+                };
+
+                allDayLabel.appendChild(allDayCheckbox);
+                allDayLabel.appendChild(allDayText);
+                timeContainer.appendChild(allDayLabel);
+                timeContainer.appendChild(timeInput);
+
+                topRow.appendChild(dateInput);
+                topRow.appendChild(timeContainer);
+                container.appendChild(topRow);
 
                 function finishDateTimeEditing() {
                     if (container && container.parentNode) {
@@ -188,7 +274,9 @@
                             const dayName = days[date.getDay()];
                             newText += dayName;
                         }
-                        if (timeInput.value) {
+                        
+                        // Only add time if not all day
+                        if (!allDayCheckbox.checked && timeInput.value) {
                             if (newText) newText += ' - ';
                             // Convert 24-hour to 12-hour format
                             const [hours, minutes] = timeInput.value.split(':');
@@ -204,7 +292,13 @@
                         // Save to database
                         const formData = new FormData();
                         if (dateInput.value) formData.append('event_date', dateInput.value);
-                        if (timeInput.value) formData.append('event_time', timeInput.value);
+                        
+                        // Only send time if not all day, otherwise send empty string to clear time
+                        if (allDayCheckbox.checked) {
+                            formData.append('event_time', '');
+                        } else if (timeInput.value) {
+                            formData.append('event_time', timeInput.value);
+                        }
                         
                         fetch(`/update-event-datetime/${eventId}/`, {
                             method: 'POST',
@@ -304,6 +398,7 @@
             const eventInput = document.getElementById('newEvent');
             const dateInput = document.getElementById('newEventDate');
             const timeInput = document.getElementById('newEventTime');
+            const allDayCheckbox = document.getElementById('newEventAllDay');
 
             const event = eventInput.value.trim();
             const date = dateInput.value;
@@ -314,7 +409,11 @@
             const formData = new FormData();
             formData.append('title', event);
             formData.append('event_date', date);
-            if (time) formData.append('event_time', time);
+            
+            // Only include time if not all day
+            if (!allDayCheckbox.checked && time) {
+                formData.append('event_time', time);
+            }
 
             fetch('/add-event/', {
                 method: 'POST',
@@ -346,8 +445,8 @@
                     timeDisplay = days[eventDate.getDay()];
                 }
 
-                // Add time if provided
-                if (data.event_time && data.event_time !== 'None' && data.event_time !== 'null') {
+                // Add time if provided (only for non-all-day events)
+                if (data.event_time && data.event_time !== 'None' && data.event_time !== 'null' && data.event_time !== '') {
                     // Convert 24-hour to 12-hour format
                     const [hours, minutes] = data.event_time.split(':');
                     const hour12 = ((parseInt(hours) + 11) % 12 + 1);
