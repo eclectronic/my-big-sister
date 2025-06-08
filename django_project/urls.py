@@ -16,8 +16,7 @@ urlpatterns = [
     path('update-task/<int:task_id>/', update_task, name='update_task'),
     path('update-task-order/', update_task_order, name='update_task_order'),
     path('profile/', profile, name='profile'),
-    path('edit-tasks/', views.edit_tasks, name='edit_tasks'),
-    path('edit-events/', views.edit_events, name='edit_events'),
+    
     path('add-event/', add_event, name='add_event'),
     path('delete-event/<int:event_id>/', delete_event, name='delete_event'),
     path('delete-events/', views.delete_events, name='delete_events'),

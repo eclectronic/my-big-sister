@@ -1,46 +1,200 @@
+
 {% extends 'base.html' %}
 
 {% block content %}
     <div class="header">My Big Sister</div>
     <div class="dashboard">
         <div class="card did-i">
-            <h2>Did I...</h2>
-            <ul class="checkbox-list" id="taskList">
+            <div class="section-header">
+                <h2>Did I...</h2>
+                <button class="add-button" onclick="toggleAddTask()">+</button>
+            </div>
+            
+            <!-- Add task form (initially hidden) -->
+            <div class="add-task-form" id="addTaskForm" style="display: none;">
+                <div class="task-input">
+                    <input type="text" id="newTask" placeholder="Add new task..." onkeypress="if(event.key === 'Enter') addTask()">
+                    <label class="recurring-toggle">
+                        <input type="checkbox" id="newTaskRecurring">
+                        <span class="task-icon">①</span>
+                    </label>
+                    <button onclick="addTask()">Add</button>
+                    <button onclick="toggleAddTask()">Cancel</button>
+                </div>
+            </div>
+
+            <ul class="checkbox-list sortable" id="taskList">
                 {% for task in tasks %}
                 <li data-task-id="{{ task.id }}" {% if task.is_recurring %}class="recurring"{% endif %}>
+                    <span class="drag-handle">⋮⋮</span>
                     <input type="checkbox" {% if task.completed %}checked{% endif %} onchange="toggleTask({{ task.id }}, this)">
-                    <span class="task-text {% if task.completed %}completed{% endif %}">{{ task.title }}</span>
-                    <span class="task-icon">
+                    <span class="task-text {% if task.completed %}completed{% endif %}" onclick="editTaskTitle(this, {{ task.id }})">{{ task.title }}</span>
+                    <span class="task-icon" onclick="toggleRecurring({{ task.id }}, this)" title="{% if task.is_recurring %}Recurring task{% else %}One-time task{% endif %}">
                         {% if task.is_recurring %}🔄{% else %}①{% endif %}
                     </span>
+                    <button class="delete-task" onclick="deleteTask({{ task.id }}, this)">×</button>
                 </li>
                 {% endfor %}
             </ul>
-            <a href="{% url 'edit_tasks' %}" class="edit-button">Edit</a>
-                
-            <style>
+        </div>
+
+        <div class="card events">
+            <div class="section-header">
+                <h2>Upcoming Events</h2>
+                <button class="add-button" onclick="toggleAddEvent()">+</button>
+            </div>
+
+            <!-- Add event form (initially hidden) -->
+            <div class="add-event-form" id="addEventForm" style="display: none;">
+                <div class="event-input">
+                    <input type="text" id="newEvent" placeholder="Event title..." onkeypress="if(event.key === 'Enter') addEvent()">
+                    <input type="date" id="newEventDate">
+                    <input type="time" id="newEventTime">
+                    <label class="all-day-toggle">
+                        <input type="checkbox" id="allDayEvent" checked onchange="toggleAllDay()">
+                        All day
+                    </label>
+                    <button onclick="addEvent()">Add</button>
+                    <button onclick="toggleAddEvent()">Cancel</button>
+                </div>
+            </div>
+
+            <div class="event-container">
+                {% for group_name, events in event_groups.items %}
+                    {% if events %}
+                        <div class="event-section-header">
+                            {% if group_name == 'today' %}Today
+                            {% elif group_name == 'soon' %}Soon
+                            {% else %}Later
+                            {% endif %}
+                        </div>
+                        {% for event in events %}
+                        <div class="event-row" data-event-id="{{ event.id }}">
+                            <div class="event-time" onclick="editEventDateTime(this, {{ event.id }})">{{ event.relative_date }}</div>
+                            <div class="event-title" onclick="editEventTitle(this, {{ event.id }})">{{ event.title }}</div>
+                            <button class="delete-event" onclick="deleteEvent({{ event.id }}, this)">×</button>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .add-button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .add-task-form, .add-event-form {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .task-input, .event-input {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .task-input input[type="text"], .event-input input[type="text"] {
+            flex: 1;
+            min-width: 200px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .event-input input[type="date"], .event-input input[type="time"] {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .all-day-toggle {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+        
+        .drag-handle {
+            cursor: move;
+            padding: 0 8px;
+            color: #666;
+            opacity: 0.3;
+        }
+        
+        .checkbox-list li:hover .drag-handle {
+            opacity: 1;
+        }
+        
         .task-text.completed {
             text-decoration: line-through;
             color: #666;
         }
-        .edit-button {
-            background-color: #2196F3;
-            border: none;
-            color: white;
-            padding: 10px 20px;
-            text-align: center;
-            text-decoration: none;
-            display: inline-block;
-            font-size: 16px;
-            margin: 4px 2px;
+        
+        .task-text, .event-title, .event-time {
             cursor: pointer;
-            border-radius: 5px;
+            padding: 2px 4px;
+            border-radius: 3px;
+            transition: background-color 0.2s;
         }
+        
+        .task-text:hover, .event-title:hover, .event-time:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .delete-task, .delete-event {
+            background: #ff4444;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            line-height: 24px;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 0;
+            margin-left: 8px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        
+        li:hover .delete-task, .event-row:hover .delete-event {
+            opacity: 1;
+        }
+        
+        .delete-task:hover, .delete-event:hover {
+            background: #ff0000;
+        }
+        
         .event-container {
             display: flex;
             flex-direction: column;
             gap: 8px;
         }
+        
         .event-row {
             display: flex;
             align-items: center;
@@ -49,16 +203,19 @@
             padding: 12px 16px;
             margin-bottom: 4px;
         }
+        
         .event-time {
             font-weight: 500;
             color: #333;
             min-width: 140px;
             margin-right: 16px;
         }
+        
         .event-title {
             flex: 1;
             color: #333;
         }
+        
         .event-section-header {
             font-weight: bold;
             font-size: 18px;
@@ -67,22 +224,402 @@
             padding: 8px 0;
             border-bottom: 2px solid rgba(0, 0, 0, 0.1);
         }
+        
         .event-section-header:first-child {
             margin-top: 0;
+        }
+        
+        .recurring {
+            border-left: 3px solid #4CAF50;
+        }
+        
+        .task-icon {
+            cursor: pointer;
+            padding: 0 8px;
+            user-select: none;
+        }
+        
+        .recurring-toggle {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .recurring-toggle input {
+            display: none;
+        }
+        
+        .recurring-toggle .task-icon {
+            opacity: 0.5;
+        }
+        
+        .recurring-toggle input:checked + .task-icon {
+            opacity: 1;
+        }
+        
+        .sortable {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .sortable li {
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            margin: 4px 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+        
+        .dragging {
+            opacity: 0.5;
         }
     </style>
 
     <script>
+        // Drag and drop for tasks
+        const taskList = document.getElementById('taskList');
+        let draggingElem;
+
+        taskList.addEventListener('dragstart', e => {
+            draggingElem = e.target;
+            draggingElem.classList.add('dragging');
+        });
+
+        taskList.addEventListener('dragover', e => {
+            e.preventDefault();
+            const afterElement = getDragAfterElement(taskList, e.clientY);
+            if (afterElement == null) {
+                taskList.appendChild(draggingElem);
+            } else {
+                taskList.insertBefore(draggingElem, afterElement);
+            }
+        });
+
+        taskList.addEventListener('dragend', e => {
+            draggingElem.classList.remove('dragging');
+            saveTaskOrder();
+        });
+
+        function getDragAfterElement(container, y) {
+            const draggableElements = [...container.querySelectorAll('li:not(.dragging)')];
+            return draggableElements.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = y - box.top - box.height / 2;
+                if (offset < 0 && offset > closest.offset) {
+                    return { offset: offset, element: child };
+                } else {
+                    return closest;
+                }
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+        }
+
+        function saveTaskOrder() {
+            const taskItems = document.querySelectorAll('#taskList li');
+            const taskIds = Array.from(taskItems).map(item => item.dataset.taskId);
+            
+            fetch('/update-task-order/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({ task_ids: taskIds })
+            });
+        }
+
+        // Add/Edit functionality
+        function toggleAddTask() {
+            const form = document.getElementById('addTaskForm');
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+            if (form.style.display === 'block') {
+                document.getElementById('newTask').focus();
+            }
+        }
+
+        function toggleAddEvent() {
+            const form = document.getElementById('addEventForm');
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+            if (form.style.display === 'block') {
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('newEventDate').value = today;
+                document.getElementById('newEvent').focus();
+            }
+        }
+
+        function toggleAllDay() {
+            const allDay = document.getElementById('allDayEvent');
+            const timeInput = document.getElementById('newEventTime');
+            timeInput.style.display = allDay.checked ? 'none' : 'inline-block';
+            if (allDay.checked) {
+                timeInput.value = '';
+            }
+        }
+
+        function editTaskTitle(element, taskId) {
+            const text = element.textContent;
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = text;
+            input.className = 'inline-edit';
+            input.style.background = 'white';
+            input.style.border = '1px solid #ccc';
+            input.style.padding = '2px 4px';
+            input.style.borderRadius = '3px';
+            
+            input.onblur = input.onkeydown = function(e) {
+                if (e.type === 'blur' || e.key === 'Enter') {
+                    const newText = this.value.trim();
+                    if (newText && newText !== text) {
+                        updateTaskTitle(taskId, newText);
+                        element.textContent = newText;
+                    } else {
+                        element.textContent = text;
+                    }
+                    element.style.display = '';
+                    this.remove();
+                } else if (e.key === 'Escape') {
+                    element.textContent = text;
+                    element.style.display = '';
+                    this.remove();
+                }
+            };
+            
+            element.style.display = 'none';
+            element.parentNode.insertBefore(input, element);
+            input.focus();
+            input.select();
+        }
+
+        function editEventTitle(element, eventId) {
+            const text = element.textContent;
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = text;
+            input.className = 'inline-edit';
+            input.style.background = 'white';
+            input.style.border = '1px solid #ccc';
+            input.style.padding = '2px 4px';
+            input.style.borderRadius = '3px';
+            input.style.width = '100%';
+            
+            input.onblur = input.onkeydown = function(e) {
+                if (e.type === 'blur' || e.key === 'Enter') {
+                    const newText = this.value.trim();
+                    if (newText && newText !== text) {
+                        updateEventTitle(eventId, newText);
+                        element.textContent = newText;
+                    } else {
+                        element.textContent = text;
+                    }
+                    element.style.display = '';
+                    this.remove();
+                } else if (e.key === 'Escape') {
+                    element.textContent = text;
+                    element.style.display = '';
+                    this.remove();
+                }
+            };
+            
+            element.style.display = 'none';
+            element.parentNode.insertBefore(input, element);
+            input.focus();
+            input.select();
+        }
+
+        function editEventDateTime(element, eventId) {
+            const currentText = element.textContent;
+            const container = document.createElement('div');
+            container.style.display = 'flex';
+            container.style.gap = '4px';
+            
+            const dateInput = document.createElement('input');
+            dateInput.type = 'date';
+            const timeInput = document.createElement('input');
+            timeInput.type = 'time';
+            const allDayCheckbox = document.createElement('input');
+            allDayCheckbox.type = 'checkbox';
+            
+            // Parse current date/time
+            const timePattern = /\d{1,2}:\d{2}(?:am|pm)?/i;
+            const hasTime = timePattern.test(currentText);
+            allDayCheckbox.checked = !hasTime;
+            timeInput.style.display = hasTime ? 'inline-block' : 'none';
+            
+            container.appendChild(dateInput);
+            container.appendChild(timeInput);
+            
+            const allDayLabel = document.createElement('label');
+            allDayLabel.appendChild(allDayCheckbox);
+            allDayLabel.appendChild(document.createTextNode(' All day'));
+            allDayLabel.style.fontSize = '12px';
+            container.appendChild(allDayLabel);
+            
+            allDayCheckbox.onchange = function() {
+                timeInput.style.display = this.checked ? 'none' : 'inline-block';
+                if (this.checked) timeInput.value = '';
+            };
+            
+            function saveChanges() {
+                const eventDate = dateInput.value;
+                const eventTime = allDayCheckbox.checked ? '' : timeInput.value;
+                
+                if (eventDate) {
+                    updateEventDateTime(eventId, eventDate, eventTime);
+                    // Reload page to update display
+                    setTimeout(() => location.reload(), 100);
+                }
+                
+                element.style.display = '';
+                container.remove();
+            }
+            
+            dateInput.onblur = timeInput.onblur = function(e) {
+                // Delay to allow clicking on other inputs
+                setTimeout(() => {
+                    if (!container.contains(document.activeElement)) {
+                        saveChanges();
+                    }
+                }, 100);
+            };
+            
+            dateInput.onkeydown = timeInput.onkeydown = function(e) {
+                if (e.key === 'Enter') {
+                    saveChanges();
+                } else if (e.key === 'Escape') {
+                    element.style.display = '';
+                    container.remove();
+                }
+            };
+            
+            element.style.display = 'none';
+            element.parentNode.insertBefore(container, element);
+            dateInput.focus();
+        }
+
+        // API calls
         function toggleTask(taskId, checkbox) {
             fetch(`/toggle-task/${taskId}/`, {
                 method: 'POST',
-                headers: {
-                    'X-CSRFToken': getCookie('csrftoken')
-                }
-            }).then(() => {
-                const textSpan = checkbox.nextElementSibling;
-                textSpan.classList.toggle('completed');
+                headers: { 'X-CSRFToken': getCookie('csrftoken') }
+            })
+            .then(response => response.json())
+            .then(() => {
+                const taskText = checkbox.nextElementSibling;
+                taskText.classList.toggle('completed', checkbox.checked);
             });
+        }
+
+        function toggleRecurring(taskId, icon) {
+            fetch(`/toggle-recurring/${taskId}/`, {
+                method: 'POST',
+                headers: { 'X-CSRFToken': getCookie('csrftoken') }
+            })
+            .then(response => response.json())
+            .then(data => {
+                const li = icon.closest('li');
+                li.classList.toggle('recurring', data.is_recurring);
+                icon.textContent = data.is_recurring ? '🔄' : '①';
+                icon.title = data.is_recurring ? 'Recurring task' : 'One-time task';
+            });
+        }
+
+        function addTask() {
+            const title = document.getElementById('newTask').value.trim();
+            const isRecurring = document.getElementById('newTaskRecurring').checked;
+            
+            if (!title) return;
+            
+            fetch('/add-task/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: `title=${encodeURIComponent(title)}&is_recurring=${isRecurring}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                location.reload();
+            });
+        }
+
+        function addEvent() {
+            const title = document.getElementById('newEvent').value.trim();
+            const eventDate = document.getElementById('newEventDate').value;
+            const eventTime = document.getElementById('allDayEvent').checked ? '' : document.getElementById('newEventTime').value;
+            
+            if (!title || !eventDate) return;
+            
+            fetch('/add-event/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: `title=${encodeURIComponent(title)}&event_date=${eventDate}&event_time=${eventTime}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                location.reload();
+            });
+        }
+
+        function updateTaskTitle(taskId, title) {
+            fetch(`/update-task/${taskId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: `title=${encodeURIComponent(title)}`
+            });
+        }
+
+        function updateEventTitle(eventId, title) {
+            fetch(`/update-event/${eventId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: `title=${encodeURIComponent(title)}`
+            });
+        }
+
+        function updateEventDateTime(eventId, eventDate, eventTime) {
+            fetch(`/update-event-datetime/${eventId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: `event_date=${eventDate}&event_time=${eventTime}`
+            });
+        }
+
+        function deleteTask(taskId, button) {
+            if (confirm('Delete this task?')) {
+                fetch(`/delete-task/${taskId}/`, {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': getCookie('csrftoken') }
+                })
+                .then(() => {
+                    button.closest('li').remove();
+                });
+            }
+        }
+
+        function deleteEvent(eventId, button) {
+            if (confirm('Delete this event?')) {
+                fetch(`/delete-event/${eventId}/`, {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': getCookie('csrftoken') }
+                })
+                .then(() => {
+                    button.closest('.event-row').remove();
+                });
+            }
         }
 
         function getCookie(name) {
@@ -90,82 +627,16 @@
             let parts = value.split(`; ${name}=`);
             if (parts.length === 2) return parts.pop().split(';').shift();
         }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Make task items draggable
+            document.querySelectorAll('#taskList li').forEach(li => {
+                li.draggable = true;
+            });
+            
+            // Set up all day toggle
+            toggleAllDay();
+        });
     </script>
-        </div>
-
-        <div class="card when-is">
-            <h2>When is...</h2>
-            <div class="event-container">
-                {% if event_groups.today or event_groups.soon or event_groups.later %}
-                    {% if event_groups.today %}
-                        <div class="event-section-header">Today</div>
-                        {% for event in event_groups.today %}
-                        <div class="event-row">
-                            <div class="event-time">{{ event.relative_date }}</div>
-                            <div class="event-title">{{ event.title }}</div>
-                        </div>
-                        {% endfor %}
-                    {% endif %}
-                    
-                    {% if event_groups.soon %}
-                        <div class="event-section-header">Soon</div>
-                        {% for event in event_groups.soon %}
-                        <div class="event-row">
-                            <div class="event-time">{{ event.relative_date }}</div>
-                            <div class="event-title">{{ event.title }}</div>
-                        </div>
-                        {% endfor %}
-                    {% endif %}
-                    
-                    {% if event_groups.later %}
-                        <div class="event-section-header">Later</div>
-                        {% for event in event_groups.later %}
-                        <div class="event-row">
-                            <div class="event-time">{{ event.relative_date }}</div>
-                            <div class="event-title">{{ event.title }}</div>
-                        </div>
-                        {% endfor %}
-                    {% endif %}
-                {% else %}
-                <div class="event-row">
-                    <div class="event-title">No events yet. <a href="{% url 'edit_events' %}">Add some events!</a></div>
-                </div>
-                {% endif %}
-            </div>
-            <a href="{% url 'edit_events' %}" class="edit-button">Edit</a>
-        </div>
-
-        <div class="card where-is">
-            <h2>Where is...</h2>
-            <ul class="link-list">
-                <li>📚 Schoology - Homepage</li>
-                <li>📊 Schoology - Grades</li>
-                <li>📧 Gmail - School</li>
-                <li>📧 Gmail - Personal</li>
-                <li>📖 Bio textbook</li>
-            </ul>
-        </div>
-
-        <div class="card hey">
-            <h2>HEY!!!</h2>
-            <ul class="checkbox-list">
-                <li>⏰ Drink water</li>
-                <li>• 3pm, 5pm</li>
-                <li>⏰ Call doctor</li>
-                <li>• 4:30pm</li>
-            </ul>
-        </div>
-
-        <div class="card how-do" style="grid-column: span 2;">
-            <h2>How do I...</h2>
-            <div class="how-grid">
-                <div class="how-item">How to get your driver's license</div>
-                <div class="how-item">Cook a simple meal</div>
-                <div class="how-item">Start a small business</div>
-                <div class="how-item">How to study effectively</div>
-                <div class="how-item">How to research and apply for college</div>
-                <div class="how-item">How to ace a job interview</div>
-            </div>
-        </div>
-    </div>
 {% endblock %}
