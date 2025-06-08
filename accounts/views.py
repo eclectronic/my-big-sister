@@ -41,7 +41,8 @@ def landing(request):
 def home(request):
     reset_recurring_tasks()
     tasks = Task.objects.filter(user=request.user)
-    return render(request, 'accounts/home.html', {'tasks': tasks})
+    events = Event.objects.filter(user=request.user)
+    return render(request, 'accounts/home.html', {'tasks': tasks, 'events': events})
 
 @login_required
 def add_task(request):
