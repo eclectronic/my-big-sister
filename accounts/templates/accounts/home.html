@@ -1,7 +1,108 @@
-<h2>When is...</h2>
+{% extends 'base.html' %}
+
+{% block content %}
+    <div class="header">My Big Sister</div>
+    <div class="dashboard">
+        <div class="card did-i">
+            <h2>Did I...</h2>
+            <ul class="checkbox-list" id="taskList">
+                {% for task in tasks %}
+                <li data-task-id="{{ task.id }}" {% if task.is_recurring %}class="recurring"{% endif %}>
+                    <input type="checkbox" {% if task.completed %}checked{% endif %} onchange="toggleTask({{ task.id }}, this)">
+                    <span class="task-text {% if task.completed %}completed{% endif %}">{{ task.title }}</span>
+                    <span class="task-icon">
+                        {% if task.is_recurring %}🔄{% else %}①{% endif %}
+                    </span>
+                </li>
+                {% endfor %}
+            </ul>
+            <a href="{% url 'edit_tasks' %}" class="edit-button">Edit</a>
+                
+            <style>
+        .task-text.completed {
+            text-decoration: line-through;
+            color: #666;
+        }
+        .edit-button {
+            background-color: #2196F3;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 4px 2px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+    </style>
+
+    <script>
+        function toggleTask(taskId, checkbox) {
+            fetch(`/toggle-task/${taskId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            }).then(() => {
+                const textSpan = checkbox.nextElementSibling;
+                textSpan.classList.toggle('completed');
+            });
+        }
+
+        function getCookie(name) {
+            let value = `; ${document.cookie}`;
+            let parts = value.split(`; ${name}=`);
+            if (parts.length === 2) return parts.pop().split(';').shift();
+        }
+    </script>
+        </div>
+
+        <div class="card when-is">
+            <h2>When is...</h2>
             <ul class="event-list">
                 {% for event in events %}
-                <li>{{ event.title }} — {{ event.relative_date }}{% if event.event_time %} at {{ event.event_time|time:"g:i a" %}{% endif %}</li>
+                <li>{{ event.title }}</li>
+                <li>• {{ event.relative_date }}{% if event.event_time %} - {{ event.event_time|time:"g:i a" }}{% endif %}</li>
                 {% empty %}
                 <li>No events yet. <a href="{% url 'edit_events' %}">Add some events!</a></li>
                 {% endfor %}
+            </ul>
+            <a href="{% url 'edit_events' %}" class="edit-button">Edit</a>
+        </div>
+
+        <div class="card where-is">
+            <h2>Where is...</h2>
+            <ul class="link-list">
+                <li>📚 Schoology - Homepage</li>
+                <li>📊 Schoology - Grades</li>
+                <li>📧 Gmail - School</li>
+                <li>📧 Gmail - Personal</li>
+                <li>📖 Bio textbook</li>
+            </ul>
+        </div>
+
+        <div class="card hey">
+            <h2>HEY!!!</h2>
+            <ul class="checkbox-list">
+                <li>⏰ Drink water</li>
+                <li>• 3pm, 5pm</li>
+                <li>⏰ Call doctor</li>
+                <li>• 4:30pm</li>
+            </ul>
+        </div>
+
+        <div class="card how-do" style="grid-column: span 2;">
+            <h2>How do I...</h2>
+            <div class="how-grid">
+                <div class="how-item">How to get your driver's license</div>
+                <div class="how-item">Cook a simple meal</div>
+                <div class="how-item">Start a small business</div>
+                <div class="how-item">How to study effectively</div>
+                <div class="how-item">How to research and apply for college</div>
+                <div class="how-item">How to ace a job interview</div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
