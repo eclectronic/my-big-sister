@@ -43,7 +43,18 @@ def home(request):
     tasks = Task.objects.filter(user=request.user)
     events = Event.objects.filter(user=request.user)
 
-    # Add relative time display for events
+    # Group events by timeframe
+    today = date.today()
+    tomorrow = today + timezone.timedelta(days=1)
+    week_away = today + timezone.timedelta(days=7)
+    
+    event_groups = {
+        'today': [],
+        'soon': [],
+        'later': []
+    }
+
+    # Add relative time display for events and categorize them
     for event in events:
         event_date = event.event_date
         # Format as "Mon 6/6" - day abbreviation and M/D format
@@ -57,8 +68,16 @@ def home(request):
         else:
             # Show only date when no time is specified
             event.relative_date = f"{day_abbr} {month_day}"
+        
+        # Categorize events
+        if event_date == today:
+            event_groups['today'].append(event)
+        elif tomorrow <= event_date <= week_away:
+            event_groups['soon'].append(event)
+        else:
+            event_groups['later'].append(event)
 
-    return render(request, 'accounts/home.html', {'tasks': tasks, 'events': events})
+    return render(request, 'accounts/home.html', {'tasks': tasks, 'event_groups': event_groups})
 
 @login_required
 def add_task(request):

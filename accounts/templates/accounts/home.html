@@ -59,6 +59,17 @@
             flex: 1;
             color: #333;
         }
+        .event-section-header {
+            font-weight: bold;
+            font-size: 18px;
+            color: #444;
+            margin: 16px 0 8px 0;
+            padding: 8px 0;
+            border-bottom: 2px solid rgba(0, 0, 0, 0.1);
+        }
+        .event-section-header:first-child {
+            margin-top: 0;
+        }
     </style>
 
     <script>
@@ -85,16 +96,41 @@
         <div class="card when-is">
             <h2>When is...</h2>
             <div class="event-container">
-                {% for event in events %}
-                <div class="event-row">
-                    <div class="event-time">{{ event.relative_date }}</div>
-                    <div class="event-title">{{ event.title }}</div>
-                </div>
-                {% empty %}
+                {% if event_groups.today or event_groups.soon or event_groups.later %}
+                    {% if event_groups.today %}
+                        <div class="event-section-header">Today</div>
+                        {% for event in event_groups.today %}
+                        <div class="event-row">
+                            <div class="event-time">{{ event.relative_date }}</div>
+                            <div class="event-title">{{ event.title }}</div>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    {% if event_groups.soon %}
+                        <div class="event-section-header">Soon</div>
+                        {% for event in event_groups.soon %}
+                        <div class="event-row">
+                            <div class="event-time">{{ event.relative_date }}</div>
+                            <div class="event-title">{{ event.title }}</div>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    {% if event_groups.later %}
+                        <div class="event-section-header">Later</div>
+                        {% for event in event_groups.later %}
+                        <div class="event-row">
+                            <div class="event-time">{{ event.relative_date }}</div>
+                            <div class="event-title">{{ event.title }}</div>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                {% else %}
                 <div class="event-row">
                     <div class="event-title">No events yet. <a href="{% url 'edit_events' %}">Add some events!</a></div>
                 </div>
-                {% endfor %}
+                {% endif %}
             </div>
             <a href="{% url 'edit_events' %}" class="edit-button">Edit</a>
         </div>
