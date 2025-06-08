@@ -106,7 +106,7 @@
             color: #666;
             font-size: 0.9em;
         }
-        
+
         .ok-button {
             background-color: #4CAF50;
             border: none;
@@ -158,7 +158,7 @@
         function toggleTimeInput() {
             const allDayCheckbox = document.getElementById('newEventAllDay');
             const timeInput = document.getElementById('newEventTime');
-            
+
             if (allDayCheckbox.checked) {
                 timeInput.style.display = 'none';
             } else {
@@ -267,14 +267,14 @@
                     if (container && container.parentNode) {
                         const eventId = element.closest('li').dataset.eventId;
                         let newText = '';
-                        
+
                         if (dateInput.value) {
                             const date = new Date(dateInput.value);
                             const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
                             const dayName = days[date.getDay()];
                             newText += dayName;
                         }
-                        
+
                         // Only add time if not all day
                         if (!allDayCheckbox.checked && timeInput.value) {
                             if (newText) newText += ' - ';
@@ -284,22 +284,22 @@
                             const ampm = parseInt(hours) >= 12 ? 'pm' : 'am';
                             newText += `${hour12}:${minutes}${ampm}`;
                         }
-                        
+
                         // Update the display
                         element.textContent = newText || text;
                         element.style.display = '';
-                        
+
                         // Save to database
                         const formData = new FormData();
                         if (dateInput.value) formData.append('event_date', dateInput.value);
-                        
+
                         // Only send time if not all day, otherwise send empty string to clear time
                         if (allDayCheckbox.checked) {
                             formData.append('event_time', '');
                         } else if (timeInput.value) {
                             formData.append('event_time', timeInput.value);
                         }
-                        
+
                         fetch(`/update-event-datetime/${eventId}/`, {
                             method: 'POST',
                             body: formData,
@@ -315,11 +315,19 @@
                         .catch(error => {
                             console.error('Error updating event datetime:', error);
                         });
-                        
+
                         // Remove container safely
-                        if (container.parentNode) {
-                            container.parentNode.removeChild(container);
+                        if (container && container.parentNode) {
+                            try {
+                                container.parentNode.removeChild(container);
+                            } catch (e) {
+                                // Container may have already been removed
+                                console.log('Container already removed');
+                            }
                         }
+
+                        // Refresh the event list to reflect the changes
+                        refreshEventList();
                     }
                 }
 
@@ -353,20 +361,20 @@
                 input.type = 'text';
                 input.value = text;
                 input.style.width = '100%';
-                
+
                 function finishEditing() {
                     const newTitle = input.value;
                     const eventId = element.closest('li').dataset.eventId;
-                    
+
                     // Update the display
                     element.textContent = newTitle;
                     element.style.display = '';
                     input.remove();
-                    
+
                     // Save to database
                     const formData = new FormData();
                     formData.append('title', newTitle);
-                    
+
                     fetch(`/update-event/${eventId}/`, {
                         method: 'POST',
                         body: formData,
@@ -378,7 +386,7 @@
                         console.error('Error updating event:', error);
                     });
                 }
-                
+
                 input.onblur = finishEditing;
                 input.onkeypress = function(e) {
                     if (e.key === 'Enter') {
@@ -387,7 +395,7 @@
                         finishEditing();
                     }
                 };
-                
+
                 element.style.display = 'none';
                 element.parentNode.insertBefore(input, element);
                 input.focus();
@@ -409,7 +417,7 @@
             const formData = new FormData();
             formData.append('title', event);
             formData.append('event_date', date);
-            
+
             // Only include time if not all day
             if (!allDayCheckbox.checked && time) {
                 formData.append('event_time', time);
@@ -426,7 +434,7 @@
             .then(data => {
                 // Format date display
                 let timeDisplay = '';
-                
+
                 // Parse the event date properly
                 const eventDate = new Date(data.event_date + 'T00:00:00');
                 const today = new Date();
@@ -533,15 +541,20 @@
             if (e.key === 'Enter') {
                 // Check if we're editing event title or time
                 const activeElement = document.activeElement;
-                
+
                 // Check if we're in any input field (editing or adding)
                 if (activeElement.tagName === 'INPUT') {
                     return; // Let the input handle it
                 }
-                
+
                 // Otherwise, trigger Done button
                 handleDone();
             }
         });
+
+        function refreshEventList() {
+            // Reload the page to refresh the event list
+            window.location.reload();
+        }
     </script>
 {% endblock %}
