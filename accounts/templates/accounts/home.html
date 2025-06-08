@@ -716,6 +716,24 @@
             element.style.display = 'none';
             element.parentNode.insertBefore(container, element);
 
+            // Create title input field that can be tabbed to
+            const titleInput = document.createElement('input');
+            titleInput.type = 'text';
+            titleInput.value = element.parentNode.querySelector('.event-title').textContent;
+            titleInput.style.background = 'white';
+            titleInput.style.border = '1px solid #ccc';
+            titleInput.style.padding = '2px 4px';
+            titleInput.style.borderRadius = '3px';
+            titleInput.style.flex = '1';
+            titleInput.style.marginLeft = '16px';
+            titleInput.placeholder = 'Event title';
+
+            // Hide the original title element
+            const titleElement = element.parentNode.querySelector('.event-title');
+            titleElement.style.display = 'none';
+
+            container.appendChild(titleInput);
+
             // Add confirmation button (checkbox) in place of delete button
             const confirmButton = document.createElement('button');
             confirmButton.innerHTML = '✓';
@@ -730,7 +748,8 @@
             confirmButton.style.marginLeft = '8px';
             confirmButton.style.position = 'absolute';
             confirmButton.style.right = '16px';
-            confirmButton.title = 'Save changes (Enter)';
+            confirmButton.title = 'Save changes (Enter/Space)';
+            confirmButton.tabIndex = 0;
             confirmButton.onclick = saveChanges;
 
             // Position the container relatively so the button can be positioned absolutely
@@ -739,8 +758,23 @@
 
             container.appendChild(confirmButton);
 
-            dateInput.onkeydown = timeInput.onkeydown = allDayCheckbox.onkeydown = function(e) {
+            // Enhanced keyboard handling for all input elements
+            dateInput.onkeydown = timeInput.onkeydown = allDayCheckbox.onkeydown = titleInput.onkeydown = function(e) {
                 if (e.key === 'Enter') {
+                    e.preventDefault();
+                    saveChanges();
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    cancelEdit();
+                } else if (e.key === 'Tab') {
+                    // Let tab work naturally for navigation
+                    return;
+                }
+            };
+
+            // Keyboard handling for confirm button
+            confirmButton.onkeydown = function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
                     saveChanges();
                 } else if (e.key === 'Escape') {
@@ -750,13 +784,57 @@
             };
 
             // Only save on blur if clicking outside the entire container
-            dateInput.onblur = timeInput.onblur = function(e) {
+            dateInput.onblur = timeInput.onblur = titleInput.onblur = function(e) {
                 if (isSaving) return; // Don't trigger if already saving
                 setTimeout(() => {
-                    if (!isSaving && container.parentNode && !container.contains(document.activeElement)) {
+                    if (!isSaving && container.parentNode && !container.contains(document.activeElement) && document.activeElement !== confirmButton) {
                         saveChanges();
                     }
                 }, 100);
+            };
+
+            // Update saveChanges to handle title updates
+            const originalSaveChanges = saveChanges;
+            saveChanges = function() {
+                if (isSaving) return;
+                isSaving = true;
+
+                const eventDate = dateInput.value;
+                const eventTime = allDayCheckbox.checked ? '' : timeInput.value;
+                const newTitle = titleInput.value.trim();
+
+                if (eventDate) {
+                    updateEventDateTime(eventId, eventDate, eventTime);
+                }
+
+                if (newTitle && newTitle !== titleElement.textContent) {
+                    updateEventTitle(eventId, newTitle);
+                    titleElement.textContent = newTitle;
+                }
+
+                // Restore original elements
+                element.style.display = '';
+                titleElement.style.display = '';
+                if (deleteButton) deleteButton.style.display = '';
+                
+                if (container.parentNode) {
+                    container.remove();
+                }
+
+                // Reload page to update display
+                setTimeout(() => location.reload(), 100);
+            };
+
+            // Update cancelEdit to restore title element
+            const originalCancelEdit = cancelEdit;
+            cancelEdit = function() {
+                if (isSaving) return;
+                element.style.display = '';
+                titleElement.style.display = '';
+                if (deleteButton) deleteButton.style.display = '';
+                if (container.parentNode) {
+                    container.remove();
+                }
             };
 
             element.style.display = 'none';
@@ -959,9 +1037,22 @@
                 li.tabIndex = 0; // Make focusable
             });
 
-            // Make event items focusable
+            // Make event items focusable and add keyboard handlers
             document.querySelectorAll('.event-row').forEach(row => {
                 row.tabIndex = 0; // Make focusable
+                
+                // Add keyboard handler for Enter key when row is focused
+                row.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter' && !row.querySelector('.inline-edit') && !row.querySelector('input[type="date"]')) {
+                        e.preventDefault();
+                        // If not already in edit mode, start editing the datetime
+                        const timeElement = row.querySelector('.event-time');
+                        if (timeElement) {
+                            const eventId = row.dataset.eventId;
+                            editEventDateTime(timeElement, eventId);
+                        }
+                    }
+                });
             });
 
             // Set up all day toggle
