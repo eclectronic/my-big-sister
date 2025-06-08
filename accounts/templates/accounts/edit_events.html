@@ -222,17 +222,19 @@
                 const minutes = now.getMinutes().toString().padStart(2, '0');
                 timeInput.value = `${hours}:${minutes}`;
 
-                // Check if current event has time (contains " - ")
-                const hasTime = text.includes(' - ');
+                // Check if current event has time - look for time patterns like "5:30pm", "17:30", etc.
+                const timePattern = /\d{1,2}:\d{2}(?:am|pm)?/i;
+                const hasTime = timePattern.test(text);
                 allDayCheckbox.checked = !hasTime;
                 timeInput.style.display = hasTime ? 'block' : 'none';
 
                 // Try to parse existing text for date/time to override defaults
                 if (hasTime) {
-                    const dateTimeMatch = text.match(/(\w+day|\w+)\s*-?\s*(\d{1,2}:\d{2}(?:am|pm)?)/i);
-                    if (dateTimeMatch && dateTimeMatch[2]) {
+                    // Look for time in various formats
+                    const timeMatch = text.match(/(\d{1,2}:\d{2}(?:am|pm)?)/i);
+                    if (timeMatch && timeMatch[1]) {
                         // Convert 12-hour to 24-hour format if needed
-                        let timeStr = dateTimeMatch[2].toLowerCase();
+                        let timeStr = timeMatch[1].toLowerCase();
                         if (timeStr.includes('pm') && !timeStr.startsWith('12')) {
                             const hour = parseInt(timeStr.split(':')[0]) + 12;
                             timeStr = hour + ':' + timeStr.split(':')[1].replace(/[ap]m/i, '');
