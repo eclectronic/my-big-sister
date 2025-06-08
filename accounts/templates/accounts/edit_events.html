@@ -1,4 +1,3 @@
-
 {% extends 'base.html' %}
 
 {% block content %}
@@ -15,24 +14,14 @@
                 <button onclick="addEvent()">Add</button>
             </div>
             <ul class="event-list" id="eventEditList">
-                <li draggable="true">
+                {% for event in events %}
+                <li draggable="true" data-event-id="{{ event.id }}">
                     <span class="drag-handle">⋮⋮</span>
-                    <span class="editable-text" onclick="makeEventEditable(this)">Girl Scouts Gold Proposal review</span>
-                    <span class="editable-text time" onclick="makeEventEditable(this)">Today - 6:50pm</span>
+                    <span class="editable-text" onclick="makeEventEditable(this)">{{ event.title }}</span>
+                    <span class="editable-text time" onclick="makeEventEditable(this)">{{ event.event_date }}{% if event.event_time %} - {{ event.event_time }}{% endif %}</span>
                     <button class="delete-event" onclick="deleteEvent(this)">×</button>
                 </li>
-                <li draggable="true">
-                    <span class="drag-handle">⋮⋮</span>
-                    <span class="editable-text" onclick="makeEventEditable(this)">See Zora, Dylan, and Sam</span>
-                    <span class="editable-text time" onclick="makeEventEditable(this)">Tomorrow - 3pm</span>
-                    <button class="delete-event" onclick="deleteEvent(this)">×</button>
-                </li>
-                <li draggable="true">
-                    <span class="drag-handle">⋮⋮</span>
-                    <span class="editable-text" onclick="makeEventEditable(this)">Bjorn's birthday</span>
-                    <span class="editable-text time" onclick="makeEventEditable(this)">Next Monday</span>
-                    <button class="delete-event" onclick="deleteEvent(this)">×</button>
-                </li>
+                {% endfor %}
             </ul>
             <div style="text-align: center; margin-top: 20px;">
                 <button class="ok-button" onclick="handleDone()">Done</button>
@@ -120,11 +109,11 @@
             const now = new Date();
             const dateInput = document.getElementById('newEventDate');
             const timeInput = document.getElementById('newEventTime');
-            
+
             // Set current date
             const today = now.toISOString().split('T')[0];
             dateInput.value = today;
-            
+
             // Set current time (rounded to nearest 5 minutes)
             const hours = now.getHours().toString().padStart(2, '0');
             const minutes = Math.round(now.getMinutes() / 5) * 5;
@@ -134,34 +123,34 @@
 
         function makeEventEditable(element) {
             const text = element.textContent;
-            
+
             if (element.classList.contains('time')) {
                 // For time elements, create date/time inputs
                 const container = document.createElement('div');
                 container.style.display = 'flex';
                 container.style.gap = '4px';
-                
+
                 const dateInput = document.createElement('input');
                 dateInput.type = 'date';
                 dateInput.style.padding = '4px';
                 dateInput.style.border = '1px solid #ddd';
                 dateInput.style.borderRadius = '4px';
                 dateInput.style.fontSize = '12px';
-                
+
                 const timeInput = document.createElement('input');
                 timeInput.type = 'time';
                 timeInput.style.padding = '4px';
                 timeInput.style.border = '1px solid #ddd';
                 timeInput.style.borderRadius = '4px';
                 timeInput.style.fontSize = '12px';
-                
+
                 // Set default values first
                 const now = new Date();
                 dateInput.value = now.toISOString().split('T')[0];
                 const hours = now.getHours().toString().padStart(2, '0');
                 const minutes = now.getMinutes().toString().padStart(2, '0');
                 timeInput.value = `${hours}:${minutes}`;
-                
+
                 // Try to parse existing text for date/time to override defaults
                 const dateTimeMatch = text.match(/(\w+day|\w+)\s*-?\s*(\d{1,2}:\d{2}(?:am|pm)?)/i);
                 if (dateTimeMatch && dateTimeMatch[2]) {
@@ -177,10 +166,10 @@
                     }
                     timeInput.value = timeStr;
                 }
-                
+
                 container.appendChild(dateInput);
                 container.appendChild(timeInput);
-                
+
                 container.onblur = function(e) {
                     // Only close if focus is leaving the container entirely
                     setTimeout(() => {
@@ -206,7 +195,7 @@
                         }
                     }, 100);
                 };
-                
+
                 element.style.display = 'none';
                 element.parentNode.insertBefore(container, element);
                 dateInput.focus();
@@ -231,43 +220,62 @@
             const eventInput = document.getElementById('newEvent');
             const dateInput = document.getElementById('newEventDate');
             const timeInput = document.getElementById('newEventTime');
+
             const event = eventInput.value.trim();
-            const dateValue = dateInput.value;
-            const timeValue = timeInput.value;
+            const date = dateInput.value;
+            const time = timeInput.value;
 
-            if (!event || (!dateValue && !timeValue)) return;
+            if (!event || !date) return;
 
-            // Format the date/time display
-            let timeDisplay = '';
-            if (dateValue) {
-                const date = new Date(dateValue);
-                const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-                const dayName = days[date.getDay()];
-                timeDisplay += dayName;
-            }
-            if (timeValue) {
-                if (timeDisplay) timeDisplay += ' - ';
-                // Convert 24-hour to 12-hour format
-                const [hours, minutes] = timeValue.split(':');
-                const hour12 = ((parseInt(hours) + 11) % 12 + 1);
-                const ampm = parseInt(hours) >= 12 ? 'pm' : 'am';
-                timeDisplay += `${hour12}:${minutes}${ampm}`;
-            }
+            const formData = new FormData();
+            formData.append('title', event);
+            formData.append('event_date', date);
+            if (time) formData.append('event_time', time);
 
-            const li = document.createElement('li');
-            li.draggable = true;
-            li.innerHTML = `
-                <span class="drag-handle">⋮⋮</span>
-                <span class="editable-text" onclick="makeEventEditable(this)">${event}</span>
-                <span class="editable-text time" onclick="makeEventEditable(this)">${timeDisplay}</span>
-                <button class="delete-event" onclick="deleteEvent(this)">×</button>
-            `;
+            fetch('/add-event/', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Format date display
+                let timeDisplay = '';
+                const eventDate = new Date(data.event_date);
+                const today = new Date();
+                const tomorrow = new Date(today);
+                tomorrow.setDate(tomorrow.getDate() + 1);
 
-            document.getElementById('eventEditList').appendChild(li);
-            
-            eventInput.value = '';
-            // Reset to current date/time for next entry
-            setDefaultDateTime();
+                if (eventDate.toDateString() === today.toDateString()) {
+                    timeDisplay = 'Today';
+                } else if (eventDate.toDateString() === tomorrow.toDateString()) {
+                    timeDisplay = 'Tomorrow';
+                } else {
+                    timeDisplay = eventDate.toLocaleDateString();
+                }
+
+                if (data.event_time && data.event_time !== 'None') {
+                    const timeObj = new Date(`2000-01-01T${data.event_time}`);
+                    timeDisplay += ` - ${timeObj.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'})}`;
+                }
+
+                const li = document.createElement('li');
+                li.draggable = true;
+                li.setAttribute('data-event-id', data.id);
+                li.innerHTML = `
+                   <span class="drag-handle">⋮⋮</span>
+                    <span class="editable-text" onclick="makeEventEditable(this)">${data.title}</span>
+                    <span class="editable-text time" onclick="makeEventEditable(this)">${timeDisplay}</span>
+                    <button class="delete-event" onclick="deleteEvent(this)">×</button>
+                `;
+
+                document.getElementById('eventEditList').appendChild(li);
+
+                eventInput.value = '';
+                setDefaultDateTime();
+            });
         }
 
         function deleteEvent(button) {
@@ -287,14 +295,46 @@
 
         function handleDone() {
             const deletedItems = document.querySelectorAll('#eventEditList li.deleted');
-            
-            // For now, just remove deleted items from the DOM
-            // In the future, you can add backend calls to delete from database
-            deletedItems.forEach(item => {
-                item.remove();
-            });
+            const eventIdsToDelete = Array.from(deletedItems).map(item => item.dataset.eventId);
 
-            window.location.href = '{% url "home" %}';
+            fetch('/delete-events/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken'),
+                },
+                body: JSON.stringify({ event_ids: eventIdsToDelete }),
+            })
+            .then(response => {
+                if (response.ok) {
+                    deletedItems.forEach(item => {
+                        item.remove();
+                    });
+                    window.location.href = '{% url "home" %}';
+                } else {
+                    console.error('Failed to delete events');
+                }
+            })
+            .catch(error => {
+                console.error('Error deleting events:', error);
+            });
+        }
+
+        // Function to get CSRF token from cookie
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    // Does this cookie string begin with the name we want?
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
         }
     </script>
 {% endblock %}

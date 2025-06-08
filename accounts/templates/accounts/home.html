@@ -62,12 +62,12 @@
         <div class="card when-is">
             <h2>When is...</h2>
             <ul class="event-list">
-                <li>Girl Scouts Gold Proposal review</li>
-                <li>• Today - 6:50pm</li>
-                <li>See Zora, Dylan, and Sam</li>
-                <li>• Tomorrow - 3pm</li>
-                <li>Bjorn's birthday</li>
-                <li>• Next Monday</li>
+                {% for event in events %}
+                <li>{{ event.title }}</li>
+                <li>• {{ event.event_date }}{% if event.event_time %} - {{ event.event_time }}{% endif %}</li>
+                {% empty %}
+                <li>No events yet. <a href="{% url 'edit_events' %}">Add some events!</a></li>
+                {% endfor %}
             </ul>
             <a href="{% url 'edit_events' %}" class="edit-button">Edit</a>
         </div>

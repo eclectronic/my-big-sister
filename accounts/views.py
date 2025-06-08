@@ -4,12 +4,12 @@ from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.forms import UserCreationForm
-from .models import Task
+from .models import Task, Event
 import json
 from datetime import date
 from django.utils import timezone
 from datetime import date
-from .models import Task
+from .models import Task, Event
 
 def reset_recurring_tasks():
     today = date.today()
@@ -119,5 +119,39 @@ def edit_tasks(request):
 
 @login_required
 def edit_events(request):
-    # For now, we'll use static events. Later you can create an Event model similar to Task
-    return render(request, 'accounts/edit_events.html')
+    events = Event.objects.filter(user=request.user)
+    return render(request, 'accounts/edit_events.html', {'events': events})
+
+from django.contrib import messages
+
+@login_required
+def add_event(request):
+    if request.method == 'POST':
+        title = request.POST.get('title')
+        event = Event.objects.create(
+            user=request.user,
+            title=title,
+        )
+        return JsonResponse({
+            'id': event.id,
+            'title': event.title,
+        })
+    return JsonResponse({'error': 'Invalid request'}, status=400)
+
+@login_required
+def delete_event(request, event_id):
+    try:
+        event = Event.objects.get(id=event_id, user=request.user)
+        event.delete()
+        return JsonResponse({'status': 'success'})
+    except Event.DoesNotExist:
+        return JsonResponse({'error': 'Event not found'}, status=404)
+
+@login_required
+def update_event(request, event_id):
+    if request.method == 'POST':
+        event = get_object_or_404(Event, id=event_id, user=request.user)
+        event.title = request.POST.get('title')
+        event.save()
+        return JsonResponse({'status': 'success'})
+    return JsonResponse({'error': 'Invalid request'}, status=400)
