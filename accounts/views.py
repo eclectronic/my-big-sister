@@ -44,24 +44,18 @@ def home(request):
     events = Event.objects.filter(user=request.user)
 
     # Add relative time display for events
-    today = date.today()
     for event in events:
         event_date = event.event_date
-        days_diff = (event_date - today).days
-
-        if days_diff == 0:
-            event.relative_date = "Today"
-        elif days_diff == 1:
-            event.relative_date = "Tomorrow"
-        elif days_diff == -1:
-            event.relative_date = "Yesterday"
-        elif -7 <= days_diff <= 7:
-            # Show day of week for events within a week
-            days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
-            event.relative_date = f"{days[event_date.weekday()]}"
+        # Format as "Mon 6/6" - day abbreviation and M/D format
+        day_abbr = event_date.strftime("%a")  # Mon, Tue, etc.
+        month_day = event_date.strftime("%-m/%-d")  # 6/6 format
+        
+        if event.event_time:
+            # Format time as 5:10pm
+            time_str = event.event_time.strftime("%-I:%M%p").lower()
+            event.relative_date = f"{day_abbr} {month_day} {time_str}"
         else:
-            # Show the actual date for events beyond a week
-            event.relative_date = event_date.strftime("%B %d, %Y")
+            event.relative_date = f"{day_abbr} {month_day}"
 
     return render(request, 'accounts/home.html', {'tasks': tasks, 'events': events})
 

@@ -87,7 +87,7 @@
             <div class="event-container">
                 {% for event in events %}
                 <div class="event-row">
-                    <div class="event-time">{{ event.relative_date }}{% if event.event_time %} at {{ event.event_time|time:"g:i a" }}{% endif %}</div>
+                    <div class="event-time">{{ event.relative_date }}</div>
                     <div class="event-title">{{ event.title }}</div>
                 </div>
                 {% empty %}
