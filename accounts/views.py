@@ -55,6 +55,7 @@ def home(request):
             time_str = event.event_time.strftime("%-I:%M%p").lower()
             event.relative_date = f"{day_abbr} {month_day} {time_str}"
         else:
+            # Show only date when no time is specified
             event.relative_date = f"{day_abbr} {month_day}"
 
     return render(request, 'accounts/home.html', {'tasks': tasks, 'events': events})
@@ -145,7 +146,11 @@ def add_event(request):
     if request.method == 'POST':
         title = request.POST.get('title')
         event_date = request.POST.get('event_date')
-        event_time = request.POST.get('event_time') or None
+        event_time = request.POST.get('event_time')
+        
+        # Convert empty string to None
+        if event_time == '':
+            event_time = None
 
         event = Event.objects.create(
             user=request.user,
@@ -204,10 +209,13 @@ def update_event_datetime(request, event_id):
 
         if event_date:
             event.event_date = event_date
-        if event_time:
-            event.event_time = event_time
-        elif 'event_time' in request.POST:  # Allow clearing time
-            event.event_time = None
+        
+        # Handle event_time - convert empty string to None
+        if 'event_time' in request.POST:
+            if event_time == '':
+                event.event_time = None
+            else:
+                event.event_time = event_time
 
         event.save()
         return JsonResponse({'status': 'success'})
