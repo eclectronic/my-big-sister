@@ -295,15 +295,10 @@
         // Add global keypress handler
         document.addEventListener('keypress', function(e) {
             if (e.key === 'Enter') {
-                // Check if we're editing a task title
+                // Check if we're in any input field (editing or adding)
                 const activeElement = document.activeElement;
-                if (activeElement.tagName === 'INPUT' && activeElement.parentNode.querySelector('.editable-text')) {
+                if (activeElement.tagName === 'INPUT') {
                     return; // Let the input handle it
-                }
-                
-                // Check if we're in the new task input
-                if (activeElement.id === 'newTask') {
-                    return; // Let addTask handle it
                 }
                 
                 // Otherwise, trigger Done button

@@ -170,30 +170,48 @@
                 container.appendChild(dateInput);
                 container.appendChild(timeInput);
 
+                function finishDateTimeEditing() {
+                    if (container && container.parentNode) {
+                        let newText = '';
+                        if (dateInput.value) {
+                            const date = new Date(dateInput.value);
+                            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+                            const dayName = days[date.getDay()];
+                            newText += dayName;
+                        }
+                        if (timeInput.value) {
+                            if (newText) newText += ' - ';
+                            // Convert 24-hour to 12-hour format
+                            const [hours, minutes] = timeInput.value.split(':');
+                            const hour12 = ((parseInt(hours) + 11) % 12 + 1);
+                            const ampm = parseInt(hours) >= 12 ? 'pm' : 'am';
+                            newText += `${hour12}:${minutes}${ampm}`;
+                        }
+                        element.textContent = newText || text;
+                        element.style.display = '';
+                        container.remove();
+                    }
+                }
+
                 container.onblur = function(e) {
                     // Only close if focus is leaving the container entirely
                     setTimeout(() => {
-                        if (!container.contains(document.activeElement)) {
-                            let newText = '';
-                            if (dateInput.value) {
-                                const date = new Date(dateInput.value);
-                                const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-                                const dayName = days[date.getDay()];
-                                newText += dayName;
-                            }
-                            if (timeInput.value) {
-                                if (newText) newText += ' - ';
-                                // Convert 24-hour to 12-hour format
-                                const [hours, minutes] = timeInput.value.split(':');
-                                const hour12 = ((parseInt(hours) + 11) % 12 + 1);
-                                const ampm = parseInt(hours) >= 12 ? 'pm' : 'am';
-                                newText += `${hour12}:${minutes}${ampm}`;
-                            }
-                            element.textContent = newText || text;
-                            element.style.display = '';
-                            container.remove();
+                        if (container && !container.contains(document.activeElement)) {
+                            finishDateTimeEditing();
                         }
                     }, 100);
+                };
+
+                dateInput.onkeypress = function(e) {
+                    if (e.key === 'Enter') {
+                        finishDateTimeEditing();
+                    }
+                };
+
+                timeInput.onkeypress = function(e) {
+                    if (e.key === 'Enter') {
+                        finishDateTimeEditing();
+                    }
                 };
 
                 element.style.display = 'none';
@@ -361,18 +379,10 @@
             if (e.key === 'Enter') {
                 // Check if we're editing event title or time
                 const activeElement = document.activeElement;
-                if (activeElement.tagName === 'INPUT' && activeElement.parentNode.querySelector('.editable-text')) {
+                
+                // Check if we're in any input field (editing or adding)
+                if (activeElement.tagName === 'INPUT') {
                     return; // Let the input handle it
-                }
-                
-                // Check if we're in any of the new event inputs
-                if (activeElement.id === 'newEvent' || activeElement.id === 'newEventDate' || activeElement.id === 'newEventTime') {
-                    return; // Let addEvent handle it
-                }
-                
-                // Check if we're editing datetime in makeEventEditable
-                if (activeElement.type === 'date' || activeElement.type === 'time') {
-                    return; // Let the datetime editing handle it
                 }
                 
                 // Otherwise, trigger Done button
