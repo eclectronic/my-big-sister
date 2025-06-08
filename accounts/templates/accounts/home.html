@@ -69,8 +69,8 @@
                         </div>
                         {% for event in events %}
                         <div class="event-row" data-event-id="{{ event.id }}">
-                            <div class="event-time" onclick="editEventDateTime(this, {{ event.id }})">{{ event.relative_date }}</div>
-                            <div class="event-title" onclick="editEventTitle(this, {{ event.id }})">{{ event.title }}</div>
+                            <div class="event-time" onclick="editEventDateTime(this, {{ event.id }})" tabindex="0">{{ event.relative_date }}</div>
+                            <div class="event-title" onclick="editEventTitle(this, {{ event.id }})" tabindex="0">{{ event.title }}</div>
                             <button class="delete-event" onclick="deleteEvent({{ event.id }}, this)">×</button>
                         </div>
                         {% endfor %}
@@ -614,7 +614,7 @@
             // Parse and set the current date from the text
             const currentDate = new Date();
             const lowerText = currentText.toLowerCase();
-            
+
             if (lowerText.includes('today')) {
                 dateInput.value = currentDate.toISOString().split('T')[0];
             } else if (lowerText.includes('tomorrow')) {
@@ -633,12 +633,12 @@
                     const targetDayIndex = dayNames.indexOf(foundDay);
                     const currentDayIndex = currentDate.getDay();
                     let daysToAdd = targetDayIndex - currentDayIndex;
-                    
+
                     // If the target day is in the past this week, assume next week
                     if (daysToAdd < 0) {
                         daysToAdd += 7;
                     }
-                    
+
                     const targetDate = new Date(currentDate);
                     targetDate.setDate(targetDate.getDate() + daysToAdd);
                     dateInput.value = targetDate.toISOString().split('T')[0];
@@ -652,14 +652,14 @@
                     let hours = parseInt(timeMatch[1]);
                     const minutes = timeMatch[2];
                     const ampm = timeMatch[3] ? timeMatch[3].toLowerCase() : '';
-                    
+
                     // Convert to 24-hour format
                     if (ampm === 'pm' && hours !== 12) {
                         hours += 12;
                     } else if (ampm === 'am' && hours === 12) {
                         hours = 0;
                     }
-                    
+
                     timeInput.value = `${hours.toString().padStart(2, '0')}:${minutes}`;
                 }
             }
@@ -707,18 +707,35 @@
                 }
             }
 
-            // Add confirmation button (checkbox) on the right
+            // Hide the delete button during edit mode
+            const deleteButton = element.parentNode.querySelector('.delete-event');
+            if (deleteButton) {
+                deleteButton.style.display = 'none';
+            }
+
+            element.style.display = 'none';
+            element.parentNode.insertBefore(container, element);
+
+            // Add confirmation button (checkbox) in place of delete button
             const confirmButton = document.createElement('button');
             confirmButton.innerHTML = '✓';
             confirmButton.style.background = '#4CAF50';
             confirmButton.style.color = 'white';
             confirmButton.style.border = 'none';
-            confirmButton.style.borderRadius = '4px';
-            confirmButton.style.padding = '4px 8px';
-            confirmButton.style.marginLeft = 'auto';
+            confirmButton.style.borderRadius = '50%';
+            confirmButton.style.width = '24px';
+            confirmButton.style.height = '24px';
+            confirmButton.style.fontSize = '16px';
             confirmButton.style.cursor = 'pointer';
+            confirmButton.style.marginLeft = '8px';
+            confirmButton.style.position = 'absolute';
+            confirmButton.style.right = '16px';
             confirmButton.title = 'Save changes (Enter)';
             confirmButton.onclick = saveChanges;
+
+            // Position the container relatively so the button can be positioned absolutely
+            const eventRow = element.closest('.event-row');
+            eventRow.style.position = 'relative';
 
             container.appendChild(confirmButton);
 
@@ -1058,7 +1075,7 @@
                     }
                 } else if (e.key === 'a' || e.key === 'A' || e.key === '+') {
                     const focusedElement = document.activeElement;
-                    
+
                     // Check if we're in the task widget
                     if (focusedElement.closest('.did-i')) {
                         e.preventDefault();
