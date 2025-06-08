@@ -329,6 +329,24 @@
             opacity: 0.5;
         }
 
+        /* Widget hover effects */
+        .card {
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .card.did-i:hover {
+            background: linear-gradient(135deg, #95d3f0, #7cc7ea) !important;
+        }
+
+        .card.events:hover {
+            background: linear-gradient(135deg, #5cbf60, #4fa653) !important;
+        }
+
         /* Modal styles */
         .modal-overlay {
             display: none;
