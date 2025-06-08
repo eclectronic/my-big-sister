@@ -264,71 +264,76 @@
                 container.appendChild(topRow);
 
                 function finishDateTimeEditing() {
-                    if (container && container.parentNode) {
-                        const eventId = element.closest('li').dataset.eventId;
-                        let newText = '';
+                    const eventId = element.closest('li').dataset.eventId;
+                    let newText = '';
 
-                        if (dateInput.value) {
-                            const date = new Date(dateInput.value);
-                            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-                            const dayName = days[date.getDay()];
-                            newText += dayName;
-                        }
-
-                        // Only add time if not all day
-                        if (!allDayCheckbox.checked && timeInput.value) {
-                            if (newText) newText += ' - ';
-                            // Convert 24-hour to 12-hour format
-                            const [hours, minutes] = timeInput.value.split(':');
-                            const hour12 = ((parseInt(hours) + 11) % 12 + 1);
-                            const ampm = parseInt(hours) >= 12 ? 'pm' : 'am';
-                            newText += `${hour12}:${minutes}${ampm}`;
-                        }
-
-                        // Update the display
-                        element.textContent = newText || text;
-                        element.style.display = '';
-
-                        // Save to database
-                        const formData = new FormData();
-                        if (dateInput.value) formData.append('event_date', dateInput.value);
-
-                        // Only send time if not all day, otherwise send empty string to clear time
-                        if (allDayCheckbox.checked) {
-                            formData.append('event_time', '');
-                        } else if (timeInput.value) {
-                            formData.append('event_time', timeInput.value);
-                        }
-
-                        fetch(`/update-event-datetime/${eventId}/`, {
-                            method: 'POST',
-                            body: formData,
-                            headers: {
-                                'X-CSRFToken': getCookie('csrftoken')
-                            }
-                        })
-                        .then(response => {
-                            if (response.ok) {
-                                console.log('Event datetime updated successfully');
-                                // Remove container safely
-                                if (container && container.parentNode) {
-                                    try {
-                                        container.parentNode.removeChild(container);
-                                    } catch (e) {
-                                        // Container may have already been removed
-                                        console.log('Container already removed');
-                                    }
-                                }
-                                // Refresh the event list to reflect the changes
-                                refreshEventList();
-                            } else {
-                                console.error('Failed to update event datetime');
-                            }
-                        })
-                        .catch(error => {
-                            console.error('Error updating event datetime:', error);
-                        });
+                    if (dateInput.value) {
+                        const date = new Date(dateInput.value);
+                        const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+                        const dayName = days[date.getDay()];
+                        newText += dayName;
                     }
+
+                    // Only add time if not all day
+                    if (!allDayCheckbox.checked && timeInput.value) {
+                        if (newText) newText += ' - ';
+                        // Convert 24-hour to 12-hour format
+                        const [hours, minutes] = timeInput.value.split(':');
+                        const hour12 = ((parseInt(hours) + 11) % 12 + 1);
+                        const ampm = parseInt(hours) >= 12 ? 'pm' : 'am';
+                        newText += `${hour12}:${minutes}${ampm}`;
+                    }
+
+                    // Save to database first
+                    const formData = new FormData();
+                    if (dateInput.value) formData.append('event_date', dateInput.value);
+
+                    // Only send time if not all day, otherwise send empty string to clear time
+                    if (allDayCheckbox.checked) {
+                        formData.append('event_time', '');
+                    } else if (timeInput.value) {
+                        formData.append('event_time', timeInput.value);
+                    } else {
+                        formData.append('event_time', '');
+                    }
+
+                    fetch(`/update-event-datetime/${eventId}/`, {
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'X-CSRFToken': getCookie('csrftoken')
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            console.log('Event datetime updated successfully');
+                            
+                            // Clean up the editing interface
+                            if (container && container.parentNode) {
+                                container.parentNode.removeChild(container);
+                            }
+                            
+                            // Update the display with fresh data from server
+                            element.textContent = newText || text;
+                            element.style.display = '';
+                            
+                            // Refresh to ensure consistency
+                            setTimeout(() => {
+                                refreshEventList();
+                            }, 100);
+                        } else {
+                            console.error('Failed to update event datetime:', data);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error updating event datetime:', error);
+                        // Still clean up on error
+                        if (container && container.parentNode) {
+                            container.parentNode.removeChild(container);
+                        }
+                        element.style.display = '';
+                    });
                 }
 
                 container.onblur = function(e) {
