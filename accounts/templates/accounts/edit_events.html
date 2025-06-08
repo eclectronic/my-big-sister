@@ -35,7 +35,7 @@
                 </li>
             </ul>
             <div style="text-align: center; margin-top: 20px;">
-                <a href="{% url 'home' %}" class="ok-button">Done</a>
+                <button class="ok-button" onclick="handleDone()">Done</button>
             </div>
         </div>
     </div>
@@ -101,6 +101,12 @@
             margin: 4px 2px;
             cursor: pointer;
             border-radius: 5px;
+        }
+        li.deleted {
+            text-decoration: line-through;
+        }
+        li.deleted .editable-text {
+            pointer-events: none;
         }
     </style>
 
@@ -265,7 +271,30 @@
         }
 
         function deleteEvent(button) {
-            button.closest('li').remove();
+            const li = button.closest('li');
+            const deleteButton = button;
+
+            if (li.classList.contains('deleted')) {
+                // Undelete
+                li.classList.remove('deleted');
+                deleteButton.textContent = '×';
+            } else {
+                // Soft delete
+                li.classList.add('deleted');
+                deleteButton.textContent = '+';
+            }
+        }
+
+        function handleDone() {
+            const deletedItems = document.querySelectorAll('#eventEditList li.deleted');
+            
+            // For now, just remove deleted items from the DOM
+            // In the future, you can add backend calls to delete from database
+            deletedItems.forEach(item => {
+                item.remove();
+            });
+
+            window.location.href = '{% url "home" %}';
         }
     </script>
 {% endblock %}
