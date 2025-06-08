@@ -64,7 +64,7 @@
             <ul class="event-list">
                 {% for event in events %}
                 <li>
-                    <div>• {{ event.relative_date }}{% if event.event_time %} at {{ event.event_time|time:"g:i a" }}{% endif %}</div>
+                    <div>{{ event.relative_date }}{% if event.event_time %} at {{ event.event_time|time:"g:i a" }}{% endif %}</div>
                     <div style="margin-left: 20px;">{{ event.title }}</div>
                 </li>
                 {% empty %}
