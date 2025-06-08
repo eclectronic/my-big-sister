@@ -112,9 +112,7 @@
             draggingElem.classList.add('dragging');
         });
 
-        taskList.addEventListener('dragend', e => {
-            draggingElem.classList.remove('dragging');
-        });
+        
 
         taskList.addEventListener('dragover', e => {
             e.preventDefault();
@@ -125,6 +123,12 @@
             } else {
                 taskList.insertBefore(draggable, afterElement);
             }
+        });
+
+        taskList.addEventListener('dragend', e => {
+            draggingElem.classList.remove('dragging');
+            // Save the new order after drag is complete
+            saveTaskOrder();
         });
 
         function getDragAfterElement(container, y) {
@@ -290,6 +294,29 @@
             let value = `; ${document.cookie}`;
             let parts = value.split(`; ${name}=`);
             if (parts.length === 2) return parts.pop().split(';').shift();
+        }
+
+        function saveTaskOrder() {
+            const taskItems = document.querySelectorAll('#taskEditList li:not(.deleted)');
+            const taskIds = Array.from(taskItems).map(item => item.dataset.taskId);
+            
+            fetch('/update-task-order/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({ task_ids: taskIds })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status !== 'success') {
+                    console.error('Failed to save task order:', data);
+                }
+            })
+            .catch(error => {
+                console.error('Error saving task order:', error);
+            });
         }
 
         // Add global keypress handler

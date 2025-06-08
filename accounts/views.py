@@ -261,3 +261,19 @@ def update_event_datetime(request, event_id):
             'event_time': str(event.event_time) if event.event_time else None
         })
     return JsonResponse({'error': 'Invalid request'}, status=400)
+
+@login_required
+def update_task_order(request):
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            task_ids = data.get('task_ids', [])
+            
+            # Update the order for each task
+            for index, task_id in enumerate(task_ids):
+                Task.objects.filter(id=task_id, user=request.user).update(order=index)
+            
+            return JsonResponse({'status': 'success'})
+        except Exception as e:
+            return JsonResponse({'error': str(e)}, status=400)
+    return JsonResponse({'error': 'Invalid request'}, status=400)

@@ -9,9 +9,10 @@ class Task(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     is_recurring = models.BooleanField(default=False)
     last_reset = models.DateField(auto_now_add=True)
+    order = models.IntegerField(default=0)
 
     class Meta:
-        ordering = ['created_at']
+        ordering = ['order', 'created_at']
 
     def __str__(self):
         return self.title

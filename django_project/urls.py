@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.urls import path, include
 from accounts import views
-from accounts.views import landing, home, add_task, toggle_task, delete_task, toggle_recurring, update_task, profile, add_event, delete_event, update_event, update_event_datetime
+from accounts.views import landing, home, add_task, toggle_task, delete_task, toggle_recurring, update_task, profile, add_event, delete_event, update_event, update_event_datetime, update_task_order
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -14,6 +14,7 @@ urlpatterns = [
     path('delete-task/<int:task_id>/', delete_task, name='delete_task'),
     path('toggle-recurring/<int:task_id>/', toggle_recurring, name='toggle_recurring'),
     path('update-task/<int:task_id>/', update_task, name='update_task'),
+    path('update-task-order/', update_task_order, name='update_task_order'),
     path('profile/', profile, name='profile'),
     path('edit-tasks/', views.edit_tasks, name='edit_tasks'),
     path('edit-events/', views.edit_events, name='edit_events'),
