@@ -15,8 +15,7 @@
             </div>
             <ul class="event-list" id="eventEditList">
                 {% for event in events %}
-                <li draggable="true" data-event-id="{{ event.id }}">
-                    <span class="drag-handle">⋮⋮</span>
+                <li data-event-id="{{ event.id }}">
                     <span class="editable-text" onclick="makeEventEditable(this)">{{ event.title }}</span>
                     <span class="editable-text time" onclick="makeEventEditable(this)">{{ event.event_date }}{% if event.event_time %} - {{ event.event_time }}{% endif %}</span>
                     <button class="delete-event" onclick="deleteEvent(this)">×</button>
@@ -73,11 +72,7 @@
             color: #666;
             font-size: 0.9em;
         }
-        .drag-handle {
-            cursor: move;
-            padding: 0 8px;
-            color: #666;
-        }
+        
         .ok-button {
             background-color: #4CAF50;
             border: none;
@@ -349,10 +344,8 @@
                 }
 
                 const li = document.createElement('li');
-                li.draggable = true;
                 li.setAttribute('data-event-id', data.id);
                 li.innerHTML = `
-                   <span class="drag-handle">⋮⋮</span>
                     <span class="editable-text" onclick="makeEventEditable(this)">${data.title}</span>
                     <span class="editable-text time" onclick="makeEventEditable(this)">${timeDisplay}</span>
                     <button class="delete-event" onclick="deleteEvent(this)">×</button>
