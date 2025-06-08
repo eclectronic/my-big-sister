@@ -140,54 +140,91 @@
             if (element.querySelector('input')) return;
 
             const originalText = element.textContent;
-            const eventId = element.closest('li').dataset.eventId;
+            let isEditing = true;
 
-            element.classList.add('editing');
+            if (element.classList.contains('time')) {
+                // Parse date and time
+                const parts = originalText.split(' - ');
+                const datePart = parts[0] || '';
+                const timePart = parts[1] || '';
 
-            const input = document.createElement('input');
-            input.type = 'text';
-            input.value = originalText;
-            input.style.width = '100%';
-            input.style.border = 'none';
-            input.style.background = 'transparent';
-            input.style.outline = 'none';
+                element.innerHTML = '';
 
-            element.innerHTML = '';
-            element.appendChild(input);
-            input.focus();
-            input.select();
+                const dateInput = document.createElement('input');
+                dateInput.type = 'date';
+                dateInput.value = datePart;
 
-            function saveEdit() {
-                const newText = input.value.trim();
-                if (newText && newText !== originalText) {
-                    if (element.classList.contains('time')) {
-                        updateEventDateTime(eventId, newText);
-                    } else {
-                        updateEventTitle(eventId, newText);
+                const timeInput = document.createElement('input');
+                timeInput.type = 'time';
+                timeInput.value = timePart;
+
+                element.appendChild(dateInput);
+                element.appendChild(timeInput);
+
+                dateInput.focus();
+
+                function finishEditing() {
+                    if (!isEditing) return;
+                    isEditing = false;
+
+                    const newDate = dateInput.value;
+                    const newTime = timeInput.value;
+                    const newText = newDate + (newTime ? ' - ' + newTime : '');
+
+                    element.innerHTML = '';
+                    element.textContent = newText;
+
+                    const eventId = element.closest('li').dataset.eventId;
+                    updateEvent(eventId, null, newDate, newTime);
+                }
+
+                dateInput.addEventListener('blur', finishEditing);
+                timeInput.addEventListener('blur', finishEditing);
+                dateInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        finishEditing();
                     }
+                });
+                timeInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        finishEditing();
+                    }
+                });
+            } else {
+                // Title editing
+                element.innerHTML = '';
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.value = originalText;
+                element.appendChild(input);
+                input.focus();
+                input.select();
+
+                function finishEditing() {
+                    if (!isEditing) return;
+                    isEditing = false;
+
+                    const newText = input.value || originalText;
+                    element.innerHTML = '';
+                    element.textContent = newText;
+
+                    const eventId = element.closest('li').dataset.eventId;
+                    updateEvent(eventId, newText, null, null);
                 }
-                element.classList.remove('editing');
-                element.textContent = newText || originalText;
+
+                input.addEventListener('blur', finishEditing);
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        finishEditing();
+                    }
+                });
             }
-
-            function cancelEdit() {
-                element.classList.remove('editing');
-                element.textContent = originalText;
-            }
-
-            input.addEventListener('keydown', function(e) {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    saveEdit();
-                } else if (e.key === 'Escape') {
-                    e.preventDefault();
-                    cancelEdit();
-                }
-            });
-
-            input.addEventListener('blur', function() {
-                saveEdit();
-            });
         }
 
         function updateEventTitle(eventId, newTitle) {
@@ -213,6 +250,30 @@
                     'X-CSRFToken': getCookie('csrftoken')
                 },
                 body: `event_date=${encodeURIComponent(eventDate)}&event_time=${encodeURIComponent(eventTime)}`
+            });
+        }
+
+        function updateEvent(eventId, newTitle, newDate, newTime) {
+            let url = `/update-event/${eventId}/`;
+            let body = new URLSearchParams();
+
+            if (newTitle !== null) {
+                body.append('title', newTitle);
+            }
+            if (newDate !== null) {
+                body.append('event_date', newDate);
+            }
+            if (newTime !== null) {
+                body.append('event_time', newTime);
+            }
+
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: body
             });
         }
 
