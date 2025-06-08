@@ -42,13 +42,13 @@ def home(request):
     reset_recurring_tasks()
     tasks = Task.objects.filter(user=request.user)
     events = Event.objects.filter(user=request.user)
-    
+
     # Add relative time display for events
     today = date.today()
     for event in events:
         event_date = event.event_date
         days_diff = (event_date - today).days
-        
+
         if days_diff == 0:
             event.relative_date = "Today"
         elif days_diff == 1:
@@ -58,11 +58,11 @@ def home(request):
         elif -7 <= days_diff <= 7:
             # Show day of week for events within a week
             days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
-            event.relative_date = f"on {days[event_date.weekday()]}"
+            event.relative_date = f"{days[event_date.weekday()]}"
         else:
             # Show the actual date for events beyond a week
             event.relative_date = event_date.strftime("%B %d, %Y")
-    
+
     return render(request, 'accounts/home.html', {'tasks': tasks, 'events': events})
 
 @login_required
@@ -152,7 +152,7 @@ def add_event(request):
         title = request.POST.get('title')
         event_date = request.POST.get('event_date')
         event_time = request.POST.get('event_time') or None
-        
+
         event = Event.objects.create(
             user=request.user,
             title=title,
@@ -182,10 +182,10 @@ def delete_events(request):
         try:
             data = json.loads(request.body)
             event_ids = data.get('event_ids', [])
-            
+
             # Delete events that belong to the current user
             Event.objects.filter(id__in=event_ids, user=request.user).delete()
-            
+
             return JsonResponse({'status': 'success'})
         except Exception as e:
             return JsonResponse({'error': str(e)}, status=400)
@@ -204,17 +204,17 @@ def update_event(request, event_id):
 def update_event_datetime(request, event_id):
     if request.method == 'POST':
         event = get_object_or_404(Event, id=event_id, user=request.user)
-        
+
         event_date = request.POST.get('event_date')
         event_time = request.POST.get('event_time')
-        
+
         if event_date:
             event.event_date = event_date
         if event_time:
             event.event_time = event_time
         elif 'event_time' in request.POST:  # Allow clearing time
             event.event_time = None
-            
+
         event.save()
         return JsonResponse({'status': 'success'})
     return JsonResponse({'error': 'Invalid request'}, status=400)
