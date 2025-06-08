@@ -23,389 +23,110 @@
                 </li>
                 {% endfor %}
             </ul>
-            <div style="text-align: center; margin-top: 20px;">
-                <button class="ok-button" onclick="handleDone()">Done</button>
-            </div>
+            <a href="{% url 'home' %}" class="edit-button">Back to Home</a>
         </div>
     </div>
 
     <style>
         .event-input {
             display: flex;
-            gap: 8px;
-            margin-bottom: 16px;
             align-items: center;
-        }
-        .event-input input[type="text"] {
-            flex: 2;
-            padding: 8px;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
         }
         .datetime-inputs {
             display: flex;
-            gap: 4px;
-            flex: 1;
+            gap: 5px;
         }
-        .datetime-inputs input {
+        .event-input input[type="text"] {
+            flex: 1;
+            min-width: 200px;
+        }
+        .event-input input, .event-input button {
             padding: 8px;
             border: 1px solid #ddd;
             border-radius: 4px;
-            font-size: 14px;
+        }
+        .event-input button {
+            background: #ff69b4;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        .event-list {
+            list-style: none;
+            padding: 0;
         }
         .event-list li {
             display: flex;
             align-items: center;
-            gap: 8px;
-            margin: 10px 0;
+            gap: 10px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-bottom: 5px;
+            background: white;
+        }
+        .drag-handle {
+            cursor: grab;
+            color: #999;
+        }
+        .editable-text {
+            flex: 1;
+            cursor: text;
+            padding: 5px;
+            border-radius: 3px;
+        }
+        .editable-text:hover {
+            background: #f5f5f5;
+        }
+        .editable-text.time {
+            flex: 0 0 auto;
+            min-width: 120px;
         }
         .delete-event {
             background: #ff4444;
             color: white;
             border: none;
+            width: 25px;
+            height: 25px;
             border-radius: 50%;
-            width: 24px;
-            height: 24px;
-            line-height: 24px;
-            font-size: 16px;
             cursor: pointer;
-            padding: 0;
+            font-size: 16px;
+            line-height: 1;
         }
-        .time {
-            color: #666;
-            font-size: 0.9em;
-        }
-        .drag-handle {
-            cursor: move;
-            padding: 0 8px;
-            color: #666;
-        }
-        .ok-button {
-            background-color: #4CAF50;
-            border: none;
+        .edit-button {
+            display: inline-block;
+            background: #4285f4;
             color: white;
             padding: 10px 20px;
-            text-align: center;
-            text-decoration: none;
-            display: inline-block;
-            font-size: 16px;
-            margin: 4px 2px;
-            cursor: pointer;
             border-radius: 5px;
+            text-decoration: none;
+            margin-top: 20px;
         }
-        li.deleted {
-            text-decoration: line-through;
+        input.error {
+            border-color: #ff4444 !important;
+            animation: shake 0.5s;
         }
-        li.deleted .editable-text {
-            pointer-events: none;
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .editing {
+            background: #fff3cd !important;
+            border: 2px solid #ffc107 !important;
         }
     </style>
 
     <script>
-        // Set default date/time when page loads
-        document.addEventListener('DOMContentLoaded', function() {
-            setDefaultDateTime();
-        });
-
-        function setDefaultDateTime() {
-            const now = new Date();
-            const dateInput = document.getElementById('newEventDate');
-            const timeInput = document.getElementById('newEventTime');
-
-            // Set current date
-            const today = now.toISOString().split('T')[0];
-            dateInput.value = today;
-
-            // Set current time (rounded to nearest 5 minutes)
-            const hours = now.getHours().toString().padStart(2, '0');
-            const minutes = Math.round(now.getMinutes() / 5) * 5;
-            const roundedMinutes = minutes.toString().padStart(2, '0');
-            timeInput.value = `${hours}:${roundedMinutes}`;
-        }
-
-        function makeEventEditable(element) {
-            const text = element.textContent;
-
-            if (element.classList.contains('time')) {
-                // For time elements, create date/time inputs
-                const container = document.createElement('div');
-                container.style.display = 'flex';
-                container.style.gap = '4px';
-
-                const dateInput = document.createElement('input');
-                dateInput.type = 'date';
-                dateInput.style.padding = '4px';
-                dateInput.style.border = '1px solid #ddd';
-                dateInput.style.borderRadius = '4px';
-                dateInput.style.fontSize = '12px';
-
-                const timeInput = document.createElement('input');
-                timeInput.type = 'time';
-                timeInput.style.padding = '4px';
-                timeInput.style.border = '1px solid #ddd';
-                timeInput.style.borderRadius = '4px';
-                timeInput.style.fontSize = '12px';
-
-                // Set default values first
-                const now = new Date();
-                dateInput.value = now.toISOString().split('T')[0];
-                const hours = now.getHours().toString().padStart(2, '0');
-                const minutes = now.getMinutes().toString().padStart(2, '0');
-                timeInput.value = `${hours}:${minutes}`;
-
-                // Try to parse existing text for date/time to override defaults
-                const dateTimeMatch = text.match(/(\w+day|\w+)\s*-?\s*(\d{1,2}:\d{2}(?:am|pm)?)/i);
-                if (dateTimeMatch && dateTimeMatch[2]) {
-                    // Convert 12-hour to 24-hour format if needed
-                    let timeStr = dateTimeMatch[2].toLowerCase();
-                    if (timeStr.includes('pm') && !timeStr.startsWith('12')) {
-                        const hour = parseInt(timeStr.split(':')[0]) + 12;
-                        timeStr = hour + ':' + timeStr.split(':')[1].replace(/[ap]m/i, '');
-                    } else if (timeStr.includes('am') && timeStr.startsWith('12')) {
-                        timeStr = '00:' + timeStr.split(':')[1].replace(/[ap]m/i, '');
-                    } else {
-                        timeStr = timeStr.replace(/[ap]m/i, '');
-                    }
-                    timeInput.value = timeStr;
-                }
-
-                container.appendChild(dateInput);
-                container.appendChild(timeInput);
-
-                function finishDateTimeEditing() {
-                    if (container && container.parentNode) {
-                        const eventId = element.closest('li').dataset.eventId;
-                        let newText = '';
-                        
-                        if (dateInput.value) {
-                            const date = new Date(dateInput.value);
-                            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-                            const dayName = days[date.getDay()];
-                            newText += dayName;
-                        }
-                        if (timeInput.value) {
-                            if (newText) newText += ' - ';
-                            // Convert 24-hour to 12-hour format
-                            const [hours, minutes] = timeInput.value.split(':');
-                            const hour12 = ((parseInt(hours) + 11) % 12 + 1);
-                            const ampm = parseInt(hours) >= 12 ? 'pm' : 'am';
-                            newText += `${hour12}:${minutes}${ampm}`;
-                        }
-                        
-                        // Update the display
-                        element.textContent = newText || text;
-                        element.style.display = '';
-                        container.remove();
-                        
-                        // Save to database
-                        const formData = new FormData();
-                        if (dateInput.value) formData.append('event_date', dateInput.value);
-                        if (timeInput.value) formData.append('event_time', timeInput.value);
-                        
-                        fetch(`/update-event-datetime/${eventId}/`, {
-                            method: 'POST',
-                            body: formData,
-                            headers: {
-                                'X-CSRFToken': getCookie('csrftoken')
-                            }
-                        })
-                        .catch(error => {
-                            console.error('Error updating event datetime:', error);
-                        });
-                    }
-                }
-
-                container.onblur = function(e) {
-                    // Only close if focus is leaving the container entirely
-                    setTimeout(() => {
-                        if (container && !container.contains(document.activeElement)) {
-                            finishDateTimeEditing();
-                        }
-                    }, 100);
-                };
-
-                dateInput.onkeypress = function(e) {
-                    if (e.key === 'Enter') {
-                        finishDateTimeEditing();
-                    }
-                };
-
-                timeInput.onkeypress = function(e) {
-                    if (e.key === 'Enter') {
-                        finishDateTimeEditing();
-                    }
-                };
-
-                element.style.display = 'none';
-                element.parentNode.insertBefore(container, element);
-                dateInput.focus();
-            } else {
-                // For event title, use regular text input
-                const input = document.createElement('input');
-                input.type = 'text';
-                input.value = text;
-                input.style.width = '100%';
-                
-                function finishEditing() {
-                    const newTitle = input.value;
-                    const eventId = element.closest('li').dataset.eventId;
-                    
-                    // Update the display
-                    element.textContent = newTitle;
-                    element.style.display = '';
-                    input.remove();
-                    
-                    // Save to database
-                    const formData = new FormData();
-                    formData.append('title', newTitle);
-                    
-                    fetch(`/update-event/${eventId}/`, {
-                        method: 'POST',
-                        body: formData,
-                        headers: {
-                            'X-CSRFToken': getCookie('csrftoken')
-                        }
-                    })
-                    .catch(error => {
-                        console.error('Error updating event:', error);
-                    });
-                }
-                
-                input.onblur = finishEditing;
-                input.onkeypress = function(e) {
-                    if (e.key === 'Enter') {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        finishEditing();
-                    }
-                };
-                
-                element.style.display = 'none';
-                element.parentNode.insertBefore(input, element);
-                input.focus();
-            }
-        }
-
-        function addEvent() {
-            const eventInput = document.getElementById('newEvent');
-            const dateInput = document.getElementById('newEventDate');
-            const timeInput = document.getElementById('newEventTime');
-
-            const event = eventInput.value.trim();
-            const date = dateInput.value;
-            const time = timeInput.value;
-
-            if (!event || !date) return;
-
-            const formData = new FormData();
-            formData.append('title', event);
-            formData.append('event_date', date);
-            if (time) formData.append('event_time', time);
-
-            fetch('/add-event/', {
-                method: 'POST',
-                body: formData,
-                headers: {
-                    'X-CSRFToken': getCookie('csrftoken')
-                }
-            })
-            .then(response => response.json())
-            .then(data => {
-                // Format date display
-                let timeDisplay = '';
-                
-                // Parse the event date properly
-                const eventDate = new Date(data.event_date + 'T00:00:00');
-                const today = new Date();
-                today.setHours(0, 0, 0, 0);
-                const tomorrow = new Date(today);
-                tomorrow.setDate(tomorrow.getDate() + 1);
-
-                // Compare dates properly
-                if (eventDate.getTime() === today.getTime()) {
-                    timeDisplay = 'Today';
-                } else if (eventDate.getTime() === tomorrow.getTime()) {
-                    timeDisplay = 'Tomorrow';
-                } else {
-                    // Format as day name
-                    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-                    timeDisplay = days[eventDate.getDay()];
-                }
-
-                // Add time if provided
-                if (data.event_time && data.event_time !== 'None' && data.event_time !== 'null') {
-                    // Convert 24-hour to 12-hour format
-                    const [hours, minutes] = data.event_time.split(':');
-                    const hour12 = ((parseInt(hours) + 11) % 12 + 1);
-                    const ampm = parseInt(hours) >= 12 ? 'pm' : 'am';
-                    timeDisplay += ` - ${hour12}:${minutes}${ampm}`;
-                }
-
-                const li = document.createElement('li');
-                li.draggable = true;
-                li.setAttribute('data-event-id', data.id);
-                li.innerHTML = `
-                   <span class="drag-handle">⋮⋮</span>
-                    <span class="editable-text" onclick="makeEventEditable(this)">${data.title}</span>
-                    <span class="editable-text time" onclick="makeEventEditable(this)">${timeDisplay}</span>
-                    <button class="delete-event" onclick="deleteEvent(this)">×</button>
-                `;
-
-                document.getElementById('eventEditList').appendChild(li);
-
-                eventInput.value = '';
-                setDefaultDateTime();
-            });
-        }
-
-        function deleteEvent(button) {
-            const li = button.closest('li');
-            const deleteButton = button;
-
-            if (li.classList.contains('deleted')) {
-                // Undelete
-                li.classList.remove('deleted');
-                deleteButton.textContent = '×';
-            } else {
-                // Soft delete
-                li.classList.add('deleted');
-                deleteButton.textContent = '+';
-            }
-        }
-
-        function handleDone() {
-            const deletedItems = document.querySelectorAll('#eventEditList li.deleted');
-            const eventIdsToDelete = Array.from(deletedItems).map(item => item.dataset.eventId);
-
-            fetch('/delete-events/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': getCookie('csrftoken'),
-                },
-                body: JSON.stringify({ event_ids: eventIdsToDelete }),
-            })
-            .then(response => {
-                if (response.ok) {
-                    deletedItems.forEach(item => {
-                        item.remove();
-                    });
-                    window.location.href = '{% url "home" %}';
-                } else {
-                    console.error('Failed to delete events');
-                }
-            })
-            .catch(error => {
-                console.error('Error deleting events:', error);
-            });
-        }
-
-        // Function to get CSRF token from cookie
         function getCookie(name) {
             let cookieValue = null;
             if (document.cookie && document.cookie !== '') {
                 const cookies = document.cookie.split(';');
                 for (let i = 0; i < cookies.length; i++) {
                     const cookie = cookies[i].trim();
-                    // Does this cookie string begin with the name we want?
                     if (cookie.substring(0, name.length + 1) === (name + '=')) {
                         cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
                         break;
@@ -415,20 +136,164 @@
             return cookieValue;
         }
 
-        // Add global keypress handler
-        document.addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                // Check if we're editing event title or time
-                const activeElement = document.activeElement;
-                
-                // Check if we're in any input field (editing or adding)
-                if (activeElement.tagName === 'INPUT') {
-                    return; // Let the input handle it
+        function makeEventEditable(element) {
+            if (element.querySelector('input')) return;
+
+            const originalText = element.textContent;
+            const eventId = element.closest('li').dataset.eventId;
+
+            element.classList.add('editing');
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = originalText;
+            input.style.width = '100%';
+            input.style.border = 'none';
+            input.style.background = 'transparent';
+            input.style.outline = 'none';
+
+            element.innerHTML = '';
+            element.appendChild(input);
+            input.focus();
+            input.select();
+
+            function saveEdit() {
+                const newText = input.value.trim();
+                if (newText && newText !== originalText) {
+                    if (element.classList.contains('time')) {
+                        updateEventDateTime(eventId, newText);
+                    } else {
+                        updateEventTitle(eventId, newText);
+                    }
                 }
-                
-                // Otherwise, trigger Done button
-                handleDone();
+                element.classList.remove('editing');
+                element.textContent = newText || originalText;
             }
-        });
+
+            function cancelEdit() {
+                element.classList.remove('editing');
+                element.textContent = originalText;
+            }
+
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    saveEdit();
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    cancelEdit();
+                }
+            });
+
+            input.addEventListener('blur', function() {
+                saveEdit();
+            });
+        }
+
+        function updateEventTitle(eventId, newTitle) {
+            fetch(`/update-event/${eventId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: `title=${encodeURIComponent(newTitle)}`
+            });
+        }
+
+        function updateEventDateTime(eventId, dateTimeString) {
+            const parts = dateTimeString.split(' - ');
+            const eventDate = parts[0];
+            const eventTime = parts[1] || '';
+
+            fetch(`/update-event-datetime/${eventId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: `event_date=${encodeURIComponent(eventDate)}&event_time=${encodeURIComponent(eventTime)}`
+            });
+        }
+
+        function deleteEvent(button) {
+            const listItem = button.closest('li');
+            const eventId = listItem.dataset.eventId;
+
+            if (confirm('Are you sure you want to delete this event?')) {
+                fetch(`/delete-event/${eventId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        listItem.remove();
+                    } else {
+                        console.error('Failed to delete event');
+                    }
+                })
+                .catch(error => {
+                    console.error('Failed to delete event:', error);
+                });
+            }
+        }
+
+        function addEvent() {
+            const titleInput = document.getElementById('newEvent');
+            const dateInput = document.getElementById('newEventDate');
+            const timeInput = document.getElementById('newEventTime');
+
+            const title = titleInput.value.trim();
+            const eventDate = dateInput.value;
+            const eventTime = timeInput.value;
+
+            if (!title) {
+                titleInput.classList.add('error');
+                setTimeout(() => titleInput.classList.remove('error'), 1000);
+                return;
+            }
+
+            if (!eventDate) {
+                dateInput.classList.add('error');
+                setTimeout(() => dateInput.classList.remove('error'), 1000);
+                return;
+            }
+
+            fetch('/add-event/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: `title=${encodeURIComponent(title)}&event_date=${encodeURIComponent(eventDate)}&event_time=${encodeURIComponent(eventTime)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                const eventList = document.getElementById('eventEditList');
+                const newLi = document.createElement('li');
+                newLi.draggable = true;
+                newLi.dataset.eventId = data.id;
+
+                const timeDisplay = eventTime ? ` - ${eventTime}` : '';
+                newLi.innerHTML = `
+                    <span class="drag-handle">⋮⋮</span>
+                    <span class="editable-text" onclick="makeEventEditable(this)">${title}</span>
+                    <span class="editable-text time" onclick="makeEventEditable(this)">${eventDate}${timeDisplay}</span>
+                    <button class="delete-event" onclick="deleteEvent(this)">×</button>
+                `;
+
+                eventList.appendChild(newLi);
+
+                titleInput.value = '';
+                dateInput.value = '';
+                timeInput.value = '';
+            })
+            .catch(error => {
+                console.error('Error adding event:', error);
+            });
+        }
     </script>
 {% endblock %}
