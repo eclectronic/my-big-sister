@@ -6,11 +6,11 @@
         <div class="card when-is" style="width: 100%; max-width: 600px; margin: 0 auto;">
             <h2>Edit Events - When is...</h2>
             <div class="event-input">
-                <input type="text" id="newEvent" placeholder="Add new event..." onkeypress="if(event.key === 'Enter') addEvent()">
                 <div class="datetime-inputs">
                     <input type="date" id="newEventDate" onkeypress="if(event.key === 'Enter') addEvent()">
                     <input type="time" id="newEventTime" onkeypress="if(event.key === 'Enter') addEvent()">
                 </div>
+                <input type="text" id="newEvent" placeholder="Add new event..." onkeypress="if(event.key === 'Enter') addEvent()">
                 <button onclick="addEvent()">Add</button>
             </div>
             <ul class="event-list" id="eventEditList">
@@ -35,14 +35,14 @@
             margin-bottom: 16px;
             align-items: center;
         }
-        .event-input input[type="text"] {
-            flex: 2;
-            padding: 8px;
-        }
         .datetime-inputs {
             display: flex;
             gap: 4px;
             flex: 1;
+        }
+        .event-input input[type="text"] {
+            flex: 2;
+            padding: 8px;
         }
         .datetime-inputs input {
             padding: 8px;
