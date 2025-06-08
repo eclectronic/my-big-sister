@@ -243,22 +243,32 @@
             .then(data => {
                 // Format date display
                 let timeDisplay = '';
-                const eventDate = new Date(data.event_date);
+                
+                // Parse the event date properly
+                const eventDate = new Date(data.event_date + 'T00:00:00');
                 const today = new Date();
+                today.setHours(0, 0, 0, 0);
                 const tomorrow = new Date(today);
                 tomorrow.setDate(tomorrow.getDate() + 1);
 
-                if (eventDate.toDateString() === today.toDateString()) {
+                // Compare dates properly
+                if (eventDate.getTime() === today.getTime()) {
                     timeDisplay = 'Today';
-                } else if (eventDate.toDateString() === tomorrow.toDateString()) {
+                } else if (eventDate.getTime() === tomorrow.getTime()) {
                     timeDisplay = 'Tomorrow';
                 } else {
-                    timeDisplay = eventDate.toLocaleDateString();
+                    // Format as day name
+                    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+                    timeDisplay = days[eventDate.getDay()];
                 }
 
-                if (data.event_time && data.event_time !== 'None') {
-                    const timeObj = new Date(`2000-01-01T${data.event_time}`);
-                    timeDisplay += ` - ${timeObj.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'})}`;
+                // Add time if provided
+                if (data.event_time && data.event_time !== 'None' && data.event_time !== 'null') {
+                    // Convert 24-hour to 12-hour format
+                    const [hours, minutes] = data.event_time.split(':');
+                    const hour12 = ((parseInt(hours) + 11) % 12 + 1);
+                    const ampm = parseInt(hours) >= 12 ? 'pm' : 'am';
+                    timeDisplay += ` - ${hour12}:${minutes}${ampm}`;
                 }
 
                 const li = document.createElement('li');
