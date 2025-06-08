@@ -1,4 +1,3 @@
-
 {% extends 'base.html' %}
 
 {% block content %}
@@ -9,7 +8,7 @@
                 <h2>Did I...</h2>
                 <button class="add-button" onclick="toggleAddTask()">+</button>
             </div>
-            
+
             <!-- Add task form (initially hidden) -->
             <div class="add-task-form" id="addTaskForm" style="display: none;">
                 <div class="task-input">
@@ -99,13 +98,13 @@
             align-items: center;
             margin-bottom: 16px;
         }
-        
+
         .section-header h2 {
             color: white;
             text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
             margin: 0;
         }
-        
+
         .add-button {
             background: rgba(255, 255, 255, 0.9);
             color: #333;
@@ -121,12 +120,12 @@
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
             transition: all 0.2s ease;
         }
-        
+
         .add-button:hover {
             background: white;
             transform: scale(1.1);
         }
-        
+
         .add-task-form, .add-event-form {
             background: rgba(255, 255, 255, 0.2);
             border-radius: 8px;
@@ -136,14 +135,14 @@
             border: 1px solid rgba(255, 255, 255, 0.3);
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
-        
+
         .task-input, .event-input {
             display: flex;
             gap: 8px;
             align-items: center;
             flex-wrap: wrap;
         }
-        
+
         .task-input input[type="text"], .event-input input[type="text"] {
             flex: 1;
             min-width: 200px;
@@ -151,47 +150,47 @@
             border: 1px solid #ddd;
             border-radius: 4px;
         }
-        
+
         .event-input input[type="date"], .event-input input[type="time"] {
             padding: 8px;
             border: 1px solid #ddd;
             border-radius: 4px;
         }
-        
+
         .all-day-toggle {
             display: flex;
             align-items: center;
             gap: 4px;
             cursor: pointer;
         }
-        
+
         .drag-handle {
             cursor: move;
             padding: 0 8px;
             color: #666;
             opacity: 0.3;
         }
-        
+
         .checkbox-list li:hover .drag-handle {
             opacity: 1;
         }
-        
+
         .task-text.completed {
             text-decoration: line-through;
             color: #666;
         }
-        
+
         .task-text, .event-title, .event-time {
             cursor: pointer;
             padding: 2px 4px;
             border-radius: 3px;
             transition: background-color 0.2s;
         }
-        
+
         .task-text:hover, .event-title:hover, .event-time:hover {
             background-color: rgba(255, 255, 255, 0.2);
         }
-        
+
         .delete-task, .delete-event {
             background: #ff4444;
             color: white;
@@ -208,21 +207,22 @@
             transition: all 0.2s ease;
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
         }
-        
-        li:hover .delete-task, .event-row:hover .delete-event {
+
+        li:hover .delete-task, .event-row:hover .delete-event,
+        li:focus .delete-task, .event-row:focus .delete-event {
             opacity: 1;
         }
-        
+
         .delete-task:hover, .delete-event:hover {
             background: #ff0000;
         }
-        
+
         .event-container {
             display: flex;
             flex-direction: column;
             gap: 8px;
         }
-        
+
         .event-row {
             display: flex;
             align-items: center;
@@ -234,26 +234,26 @@
             transition: all 0.2s ease;
             border-left: 4px solid #4CAF50;
         }
-        
+
         .event-row:hover, .event-row:focus {
             background: white;
             transform: translateX(4px);
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
             outline: none;
         }
-        
+
         .event-time {
             font-weight: 500;
             color: #333;
             min-width: 140px;
             margin-right: 16px;
         }
-        
+
         .event-title {
             flex: 1;
             color: #333;
         }
-        
+
         .event-section-header {
             font-weight: bold;
             font-size: 18px;
@@ -266,42 +266,42 @@
             backdrop-filter: blur(5px);
             border: 1px solid rgba(255, 255, 255, 0.3);
         }
-        
+
         .event-section-header:first-child {
             margin-top: 0;
         }
-        
-        
-        
+
+
+
         .task-icon {
             cursor: pointer;
             padding: 0 8px;
             user-select: none;
         }
-        
+
         .recurring-toggle {
             display: flex;
             align-items: center;
             cursor: pointer;
         }
-        
+
         .recurring-toggle input {
             display: none;
         }
-        
+
         .recurring-toggle .task-icon {
             opacity: 0.5;
         }
-        
+
         .recurring-toggle input:checked + .task-icon {
             opacity: 1;
         }
-        
+
         .sortable {
             list-style: none;
             padding: 0;
         }
-        
+
         .sortable li {
             display: flex;
             align-items: center;
@@ -313,19 +313,19 @@
             transition: all 0.2s ease;
             border-left: 4px solid transparent;
         }
-        
+
         .sortable li:hover, .sortable li:focus {
             background: white;
             transform: translateX(4px);
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
             outline: none;
         }
-        
+
         .sortable li.recurring {
             border-left-color: #4CAF50;
             background: rgba(76, 175, 80, 0.1);
         }
-        
+
         .dragging {
             opacity: 0.5;
         }
@@ -479,7 +479,7 @@
         function saveTaskOrder() {
             const taskItems = document.querySelectorAll('#taskList li');
             const taskIds = Array.from(taskItems).map(item => item.dataset.taskId);
-            
+
             fetch('/update-task-order/', {
                 method: 'POST',
                 headers: {
@@ -528,7 +528,7 @@
             input.style.border = '1px solid #ccc';
             input.style.padding = '2px 4px';
             input.style.borderRadius = '3px';
-            
+
             input.onblur = input.onkeydown = function(e) {
                 if (e.type === 'blur' || e.key === 'Enter') {
                     const newText = this.value.trim();
@@ -546,7 +546,7 @@
                     this.remove();
                 }
             };
-            
+
             element.style.display = 'none';
             element.parentNode.insertBefore(input, element);
             input.focus();
@@ -564,7 +564,7 @@
             input.style.padding = '2px 4px';
             input.style.borderRadius = '3px';
             input.style.width = '100%';
-            
+
             input.onblur = input.onkeydown = function(e) {
                 if (e.type === 'blur' || e.key === 'Enter') {
                     const newText = this.value.trim();
@@ -582,7 +582,7 @@
                     this.remove();
                 }
             };
-            
+
             element.style.display = 'none';
             element.parentNode.insertBefore(input, element);
             input.focus();
@@ -594,48 +594,48 @@
             const container = document.createElement('div');
             container.style.display = 'flex';
             container.style.gap = '4px';
-            
+
             const dateInput = document.createElement('input');
             dateInput.type = 'date';
             const timeInput = document.createElement('input');
             timeInput.type = 'time';
             const allDayCheckbox = document.createElement('input');
             allDayCheckbox.type = 'checkbox';
-            
+
             // Parse current date/time
             const timePattern = /\d{1,2}:\d{2}(?:am|pm)?/i;
             const hasTime = timePattern.test(currentText);
             allDayCheckbox.checked = !hasTime;
             timeInput.style.display = hasTime ? 'inline-block' : 'none';
-            
+
             container.appendChild(dateInput);
             container.appendChild(timeInput);
-            
+
             const allDayLabel = document.createElement('label');
             allDayLabel.appendChild(allDayCheckbox);
             allDayLabel.appendChild(document.createTextNode(' All day'));
             allDayLabel.style.fontSize = '12px';
             container.appendChild(allDayLabel);
-            
+
             allDayCheckbox.onchange = function() {
                 timeInput.style.display = this.checked ? 'none' : 'inline-block';
                 if (this.checked) timeInput.value = '';
             };
-            
+
             function saveChanges() {
                 const eventDate = dateInput.value;
                 const eventTime = allDayCheckbox.checked ? '' : timeInput.value;
-                
+
                 if (eventDate) {
                     updateEventDateTime(eventId, eventDate, eventTime);
                     // Reload page to update display
                     setTimeout(() => location.reload(), 100);
                 }
-                
+
                 element.style.display = '';
                 container.remove();
             }
-            
+
             dateInput.onblur = timeInput.onblur = function(e) {
                 // Delay to allow clicking on other inputs
                 setTimeout(() => {
@@ -644,7 +644,7 @@
                     }
                 }, 100);
             };
-            
+
             dateInput.onkeydown = timeInput.onkeydown = function(e) {
                 if (e.key === 'Enter') {
                     saveChanges();
@@ -653,7 +653,7 @@
                     container.remove();
                 }
             };
-            
+
             element.style.display = 'none';
             element.parentNode.insertBefore(container, element);
             dateInput.focus();
@@ -689,9 +689,9 @@
         function addTask() {
             const title = document.getElementById('newTask').value.trim();
             const isRecurring = document.getElementById('newTaskRecurring').checked;
-            
+
             if (!title) return;
-            
+
             fetch('/add-task/', {
                 method: 'POST',
                 headers: {
@@ -710,9 +710,9 @@
             const title = document.getElementById('newEvent').value.trim();
             const eventDate = document.getElementById('newEventDate').value;
             const eventTime = document.getElementById('allDayEvent').checked ? '' : document.getElementById('newEventTime').value;
-            
+
             if (!title || !eventDate) return;
-            
+
             fetch('/add-event/', {
                 method: 'POST',
                 headers: {
@@ -790,32 +790,32 @@
             const messageElement = document.getElementById('confirmMessage');
             const confirmBtn = document.getElementById('confirmOk');
             const cancelBtn = document.getElementById('confirmCancel');
-            
+
             // Apply theme
             modalContent.className = `modal-content ${theme}-theme`;
             confirmBtn.className = `modal-btn ok-btn ${theme}-theme`;
             cancelBtn.className = 'modal-btn cancel-btn';
-            
+
             messageElement.textContent = message;
             modal.style.display = 'flex';
-            
+
             // Focus the OK button by default
             setTimeout(() => confirmBtn.focus(), 100);
-            
+
             function cleanup() {
                 modal.style.display = 'none';
                 confirmBtn.onclick = null;
                 cancelBtn.onclick = null;
                 document.removeEventListener('keydown', keyHandler);
             }
-            
+
             confirmBtn.onclick = () => {
                 cleanup();
                 onConfirm();
             };
-            
+
             cancelBtn.onclick = cleanup;
-            
+
             // Handle keyboard navigation
             function keyHandler(e) {
                 if (e.key === 'Escape') {
@@ -836,7 +836,7 @@
                     }
                 }
             }
-            
+
             document.addEventListener('keydown', keyHandler);
         }
 
@@ -853,28 +853,28 @@
                 li.draggable = true;
                 li.tabIndex = 0; // Make focusable
             });
-            
+
             // Make event items focusable
             document.querySelectorAll('.event-row').forEach(row => {
                 row.tabIndex = 0; // Make focusable
             });
-            
+
             // Set up all day toggle
             toggleAllDay();
-            
+
             // Add global keyboard handlers for Delete key, spacebar, and arrow keys
             document.addEventListener('keydown', function(e) {
                 // Don't trigger keyboard shortcuts if user is typing in an input field
                 if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
                     return;
                 }
-                
+
                 if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
                     const focusedElement = document.activeElement;
                     let currentList = null;
                     let items = [];
                     let currentIndex = -1;
-                    
+
                     // Check if we're in the task list
                     if (focusedElement.closest('#taskList')) {
                         currentList = document.getElementById('taskList');
@@ -889,28 +889,28 @@
                         const focusedEvent = focusedElement.matches('.event-row') ? focusedElement : focusedElement.closest('.event-row');
                         currentIndex = items.indexOf(focusedEvent);
                     }
-                    
+
                     if (items.length > 0 && currentIndex !== -1) {
                         e.preventDefault();
                         let nextIndex;
-                        
+
                         if (e.key === 'ArrowUp') {
                             nextIndex = currentIndex > 0 ? currentIndex - 1 : items.length - 1;
                         } else {
                             nextIndex = currentIndex < items.length - 1 ? currentIndex + 1 : 0;
                         }
-                        
+
                         items[nextIndex].focus();
                     }
                 } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
                     const focusedElement = document.activeElement;
                     const taskWidget = document.querySelector('.did-i');
                     const eventWidget = document.querySelector('.events');
-                    
+
                     // Get focusable items in each widget
                     const taskItems = Array.from(taskWidget.querySelectorAll('#taskList li'));
                     const eventItems = Array.from(eventWidget.querySelectorAll('.event-row'));
-                    
+
                     if (focusedElement.closest('.did-i') && e.key === 'ArrowRight') {
                         // Move from task widget to event widget
                         e.preventDefault();
@@ -918,8 +918,7 @@
                             eventItems[0].focus();
                         }
                     } else if (focusedElement.closest('.events') && e.key === 'ArrowLeft') {
-                        // Move from event widget to task widget
-                        e.preventDefault();
+                        // Move from event widget to task widget                        e.preventDefault();
                         if (taskItems.length > 0) {
                             taskItems[0].focus();
                         }
@@ -927,7 +926,7 @@
                 } else if (e.key === 'Delete') {
                     e.preventDefault();
                     const focusedElement = document.activeElement;
-                    
+
                     // Check if focused element is a task list item
                     if (focusedElement.tagName === 'LI' && focusedElement.closest('#taskList')) {
                         const taskId = focusedElement.dataset.taskId;
@@ -947,12 +946,12 @@
                 } else if (e.key === ' ' || e.key === 'Spacebar') {
                     const focusedElement = document.activeElement;
                     let focusedTask = null;
-                    
+
                     // Check if the focused element is a task or contains a task
                     if (focusedElement.closest('#taskList')) {
                         focusedTask = focusedElement.matches('#taskList li') ? focusedElement : focusedElement.closest('#taskList li');
                     }
-                    
+
                     if (focusedTask) {
                         e.preventDefault();
                         const checkbox = focusedTask.querySelector('input[type="checkbox"]');
