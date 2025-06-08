@@ -263,7 +263,12 @@
                 topRow.appendChild(timeContainer);
                 container.appendChild(topRow);
 
+                let isFinishing = false; // Prevent multiple simultaneous calls
+
                 function finishDateTimeEditing() {
+                    if (isFinishing) return; // Prevent multiple calls
+                    isFinishing = true;
+
                     const eventId = element.closest('li').dataset.eventId;
                     let newText = '';
 
@@ -309,9 +314,13 @@
                         if (data.status === 'success') {
                             console.log('Event datetime updated successfully');
                             
-                            // Clean up the editing interface
-                            if (container && container.parentNode) {
-                                container.parentNode.removeChild(container);
+                            // Clean up the editing interface safely
+                            try {
+                                if (container && container.parentNode) {
+                                    container.parentNode.removeChild(container);
+                                }
+                            } catch (e) {
+                                console.log('Container cleanup handled elsewhere');
                             }
                             
                             // Update the display with fresh data from server
@@ -324,35 +333,55 @@
                             }, 100);
                         } else {
                             console.error('Failed to update event datetime:', data);
+                            element.style.display = '';
                         }
                     })
                     .catch(error => {
                         console.error('Error updating event datetime:', error);
                         // Still clean up on error
-                        if (container && container.parentNode) {
-                            container.parentNode.removeChild(container);
+                        try {
+                            if (container && container.parentNode) {
+                                container.parentNode.removeChild(container);
+                            }
+                        } catch (e) {
+                            console.log('Container cleanup error handled');
                         }
                         element.style.display = '';
+                    })
+                    .finally(() => {
+                        isFinishing = false; // Reset the flag
                     });
                 }
 
-                container.onblur = function(e) {
+                container.addEventListener('focusout', function(e) {
                     // Only close if focus is leaving the container entirely
                     setTimeout(() => {
                         if (container && container.parentNode && !container.contains(document.activeElement)) {
                             finishDateTimeEditing();
                         }
-                    }, 100);
-                };
+                    }, 150);
+                });
 
-                dateInput.onkeypress = function(e) {
+                dateInput.onkeydown = function(e) {
                     if (e.key === 'Enter') {
+                        e.preventDefault();
+                        e.stopPropagation();
                         finishDateTimeEditing();
                     }
                 };
 
-                timeInput.onkeypress = function(e) {
+                timeInput.onkeydown = function(e) {
                     if (e.key === 'Enter') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        finishDateTimeEditing();
+                    }
+                };
+
+                allDayCheckbox.onkeydown = function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        e.stopPropagation();
                         finishDateTimeEditing();
                     }
                 };
@@ -542,17 +571,24 @@
         }
 
         // Add global keypress handler
-        document.addEventListener('keypress', function(e) {
+        document.addEventListener('keydown', function(e) {
             if (e.key === 'Enter') {
                 // Check if we're editing event title or time
                 const activeElement = document.activeElement;
 
                 // Check if we're in any input field (editing or adding)
-                if (activeElement.tagName === 'INPUT') {
+                if (activeElement.tagName === 'INPUT' || activeElement.type === 'checkbox') {
                     return; // Let the input handle it
                 }
 
+                // Check if we're in a datetime editing container
+                const editingContainer = activeElement.closest('div[style*="flex-direction: column"]');
+                if (editingContainer) {
+                    return; // Let the datetime editing handle it
+                }
+
                 // Otherwise, trigger Done button
+                e.preventDefault();
                 handleDone();
             }
         });
