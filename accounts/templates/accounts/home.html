@@ -36,6 +36,29 @@
             cursor: pointer;
             border-radius: 5px;
         }
+        .event-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .event-row {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 4px;
+        }
+        .event-time {
+            font-weight: 500;
+            color: #333;
+            min-width: 140px;
+            margin-right: 16px;
+        }
+        .event-title {
+            flex: 1;
+            color: #333;
+        }
     </style>
 
     <script>
@@ -61,16 +84,18 @@
 
         <div class="card when-is">
             <h2>When is...</h2>
-            <ul class="event-list">
+            <div class="event-container">
                 {% for event in events %}
-                <li>
-                    <div>{{ event.relative_date }}{% if event.event_time %} at {{ event.event_time|time:"g:i a" }}{% endif %}</div>
-                    <div style="margin-left: 20px;">{{ event.title }}</div>
-                </li>
+                <div class="event-row">
+                    <div class="event-time">{{ event.relative_date }}{% if event.event_time %} at {{ event.event_time|time:"g:i a" }}{% endif %}</div>
+                    <div class="event-title">{{ event.title }}</div>
+                </div>
                 {% empty %}
-                <li>No events yet. <a href="{% url 'edit_events' %}">Add some events!</a></li>
+                <div class="event-row">
+                    <div class="event-title">No events yet. <a href="{% url 'edit_events' %}">Add some events!</a></div>
+                </div>
                 {% endfor %}
-            </ul>
+            </div>
             <a href="{% url 'edit_events' %}" class="edit-button">Edit</a>
         </div>
 
