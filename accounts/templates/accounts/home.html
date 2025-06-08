@@ -235,10 +235,11 @@
             border-left: 4px solid #4CAF50;
         }
         
-        .event-row:hover {
+        .event-row:hover, .event-row:focus {
             background: white;
             transform: translateX(4px);
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            outline: none;
         }
         
         .event-time {
@@ -313,10 +314,11 @@
             border-left: 4px solid transparent;
         }
         
-        .sortable li:hover {
+        .sortable li:hover, .sortable li:focus {
             background: white;
             transform: translateX(4px);
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            outline: none;
         }
         
         .sortable li.recurring {
@@ -849,10 +851,34 @@
             // Make task items draggable
             document.querySelectorAll('#taskList li').forEach(li => {
                 li.draggable = true;
+                li.tabIndex = 0; // Make focusable
+            });
+            
+            // Make event items focusable
+            document.querySelectorAll('.event-row').forEach(row => {
+                row.tabIndex = 0; // Make focusable
             });
             
             // Set up all day toggle
             toggleAllDay();
+            
+            // Add global keyboard handler for Delete key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Delete' && !e.target.matches('input')) {
+                    const focusedTask = document.activeElement.closest('#taskList li');
+                    const focusedEvent = document.activeElement.closest('.event-row');
+                    
+                    if (focusedTask) {
+                        const taskId = focusedTask.dataset.taskId;
+                        const deleteButton = focusedTask.querySelector('.delete-task');
+                        deleteTask(taskId, deleteButton);
+                    } else if (focusedEvent) {
+                        const eventId = focusedEvent.dataset.eventId;
+                        const deleteButton = focusedEvent.querySelector('.delete-event');
+                        deleteEvent(eventId, deleteButton);
+                    }
+                }
+            });
         });
     </script>
 {% endblock %}
