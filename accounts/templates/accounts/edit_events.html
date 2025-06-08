@@ -172,7 +172,9 @@
 
                 function finishDateTimeEditing() {
                     if (container && container.parentNode) {
+                        const eventId = element.closest('li').dataset.eventId;
                         let newText = '';
+                        
                         if (dateInput.value) {
                             const date = new Date(dateInput.value);
                             const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -187,9 +189,27 @@
                             const ampm = parseInt(hours) >= 12 ? 'pm' : 'am';
                             newText += `${hour12}:${minutes}${ampm}`;
                         }
+                        
+                        // Update the display
                         element.textContent = newText || text;
                         element.style.display = '';
                         container.remove();
+                        
+                        // Save to database
+                        const formData = new FormData();
+                        if (dateInput.value) formData.append('event_date', dateInput.value);
+                        if (timeInput.value) formData.append('event_time', timeInput.value);
+                        
+                        fetch(`/update-event-datetime/${eventId}/`, {
+                            method: 'POST',
+                            body: formData,
+                            headers: {
+                                'X-CSRFToken': getCookie('csrftoken')
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Error updating event datetime:', error);
+                        });
                     }
                 }
 
@@ -225,9 +245,28 @@
                 input.style.width = '100%';
                 
                 function finishEditing() {
-                    element.textContent = input.value;
+                    const newTitle = input.value;
+                    const eventId = element.closest('li').dataset.eventId;
+                    
+                    // Update the display
+                    element.textContent = newTitle;
                     element.style.display = '';
                     input.remove();
+                    
+                    // Save to database
+                    const formData = new FormData();
+                    formData.append('title', newTitle);
+                    
+                    fetch(`/update-event/${eventId}/`, {
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'X-CSRFToken': getCookie('csrftoken')
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error updating event:', error);
+                    });
                 }
                 
                 input.onblur = finishEditing;

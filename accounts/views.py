@@ -178,3 +178,22 @@ def update_event(request, event_id):
         event.save()
         return JsonResponse({'status': 'success'})
     return JsonResponse({'error': 'Invalid request'}, status=400)
+
+@login_required
+def update_event_datetime(request, event_id):
+    if request.method == 'POST':
+        event = get_object_or_404(Event, id=event_id, user=request.user)
+        
+        event_date = request.POST.get('event_date')
+        event_time = request.POST.get('event_time')
+        
+        if event_date:
+            event.event_date = event_date
+        if event_time:
+            event.event_time = event_time
+        elif 'event_time' in request.POST:  # Allow clearing time
+            event.event_time = None
+            
+        event.save()
+        return JsonResponse({'status': 'success'})
+    return JsonResponse({'error': 'Invalid request'}, status=400)
