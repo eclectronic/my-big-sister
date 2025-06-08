@@ -355,5 +355,29 @@
             }
             return cookieValue;
         }
+
+        // Add global keypress handler
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                // Check if we're editing event title or time
+                const activeElement = document.activeElement;
+                if (activeElement.tagName === 'INPUT' && activeElement.parentNode.querySelector('.editable-text')) {
+                    return; // Let the input handle it
+                }
+                
+                // Check if we're in any of the new event inputs
+                if (activeElement.id === 'newEvent' || activeElement.id === 'newEventDate' || activeElement.id === 'newEventTime') {
+                    return; // Let addEvent handle it
+                }
+                
+                // Check if we're editing datetime in makeEventEditable
+                if (activeElement.type === 'date' || activeElement.type === 'time') {
+                    return; // Let the datetime editing handle it
+                }
+                
+                // Otherwise, trigger Done button
+                handleDone();
+            }
+        });
     </script>
 {% endblock %}

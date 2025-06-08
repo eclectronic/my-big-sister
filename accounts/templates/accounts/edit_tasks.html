@@ -291,5 +291,24 @@
             let parts = value.split(`; ${name}=`);
             if (parts.length === 2) return parts.pop().split(';').shift();
         }
+
+        // Add global keypress handler
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                // Check if we're editing a task title
+                const activeElement = document.activeElement;
+                if (activeElement.tagName === 'INPUT' && activeElement.parentNode.querySelector('.editable-text')) {
+                    return; // Let the input handle it
+                }
+                
+                // Check if we're in the new task input
+                if (activeElement.id === 'newTask') {
+                    return; // Let addTask handle it
+                }
+                
+                // Otherwise, trigger Done button
+                handleDone();
+            }
+        });
     </script>
 {% endblock %}
