@@ -156,6 +156,22 @@ def edit_tasks(request):
 @login_required
 def edit_events(request):
     events = Event.objects.filter(user=request.user)
+    
+    # Add relative date formatting like in home view
+    for event in events:
+        event_date = event.event_date
+        # Format as "Mon 6/6" - day abbreviation and M/D format
+        day_abbr = event_date.strftime("%a")  # Mon, Tue, etc.
+        month_day = event_date.strftime("%-m/%-d")  # 6/6 format
+        
+        if event.event_time:
+            # Format time as 5:10pm
+            time_str = event.event_time.strftime("%-I:%M%p").lower()
+            event.relative_date = f"{day_abbr} {month_day} {time_str}"
+        else:
+            # Show only date when no time is specified
+            event.relative_date = f"{day_abbr} {month_day}"
+    
     return render(request, 'accounts/edit_events.html', {'events': events})
 
 from django.contrib import messages

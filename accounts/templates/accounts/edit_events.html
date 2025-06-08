@@ -16,8 +16,8 @@
             <ul class="event-list" id="eventEditList">
                 {% for event in events %}
                 <li data-event-id="{{ event.id }}">
-                    <span class="editable-text" onclick="makeEventEditable(this)">{{ event.title }}</span>
-                    <span class="editable-text time" onclick="makeEventEditable(this)">{{ event.event_date }}{% if event.event_time %} - {{ event.event_time }}{% endif %}</span>
+                    <span class="editable-text event-time" onclick="makeEventEditable(this)">{{ event.relative_date }}</span>
+                    <span class="editable-text event-title" onclick="makeEventEditable(this)">{{ event.title }}</span>
                     <button class="delete-event" onclick="deleteEvent(this)">×</button>
                 </li>
                 {% endfor %}
@@ -53,8 +53,20 @@
         .event-list li {
             display: flex;
             align-items: center;
-            gap: 8px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            padding: 12px 16px;
             margin: 10px 0;
+            gap: 16px;
+        }
+        .event-time {
+            font-weight: 500;
+            color: #333;
+            min-width: 140px;
+        }
+        .event-title {
+            flex: 1;
+            color: #333;
         }
         .delete-event {
             background: #ff4444;
@@ -119,7 +131,7 @@
         function makeEventEditable(element) {
             const text = element.textContent;
 
-            if (element.classList.contains('time')) {
+            if (element.classList.contains('event-time')) {
                 // For time elements, create date/time inputs
                 const container = document.createElement('div');
                 container.style.display = 'flex';
@@ -346,8 +358,8 @@
                 const li = document.createElement('li');
                 li.setAttribute('data-event-id', data.id);
                 li.innerHTML = `
-                    <span class="editable-text" onclick="makeEventEditable(this)">${data.title}</span>
-                    <span class="editable-text time" onclick="makeEventEditable(this)">${timeDisplay}</span>
+                    <span class="editable-text event-time" onclick="makeEventEditable(this)">${timeDisplay}</span>
+                    <span class="editable-text event-title" onclick="makeEventEditable(this)">${data.title}</span>
                     <button class="delete-event" onclick="deleteEvent(this)">×</button>
                 `;
 
