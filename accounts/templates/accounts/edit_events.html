@@ -205,11 +205,20 @@
                 input.type = 'text';
                 input.value = text;
                 input.style.width = '100%';
-                input.onblur = function() {
-                    element.textContent = this.value;
+                
+                function finishEditing() {
+                    element.textContent = input.value;
                     element.style.display = '';
-                    this.remove();
+                    input.remove();
+                }
+                
+                input.onblur = finishEditing;
+                input.onkeypress = function(e) {
+                    if (e.key === 'Enter') {
+                        finishEditing();
+                    }
                 };
+                
                 element.style.display = 'none';
                 element.parentNode.insertBefore(input, element);
                 input.focus();
