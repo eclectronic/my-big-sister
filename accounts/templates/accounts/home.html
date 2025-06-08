@@ -862,16 +862,27 @@
             // Set up all day toggle
             toggleAllDay();
             
-            // Add global keyboard handler for Delete key
+            // Add global keyboard handlers for Delete key and spacebar
             document.addEventListener('keydown', function(e) {
+                // Don't trigger keyboard shortcuts if user is typing in an input field
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+                    return;
+                }
+                
                 if (e.key === 'Delete') {
-                    // Don't trigger delete if user is typing in an input field
-                    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
-                        return;
+                    const focusedElement = document.activeElement;
+                    let focusedTask = null;
+                    let focusedEvent = null;
+                    
+                    // Check if the focused element is a task or contains a task
+                    if (focusedElement.closest('#taskList')) {
+                        focusedTask = focusedElement.matches('#taskList li') ? focusedElement : focusedElement.closest('#taskList li');
                     }
                     
-                    const focusedTask = document.activeElement.closest('#taskList li');
-                    const focusedEvent = document.activeElement.closest('.event-row');
+                    // Check if the focused element is an event or contains an event
+                    if (focusedElement.closest('.event-row')) {
+                        focusedEvent = focusedElement.matches('.event-row') ? focusedElement : focusedElement.closest('.event-row');
+                    }
                     
                     if (focusedTask) {
                         e.preventDefault();
@@ -883,6 +894,24 @@
                         const eventId = focusedEvent.dataset.eventId;
                         const deleteButton = focusedEvent.querySelector('.delete-event');
                         deleteEvent(eventId, deleteButton);
+                    }
+                } else if (e.key === ' ' || e.key === 'Spacebar') {
+                    const focusedElement = document.activeElement;
+                    let focusedTask = null;
+                    
+                    // Check if the focused element is a task or contains a task
+                    if (focusedElement.closest('#taskList')) {
+                        focusedTask = focusedElement.matches('#taskList li') ? focusedElement : focusedElement.closest('#taskList li');
+                    }
+                    
+                    if (focusedTask) {
+                        e.preventDefault();
+                        const checkbox = focusedTask.querySelector('input[type="checkbox"]');
+                        if (checkbox) {
+                            checkbox.checked = !checkbox.checked;
+                            // Trigger the change event to update the backend
+                            checkbox.dispatchEvent(new Event('change'));
+                        }
                     }
                 }
             });
