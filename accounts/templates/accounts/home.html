@@ -63,8 +63,7 @@
             <h2>When is...</h2>
             <ul class="event-list">
                 {% for event in events %}
-                <li>{{ event.title }}</li>
-                <li>• {{ event.relative_date }}{% if event.event_time %} - {{ event.event_time|time:"g:i a" }}{% endif %}</li>
+                <li>{{ event.title }} • {{ event.relative_date }}{% if event.event_time %} - {{ event.event_time|time:"g:i a" }}{% endif %}</li>
                 {% empty %}
                 <li>No events yet. <a href="{% url 'edit_events' %}">Add some events!</a></li>
                 {% endfor %}
