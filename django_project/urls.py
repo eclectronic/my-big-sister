@@ -19,5 +19,6 @@ urlpatterns = [
     path('edit-events/', views.edit_events, name='edit_events'),
     path('add-event/', add_event, name='add_event'),
     path('delete-event/<int:event_id>/', delete_event, name='delete_event'),
+    path('delete-events/', views.delete_events, name='delete_events'),
     path('update-event/<int:event_id>/', update_event, name='update_event'),
 ]

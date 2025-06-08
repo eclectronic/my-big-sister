@@ -128,13 +128,20 @@ from django.contrib import messages
 def add_event(request):
     if request.method == 'POST':
         title = request.POST.get('title')
+        event_date = request.POST.get('event_date')
+        event_time = request.POST.get('event_time') or None
+        
         event = Event.objects.create(
             user=request.user,
             title=title,
+            event_date=event_date,
+            event_time=event_time
         )
         return JsonResponse({
             'id': event.id,
             'title': event.title,
+            'event_date': str(event.event_date),
+            'event_time': str(event.event_time) if event.event_time else None
         })
     return JsonResponse({'error': 'Invalid request'}, status=400)
 
@@ -146,6 +153,21 @@ def delete_event(request, event_id):
         return JsonResponse({'status': 'success'})
     except Event.DoesNotExist:
         return JsonResponse({'error': 'Event not found'}, status=404)
+
+@login_required
+def delete_events(request):
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            event_ids = data.get('event_ids', [])
+            
+            # Delete events that belong to the current user
+            Event.objects.filter(id__in=event_ids, user=request.user).delete()
+            
+            return JsonResponse({'status': 'success'})
+        except Exception as e:
+            return JsonResponse({'error': str(e)}, status=400)
+    return JsonResponse({'error': 'Invalid request'}, status=400)
 
 @login_required
 def update_event(request, event_id):
