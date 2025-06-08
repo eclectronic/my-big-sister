@@ -692,22 +692,38 @@
                 container.remove();
             }
 
-            dateInput.onblur = timeInput.onblur = function(e) {
-                // Delay to allow clicking on other inputs
-                setTimeout(() => {
-                    if (!container.contains(document.activeElement)) {
-                        saveChanges();
-                    }
-                }, 100);
-            };
+            // Add confirmation button
+            const confirmButton = document.createElement('button');
+            confirmButton.innerHTML = '✓';
+            confirmButton.style.background = '#4CAF50';
+            confirmButton.style.color = 'white';
+            confirmButton.style.border = 'none';
+            confirmButton.style.borderRadius = '4px';
+            confirmButton.style.padding = '4px 8px';
+            confirmButton.style.marginLeft = '4px';
+            confirmButton.style.cursor = 'pointer';
+            confirmButton.title = 'Save changes';
+            confirmButton.onclick = saveChanges;
+
+            container.appendChild(confirmButton);
 
             dateInput.onkeydown = timeInput.onkeydown = function(e) {
                 if (e.key === 'Enter') {
+                    e.preventDefault();
                     saveChanges();
                 } else if (e.key === 'Escape') {
                     element.style.display = '';
                     container.remove();
                 }
+            };
+
+            // Only save on blur if clicking outside the entire container
+            dateInput.onblur = timeInput.onblur = function(e) {
+                setTimeout(() => {
+                    if (!container.contains(document.activeElement)) {
+                        saveChanges();
+                    }
+                }, 100);
             };
 
             element.style.display = 'none';
