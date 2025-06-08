@@ -247,11 +247,17 @@ def update_event_datetime(request, event_id):
         
         # Handle event_time - convert empty string to None
         if 'event_time' in request.POST:
-            if event_time == '':
+            if event_time == '' or event_time is None:
                 event.event_time = None
             else:
                 event.event_time = event_time
 
         event.save()
-        return JsonResponse({'status': 'success'})
+        
+        # Return the updated event data for verification
+        return JsonResponse({
+            'status': 'success',
+            'event_date': str(event.event_date),
+            'event_time': str(event.event_time) if event.event_time else None
+        })
     return JsonResponse({'error': 'Invalid request'}, status=400)

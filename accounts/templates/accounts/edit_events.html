@@ -310,24 +310,24 @@
                         .then(response => {
                             if (response.ok) {
                                 console.log('Event datetime updated successfully');
+                                // Remove container safely
+                                if (container && container.parentNode) {
+                                    try {
+                                        container.parentNode.removeChild(container);
+                                    } catch (e) {
+                                        // Container may have already been removed
+                                        console.log('Container already removed');
+                                    }
+                                }
+                                // Refresh the event list to reflect the changes
+                                refreshEventList();
+                            } else {
+                                console.error('Failed to update event datetime');
                             }
                         })
                         .catch(error => {
                             console.error('Error updating event datetime:', error);
                         });
-
-                        // Remove container safely
-                        if (container && container.parentNode) {
-                            try {
-                                container.parentNode.removeChild(container);
-                            } catch (e) {
-                                // Container may have already been removed
-                                console.log('Container already removed');
-                            }
-                        }
-
-                        // Refresh the event list to reflect the changes
-                        refreshEventList();
                     }
                 }
 
