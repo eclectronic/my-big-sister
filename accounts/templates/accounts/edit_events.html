@@ -193,7 +193,6 @@
                         // Update the display
                         element.textContent = newText || text;
                         element.style.display = '';
-                        container.remove();
                         
                         // Save to database
                         const formData = new FormData();
@@ -207,16 +206,26 @@
                                 'X-CSRFToken': getCookie('csrftoken')
                             }
                         })
+                        .then(response => {
+                            if (response.ok) {
+                                console.log('Event datetime updated successfully');
+                            }
+                        })
                         .catch(error => {
                             console.error('Error updating event datetime:', error);
                         });
+                        
+                        // Remove container safely
+                        if (container.parentNode) {
+                            container.parentNode.removeChild(container);
+                        }
                     }
                 }
 
                 container.onblur = function(e) {
                     // Only close if focus is leaving the container entirely
                     setTimeout(() => {
-                        if (container && !container.contains(document.activeElement)) {
+                        if (container && container.parentNode && !container.contains(document.activeElement)) {
                             finishDateTimeEditing();
                         }
                     }, 100);
