@@ -42,6 +42,27 @@ def home(request):
     reset_recurring_tasks()
     tasks = Task.objects.filter(user=request.user)
     events = Event.objects.filter(user=request.user)
+    
+    # Add relative time display for events
+    today = date.today()
+    for event in events:
+        event_date = event.event_date
+        days_diff = (event_date - today).days
+        
+        if days_diff == 0:
+            event.relative_date = "Today"
+        elif days_diff == 1:
+            event.relative_date = "Tomorrow"
+        elif days_diff == -1:
+            event.relative_date = "Yesterday"
+        elif -7 <= days_diff <= 7:
+            # Show day of week for events within a week
+            days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+            event.relative_date = f"on {days[event_date.weekday()]}"
+        else:
+            # Show the actual date for events beyond a week
+            event.relative_date = event_date.strftime("%B %d, %Y")
+    
     return render(request, 'accounts/home.html', {'tasks': tasks, 'events': events})
 
 @login_required
