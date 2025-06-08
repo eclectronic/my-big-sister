@@ -233,6 +233,8 @@
                 input.onblur = finishEditing;
                 input.onkeypress = function(e) {
                     if (e.key === 'Enter') {
+                        e.preventDefault();
+                        e.stopPropagation();
                         finishEditing();
                     }
                 };
