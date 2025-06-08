@@ -862,14 +862,69 @@
             // Set up all day toggle
             toggleAllDay();
             
-            // Add global keyboard handlers for Delete key and spacebar
+            // Add global keyboard handlers for Delete key, spacebar, and arrow keys
             document.addEventListener('keydown', function(e) {
                 // Don't trigger keyboard shortcuts if user is typing in an input field
                 if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
                     return;
                 }
                 
-                if (e.key === 'Delete') {
+                if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                    const focusedElement = document.activeElement;
+                    let currentList = null;
+                    let items = [];
+                    let currentIndex = -1;
+                    
+                    // Check if we're in the task list
+                    if (focusedElement.closest('#taskList')) {
+                        currentList = document.getElementById('taskList');
+                        items = Array.from(currentList.querySelectorAll('li'));
+                        const focusedTask = focusedElement.matches('#taskList li') ? focusedElement : focusedElement.closest('#taskList li');
+                        currentIndex = items.indexOf(focusedTask);
+                    }
+                    // Check if we're in the events container
+                    else if (focusedElement.closest('.event-container')) {
+                        const eventContainer = document.querySelector('.event-container');
+                        items = Array.from(eventContainer.querySelectorAll('.event-row'));
+                        const focusedEvent = focusedElement.matches('.event-row') ? focusedElement : focusedElement.closest('.event-row');
+                        currentIndex = items.indexOf(focusedEvent);
+                    }
+                    
+                    if (items.length > 0 && currentIndex !== -1) {
+                        e.preventDefault();
+                        let nextIndex;
+                        
+                        if (e.key === 'ArrowUp') {
+                            nextIndex = currentIndex > 0 ? currentIndex - 1 : items.length - 1;
+                        } else {
+                            nextIndex = currentIndex < items.length - 1 ? currentIndex + 1 : 0;
+                        }
+                        
+                        items[nextIndex].focus();
+                    }
+                } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                    const focusedElement = document.activeElement;
+                    const taskWidget = document.querySelector('.did-i');
+                    const eventWidget = document.querySelector('.events');
+                    
+                    // Get focusable items in each widget
+                    const taskItems = Array.from(taskWidget.querySelectorAll('#taskList li'));
+                    const eventItems = Array.from(eventWidget.querySelectorAll('.event-row'));
+                    
+                    if (focusedElement.closest('.did-i') && e.key === 'ArrowRight') {
+                        // Move from task widget to event widget
+                        e.preventDefault();
+                        if (eventItems.length > 0) {
+                            eventItems[0].focus();
+                        }
+                    } else if (focusedElement.closest('.events') && e.key === 'ArrowLeft') {
+                        // Move from event widget to task widget
+                        e.preventDefault();
+                        if (taskItems.length > 0) {
+                            taskItems[0].focus();
+                        }
+                    }
+                } else if (e.key === 'Delete') {
                     const focusedElement = document.activeElement;
                     let focusedTask = null;
                     let focusedEvent = null;
