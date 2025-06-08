@@ -864,15 +864,22 @@
             
             // Add global keyboard handler for Delete key
             document.addEventListener('keydown', function(e) {
-                if (e.key === 'Delete' && !e.target.matches('input')) {
+                if (e.key === 'Delete') {
+                    // Don't trigger delete if user is typing in an input field
+                    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+                        return;
+                    }
+                    
                     const focusedTask = document.activeElement.closest('#taskList li');
                     const focusedEvent = document.activeElement.closest('.event-row');
                     
                     if (focusedTask) {
+                        e.preventDefault();
                         const taskId = focusedTask.dataset.taskId;
                         const deleteButton = focusedTask.querySelector('.delete-task');
                         deleteTask(taskId, deleteButton);
                     } else if (focusedEvent) {
+                        e.preventDefault();
                         const eventId = focusedEvent.dataset.eventId;
                         const deleteButton = focusedEvent.querySelector('.delete-event');
                         deleteEvent(eventId, deleteButton);
