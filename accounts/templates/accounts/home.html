@@ -967,6 +967,19 @@
                             checkbox.dispatchEvent(new Event('change'));
                         }
                     }
+                } else if (e.key === 'a' || e.key === 'A' || e.key === '+') {
+                    const focusedElement = document.activeElement;
+                    
+                    // Check if we're in the task widget
+                    if (focusedElement.closest('.did-i')) {
+                        e.preventDefault();
+                        toggleAddTask();
+                    }
+                    // Check if we're in the events widget
+                    else if (focusedElement.closest('.events')) {
+                        e.preventDefault();
+                        toggleAddEvent();
+                    }
                 }
             });
         });
