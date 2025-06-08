@@ -678,7 +678,12 @@
                 if (this.checked) timeInput.value = '';
             };
 
+            let isSaving = false; // Prevent multiple saves
+
             function saveChanges() {
+                if (isSaving) return; // Prevent duplicate saves
+                isSaving = true;
+
                 const eventDate = dateInput.value;
                 const eventTime = allDayCheckbox.checked ? '' : timeInput.value;
 
@@ -689,10 +694,20 @@
                 }
 
                 element.style.display = '';
-                container.remove();
+                if (container.parentNode) { // Check if container is still in DOM
+                    container.remove();
+                }
             }
 
-            // Add confirmation button
+            function cancelEdit() {
+                if (isSaving) return; // Don't cancel if already saving
+                element.style.display = '';
+                if (container.parentNode) { // Check if container is still in DOM
+                    container.remove();
+                }
+            }
+
+            // Add confirmation button (checkbox) on the right
             const confirmButton = document.createElement('button');
             confirmButton.innerHTML = '✓';
             confirmButton.style.background = '#4CAF50';
@@ -700,27 +715,28 @@
             confirmButton.style.border = 'none';
             confirmButton.style.borderRadius = '4px';
             confirmButton.style.padding = '4px 8px';
-            confirmButton.style.marginLeft = '4px';
+            confirmButton.style.marginLeft = 'auto';
             confirmButton.style.cursor = 'pointer';
-            confirmButton.title = 'Save changes';
+            confirmButton.title = 'Save changes (Enter)';
             confirmButton.onclick = saveChanges;
 
             container.appendChild(confirmButton);
 
-            dateInput.onkeydown = timeInput.onkeydown = function(e) {
+            dateInput.onkeydown = timeInput.onkeydown = allDayCheckbox.onkeydown = function(e) {
                 if (e.key === 'Enter') {
                     e.preventDefault();
                     saveChanges();
                 } else if (e.key === 'Escape') {
-                    element.style.display = '';
-                    container.remove();
+                    e.preventDefault();
+                    cancelEdit();
                 }
             };
 
             // Only save on blur if clicking outside the entire container
             dateInput.onblur = timeInput.onblur = function(e) {
+                if (isSaving) return; // Don't trigger if already saving
                 setTimeout(() => {
-                    if (!container.contains(document.activeElement)) {
+                    if (!isSaving && container.parentNode && !container.contains(document.activeElement)) {
                         saveChanges();
                     }
                 }, 100);
