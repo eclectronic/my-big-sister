@@ -1172,8 +1172,13 @@
                     // Insert before
                     this.parentNode.insertBefore(draggedWidget, this);
                 } else {
-                    // Insert after
-                    this.parentNode.insertBefore(draggedWidget, this.nextSibling);
+                    // Insert after - handle the case where nextSibling is null
+                    if (this.nextSibling) {
+                        this.parentNode.insertBefore(draggedWidget, this.nextSibling);
+                    } else {
+                        // If no next sibling, append to end
+                        this.parentNode.appendChild(draggedWidget);
+                    }
                 }
                 
                 // Save the new widget order
