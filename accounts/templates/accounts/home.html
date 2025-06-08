@@ -918,28 +918,35 @@
                         }
                     } else if (focusedElement.closest('.events') && e.key === 'ArrowLeft') {
                         // Move from event widget to task widget                        e.preventDefault();
-                        if (taskItems.length > 0) {
-                            taskItems[0].focus();
+                        if (taskItems.length > 0) {                            taskItems[0].focus();
                         }
                     }
                 } else if (e.key === 'Delete') {
+                    console.log('Delete key pressed!'); // Debug log
                     e.preventDefault();
                     const focusedElement = document.activeElement;
+                    console.log('Focused element:', focusedElement); // Debug log
 
-                    // Check if focused element is a task list item
-                    if (focusedElement.tagName === 'LI' && focusedElement.closest('#taskList')) {
-                        const taskId = focusedElement.dataset.taskId;
-                        const deleteButton = focusedElement.querySelector('.delete-task');
+                    // Check if focused element is within a task
+                    const taskElement = focusedElement.closest('#taskList li');
+                    if (taskElement) {
+                        const taskId = taskElement.dataset.taskId;
+                        const deleteButton = taskElement.querySelector('.delete-task');
+                        console.log('Task found:', taskId, deleteButton); // Debug log
                         if (taskId && deleteButton) {
                             deleteTask(taskId, deleteButton);
                         }
                     }
-                    // Check if focused element is an event row
-                    else if (focusedElement.classList.contains('event-row')) {
-                        const eventId = focusedElement.dataset.eventId;
-                        const deleteButton = focusedElement.querySelector('.delete-event');
-                        if (eventId && deleteButton) {
-                            deleteEvent(eventId, deleteButton);
+                    // Check if focused element is within an event
+                    else {
+                        const eventElement = focusedElement.closest('.event-row');
+                        if (eventElement) {
+                            const eventId = eventElement.dataset.eventId;
+                            const deleteButton = eventElement.querySelector('.delete-event');
+                            console.log('Event found:', eventId, deleteButton); // Debug log
+                            if (eventId && deleteButton) {
+                                deleteEvent(eventId, deleteButton);
+                            }
                         }
                     }
                 } else if (e.key === ' ' || e.key === 'Spacebar') {
