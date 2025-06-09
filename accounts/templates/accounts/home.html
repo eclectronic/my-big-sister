@@ -588,12 +588,17 @@
 
             input.onblur = function(e) {
                 // Don't cancel if clicking on recurring toggle or save button
-                if (!e.relatedTarget || (!e.relatedTarget.classList.contains('recurring-toggle') && !e.relatedTarget.classList.contains('check-new-task'))) {
+                if (!e.relatedTarget || 
+                    (!e.relatedTarget.classList.contains('recurring-toggle') && 
+                     !e.relatedTarget.classList.contains('check-new-task') &&
+                     !e.relatedTarget.onclick)) {
                     setTimeout(() => {
-                        if (document.activeElement !== input && !newTaskItem.contains(document.activeElement)) {
+                        if (newTaskItem.parentNode && 
+                            document.activeElement !== input && 
+                            !newTaskItem.contains(document.activeElement)) {
                             cancelAddTask();
                         }
-                    }, 100);
+                    }, 150);
                 }
             };
         }
@@ -1115,6 +1120,7 @@
         }
 
         function toggleNewTaskRecurring(icon) {
+            if (!icon) return;
             const isRecurring = icon.textContent === '①';
             icon.textContent = isRecurring ? '🔄' : '①';
             icon.title = isRecurring ? 'Recurring task' : 'One-time task';
@@ -1122,9 +1128,14 @@
 
         function saveNewTask(button) {
             const container = button.closest('li');
+            if (!container) return;
+            
             const titleInput = container.querySelector('.task-title-input');
+            if (!titleInput) return;
+            
             const title = titleInput.value.trim();
-            const isRecurring = container.querySelector('.task-icon').textContent === '🔄';
+            const recurringIcon = container.querySelector('.task-icon');
+            const isRecurring = recurringIcon ? recurringIcon.textContent === '🔄' : false;
 
             if (!title) {
                 titleInput.focus();
@@ -1142,6 +1153,11 @@
             .then(response => response.json())
             .then(data => {
                 location.reload();
+            })
+            .catch(error => {
+                console.error('Error saving task:', error);
+                // Restore the add interface on error
+                cancelAddTask();
             });
         }
 
@@ -1179,7 +1195,7 @@
             const addingItem = document.querySelector('.adding-new');
             const placeholder = document.querySelector('.task-placeholder');
             
-            if (addingItem) {
+            if (addingItem && addingItem.parentNode) {
                 addingItem.remove();
             }
             
