@@ -119,7 +119,7 @@
             margin-bottom: 16px;
         }
 
-        .task-placeholder, .event-placeholder {
+        .task-placeholder {
             display: flex;
             align-items: center;
             padding: 12px;
@@ -132,11 +132,10 @@
             color: rgba(0, 0, 0, 0.6);
         }
 
-        .task-placeholder:hover, .event-placeholder:hover,
-        .task-placeholder:focus, .event-placeholder:focus {
-            background: rgba(255, 255, 255, 0.8);
-            border-color: rgba(255, 255, 255, 0.8);
-            outline: none;
+        .task-placeholder .add-prompt {
+            flex: 1;
+            margin-left: 12px;
+            margin-right: 8px;
         }
 
         .event-placeholder {
@@ -610,7 +609,7 @@
             newEventContainer.style.gap = '8px';
 
             const today = new Date().toISOString().split('T')[0];
-            
+
             newEventContainer.innerHTML = `
                 <input type="date" value="${today}" style="padding: 4px; border: 1px solid #4CAF50; border-radius: 3px;">
                 <div style="position: relative; display: inline-block;">
@@ -626,11 +625,11 @@
             // Set up time input with clear button
             const timeInput = newEventContainer.querySelector('.time-input');
             const clearTimeButton = newEventContainer.querySelector('.clear-time');
-            
+
             timeInput.oninput = function() {
                 clearTimeButton.style.display = this.value ? 'block' : 'none';
             };
-            
+
             clearTimeButton.onclick = function() {
                 timeInput.value = '';
                 this.style.display = 'none';
@@ -799,20 +798,20 @@
 
             const dateInput = document.createElement('input');
             dateInput.type = 'date';
-            
+
             const timeContainer = document.createElement('div');
             timeContainer.style.position = 'relative';
             timeContainer.style.display = 'inline-block';
-            
+
             const timeInput = document.createElement('input');
             timeInput.type = 'time';
             timeInput.placeholder = 'All day';
-            
+
             const clearTimeButton = document.createElement('button');
             clearTimeButton.type = 'button';
             clearTimeButton.innerHTML = '×';
             clearTimeButton.style.cssText = 'position: absolute; right: 2px; top: 50%; transform: translateY(-50%); background: #ff4444; color: white; border: none; border-radius: 50%; width: 16px; height: 16px; font-size: 10px; cursor: pointer; line-height: 1; display: none;';
-            
+
             timeContainer.appendChild(timeInput);
             timeContainer.appendChild(clearTimeButton);
 
@@ -884,13 +883,13 @@
             timeInput.oninput = function() {
                 clearTimeButton.style.display = this.value ? 'block' : 'none';
             };
-            
+
             clearTimeButton.onclick = function() {
                 timeInput.value = '';
                 clearTimeButton.style.display = 'none';
                 timeInput.focus();
             };
-            
+
             // Show clear button initially if there's a time value
             if (timeInput.value) {
                 clearTimeButton.style.display = 'block';
@@ -1308,7 +1307,7 @@
             document.addEventListener('keydown', keyHandler);
         }
 
-        
+
 
         function getCookie(name) {
             let value = `; ${document.cookie}`;
@@ -1327,7 +1326,7 @@
             widgets.forEach(widget => {
                 // Remove draggable from the widget itself
                 widget.draggable = false;
-                
+
                 // Add draggable only to the drag handle
                 const dragHandle = widget.querySelector('.widget-drag-handle');
                 if (dragHandle) {
@@ -1335,7 +1334,7 @@
                     dragHandle.addEventListener('dragstart', handleWidgetDragStart);
                     dragHandle.addEventListener('dragend', handleWidgetDragEnd);
                 }
-                
+
                 widget.addEventListener('dragover', handleWidgetDragOver);
                 widget.addEventListener('drop', handleWidgetDrop);
                 widget.addEventListener('dragenter', handleWidgetDragEnter);
