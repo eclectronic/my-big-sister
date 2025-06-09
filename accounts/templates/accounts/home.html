@@ -13,9 +13,9 @@
             <!-- Add task form (initially hidden) -->
             <div class="add-task-form" id="addTaskForm" style="display: none;">
                 <div class="task-input">
-                    <input type="text" id="newTask" placeholder="Add new task..." onkeypress="if(event.key === 'Enter') addTask()">
+                    <input type="text" id="newTask" placeholder="Add new task..." onkeydown="handleAddTaskKeydown(event)">
                     <label class="recurring-toggle">
-                        <input type="checkbox" id="newTaskRecurring">
+                        <input type="checkbox" id="newTaskRecurring" onkeydown="handleAddTaskKeydown(event)">
                         <span class="task-icon">①</span>
                     </label>
                     <button onclick="addTask()">Add</button>
@@ -48,11 +48,11 @@
             <!-- Add event form (initially hidden) -->
             <div class="add-event-form" id="addEventForm" style="display: none;">
                 <div class="event-input">
-                    <input type="text" id="newEvent" placeholder="Event title..." onkeypress="if(event.key === 'Enter') addEvent()">
-                    <input type="date" id="newEventDate">
-                    <input type="time" id="newEventTime">
+                    <input type="text" id="newEvent" placeholder="Event title..." onkeydown="handleAddEventKeydown(event)">
+                    <input type="date" id="newEventDate" onkeydown="handleAddEventKeydown(event)">
+                    <input type="time" id="newEventTime" onkeydown="handleAddEventKeydown(event)">
                     <label class="all-day-toggle">
-                        <input type="checkbox" id="allDayEvent" checked onchange="toggleAllDay()">
+                        <input type="checkbox" id="allDayEvent" checked onchange="toggleAllDay()" onkeydown="handleAddEventKeydown(event)">
                         All day
                     </label>
                     <button onclick="addEvent()">Add</button>
@@ -1086,6 +1086,26 @@
             document.addEventListener('keydown', keyHandler);
         }
 
+        function handleAddTaskKeydown(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                addTask();
+            } else if (event.key === 'Escape') {
+                event.preventDefault();
+                toggleAddTask();
+            }
+        }
+
+        function handleAddEventKeydown(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                addEvent();
+            } else if (event.key === 'Escape') {
+                event.preventDefault();
+                toggleAddEvent();
+            }
+        }
+
         function getCookie(name) {
             let value = `; ${document.cookie}`;
             let parts = value.split(`; ${name}=`);
@@ -1161,6 +1181,11 @@
         function handleWidgetDrop(e) {
             if (draggedWidget && draggedWidget !== this) {
                 e.preventDefault();
+                
+                // Ensure draggedWidget is still a valid node and not detached
+                if (!draggedWidget.parentNode) {
+                    return;
+                }
                 
                 // Get the bounding rectangle of the drop target
                 const rect = this.getBoundingClientRect();
