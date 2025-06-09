@@ -1325,8 +1325,17 @@
             const widgets = dashboard.querySelectorAll('.card[draggable]');
 
             widgets.forEach(widget => {
-                widget.addEventListener('dragstart', handleWidgetDragStart);
-                widget.addEventListener('dragend', handleWidgetDragEnd);
+                // Remove draggable from the widget itself
+                widget.draggable = false;
+                
+                // Add draggable only to the drag handle
+                const dragHandle = widget.querySelector('.widget-drag-handle');
+                if (dragHandle) {
+                    dragHandle.draggable = true;
+                    dragHandle.addEventListener('dragstart', handleWidgetDragStart);
+                    dragHandle.addEventListener('dragend', handleWidgetDragEnd);
+                }
+                
                 widget.addEventListener('dragover', handleWidgetDragOver);
                 widget.addEventListener('drop', handleWidgetDrop);
                 widget.addEventListener('dragenter', handleWidgetDragEnter);
@@ -1338,17 +1347,22 @@
         }
 
         function handleWidgetDragStart(e) {
-            draggedWidget = this;
-            widgetDragStartPosition = Array.from(this.parentNode.children).indexOf(this);
-            this.classList.add('widget-dragging');
+            // 'this' is the drag handle, find the parent widget
+            draggedWidget = this.closest('.card');
+            widgetDragStartPosition = Array.from(draggedWidget.parentNode.children).indexOf(draggedWidget);
+            draggedWidget.classList.add('widget-dragging');
 
             // Set drag data
             e.dataTransfer.effectAllowed = 'move';
-            e.dataTransfer.setData('text/html', this.outerHTML);
+            e.dataTransfer.setData('text/html', draggedWidget.outerHTML);
         }
 
         function handleWidgetDragEnd(e) {
-            this.classList.remove('widget-dragging');
+            // 'this' is the drag handle, find the parent widget
+            const widget = this.closest('.card');
+            if (widget) {
+                widget.classList.remove('widget-dragging');
+            }
 
             // Clean up any drop indicators
             document.querySelectorAll('.widget-drop-indicator').forEach(indicator => {
