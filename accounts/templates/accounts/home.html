@@ -10,16 +10,12 @@
                 <button class="add-button" onclick="toggleAddTask()">+</button>
             </div>
 
-            <!-- Add task form (initially hidden) -->
-            <div class="add-task-form" id="addTaskForm" style="display: none;">
-                <div class="task-input">
-                    <input type="text" id="newTask" placeholder="Add new task..." onkeydown="handleAddTaskKeydown(event)">
-                    <label class="recurring-toggle">
-                        <input type="checkbox" id="newTaskRecurring" onkeydown="handleAddTaskKeydown(event)">
-                        <span class="task-icon">①</span>
-                    </label>
-                    <button onclick="addTask()">Add</button>
-                    <button onclick="toggleAddTask()">Cancel</button>
+            <!-- Inline add task item -->
+            <div class="add-task-inline" id="addTaskInline">
+                <div class="task-placeholder" onclick="startAddingTask()" tabindex="0">
+                    <span class="drag-handle" style="opacity: 0.3;">⋮⋮</span>
+                    <span class="add-prompt">Click to add a task...</span>
+                    <span class="task-icon" style="opacity: 0.3;">①</span>
                 </div>
             </div>
 
@@ -45,18 +41,11 @@
                 <button class="add-button" onclick="toggleAddEvent()">+</button>
             </div>
 
-            <!-- Add event form (initially hidden) -->
-            <div class="add-event-form" id="addEventForm" style="display: none;">
-                <div class="event-input">
-                    <input type="text" id="newEvent" placeholder="Event title..." onkeydown="handleAddEventKeydown(event)">
-                    <input type="date" id="newEventDate" onkeydown="handleAddEventKeydown(event)">
-                    <input type="time" id="newEventTime" onkeydown="handleAddEventKeydown(event)">
-                    <label class="all-day-toggle">
-                        <input type="checkbox" id="allDayEvent" checked onchange="toggleAllDay()" onkeydown="handleAddEventKeydown(event)">
-                        All day
-                    </label>
-                    <button onclick="addEvent()">Add</button>
-                    <button onclick="toggleAddEvent()">Cancel</button>
+            <!-- Inline add event item -->
+            <div class="add-event-inline" id="addEventInline">
+                <div class="event-placeholder" onclick="startAddingEvent()" tabindex="0">
+                    <div class="event-time" style="opacity: 0.5;">Click to add</div>
+                    <div class="event-title" style="opacity: 0.5;">an event...</div>
                 </div>
             </div>
 
@@ -128,42 +117,46 @@
             transform: scale(1.1);
         }
 
-        .add-task-form, .add-event-form {
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 8px;
-            padding: 12px;
+        .add-task-inline, .add-event-inline {
             margin-bottom: 16px;
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
 
-        .task-input, .event-input {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .task-input input[type="text"], .event-input input[type="text"] {
-            flex: 1;
-            min-width: 200px;
-            padding: 8px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-        }
-
-        .event-input input[type="date"], .event-input input[type="time"] {
-            padding: 8px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-        }
-
-        .all-day-toggle {
+        .task-placeholder, .event-placeholder {
             display: flex;
             align-items: center;
-            gap: 4px;
+            padding: 12px;
+            margin: 8px 0;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 8px;
+            border: 2px dashed rgba(255, 255, 255, 0.5);
             cursor: pointer;
+            transition: all 0.2s ease;
+            color: rgba(0, 0, 0, 0.6);
+        }
+
+        .task-placeholder:hover, .event-placeholder:hover,
+        .task-placeholder:focus, .event-placeholder:focus {
+            background: rgba(255, 255, 255, 0.8);
+            border-color: rgba(255, 255, 255, 0.8);
+            outline: none;
+        }
+
+        .event-placeholder {
+            border-left: 4px solid rgba(76, 175, 80, 0.5);
+        }
+
+        .event-placeholder .event-time {
+            min-width: 140px;
+            margin-right: 16px;
+        }
+
+        .event-placeholder .event-title {
+            flex: 1;
+        }
+
+        .add-prompt {
+            flex: 1;
+            margin-left: 12px;
         }
 
         .drag-handle {
@@ -552,32 +545,111 @@
             });
         }
 
-        // Add/Edit functionality
-        function toggleAddTask() {
-            const form = document.getElementById('addTaskForm');
-            form.style.display = form.style.display === 'none' ? 'block' : 'none';
-            if (form.style.display === 'block') {
-                document.getElementById('newTask').focus();
-            }
+        // Inline add functionality
+        function startAddingTask() {
+            const placeholder = document.querySelector('.task-placeholder');
+            const container = placeholder.parentNode;
+
+            // Create a new task item structure similar to existing tasks
+            const newTaskItem = document.createElement('li');
+            newTaskItem.className = 'adding-new';
+            newTaskItem.innerHTML = `
+                <span class="drag-handle" style="opacity: 0.3;">⋮⋮</span>
+                <input type="checkbox" disabled style="opacity: 0.5;">
+                <input type="text" class="task-title-input" placeholder="Enter task title..." style="flex: 1; border: 1px solid #4CAF50; outline: none; background: white; padding: 4px; border-radius: 3px;">
+                <span class="task-icon recurring-toggle" style="opacity: 0.7; cursor: pointer;" onclick="toggleNewTaskRecurring(this)" title="Click to make recurring">①</span>
+                <button class="check-new-task" onclick="saveNewTask(this)" style="background: #4CAF50; color: white; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer;">✓</button>
+            `;
+
+            // Replace placeholder with new task item
+            container.replaceChild(newTaskItem, placeholder);
+
+            // Focus the input
+            const input = newTaskItem.querySelector('.task-title-input');
+            input.focus();
+
+            // Handle keyboard events
+            input.onkeydown = function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    saveNewTask(newTaskItem.querySelector('.check-new-task'));
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    cancelAddTask();
+                }
+            };
+
+            input.onblur = function(e) {
+                // Don't cancel if clicking on recurring toggle or save button
+                if (!e.relatedTarget || (!e.relatedTarget.classList.contains('recurring-toggle') && !e.relatedTarget.classList.contains('check-new-task'))) {
+                    setTimeout(() => {
+                        if (document.activeElement !== input && !newTaskItem.contains(document.activeElement)) {
+                            cancelAddTask();
+                        }
+                    }, 100);
+                }
+            };
         }
 
-        function toggleAddEvent() {
-            const form = document.getElementById('addEventForm');
-            form.style.display = form.style.display === 'none' ? 'block' : 'none';
-            if (form.style.display === 'block') {
-                const today = new Date().toISOString().split('T')[0];
-                document.getElementById('newEventDate').value = today;
-                document.getElementById('newEvent').focus();
-            }
-        }
+        function startAddingEvent() {
+            const placeholder = document.querySelector('.event-placeholder');
+            const container = placeholder.parentNode;
 
-        function toggleAllDay() {
-            const allDay = document.getElementById('allDayEvent');
-            const timeInput = document.getElementById('newEventTime');
-            timeInput.style.display = allDay.checked ? 'none' : 'inline-block';
-            if (allDay.checked) {
-                timeInput.value = '';
-            }
+            // Create inline editing interface similar to editEventDateTime
+            const newEventContainer = document.createElement('div');
+            newEventContainer.className = 'adding-new-event';
+            newEventContainer.style.display = 'flex';
+            newEventContainer.style.alignItems = 'center';
+            newEventContainer.style.background = 'rgba(255, 255, 255, 0.9)';
+            newEventContainer.style.borderRadius = '8px';
+            newEventContainer.style.padding = '12px 16px';
+            newEventContainer.style.borderLeft = '4px solid #4CAF50';
+            newEventContainer.style.gap = '8px';
+
+            const today = new Date().toISOString().split('T')[0];
+            
+            newEventContainer.innerHTML = `
+                <input type="date" value="${today}" style="padding: 4px; border: 1px solid #4CAF50; border-radius: 3px;">
+                <input type="time" style="padding: 4px; border: 1px solid #4CAF50; border-radius: 3px; display: none;">
+                <label style="font-size: 12px; cursor: pointer;">
+                    <input type="checkbox" checked onchange="this.nextElementSibling.nextElementSibling.style.display = this.checked ? 'none' : 'inline-block';">
+                    All day
+                </label>
+                <input type="text" placeholder="Event title..." style="flex: 1; padding: 4px; border: 1px solid #4CAF50; border-radius: 3px; margin-left: 8px;">
+                <button onclick="saveNewEvent(this)" style="background: #4CAF50; color: white; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer;">✓</button>
+            `;
+
+            container.replaceChild(newEventContainer, placeholder);
+
+            // Focus the title input
+            const titleInput = newEventContainer.querySelector('input[type="text"]');
+            titleInput.focus();
+
+            // Handle keyboard events for all inputs
+            const inputs = newEventContainer.querySelectorAll('input');
+            inputs.forEach(input => {
+                if (input.type !== 'checkbox') {
+                    input.onkeydown = function(e) {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            saveNewEvent(newEventContainer.querySelector('button'));
+                        } else if (e.key === 'Escape') {
+                            e.preventDefault();
+                            cancelAddEvent();
+                        }
+                    };
+                }
+            });
+
+            titleInput.onblur = function(e) {
+                if (!newEventContainer.contains(e.relatedTarget)) {
+                    setTimeout(() => {
+                        if (!newEventContainer.contains(document.activeElement)) {
+                            cancelAddEvent();
+                        }
+                    }, 100);
+                }
+            };
         }
 
         function editTaskTitle(element, taskId) {
@@ -976,11 +1048,22 @@
             });
         }
 
-        function addTask() {
-            const title = document.getElementById('newTask').value.trim();
-            const isRecurring = document.getElementById('newTaskRecurring').checked;
+        function toggleNewTaskRecurring(icon) {
+            const isRecurring = icon.textContent === '①';
+            icon.textContent = isRecurring ? '🔄' : '①';
+            icon.title = isRecurring ? 'Recurring task' : 'One-time task';
+        }
 
-            if (!title) return;
+        function saveNewTask(button) {
+            const container = button.closest('li');
+            const titleInput = container.querySelector('.task-title-input');
+            const title = titleInput.value.trim();
+            const isRecurring = container.querySelector('.task-icon').textContent === '🔄';
+
+            if (!title) {
+                titleInput.focus();
+                return;
+            }
 
             fetch('/add-task/', {
                 method: 'POST',
@@ -996,12 +1079,22 @@
             });
         }
 
-        function addEvent() {
-            const title = document.getElementById('newEvent').value.trim();
-            const eventDate = document.getElementById('newEventDate').value;
-            const eventTime = document.getElementById('allDayEvent').checked ? '' : document.getElementById('newEventTime').value;
+        function saveNewEvent(button) {
+            const container = button.closest('.adding-new-event');
+            const dateInput = container.querySelector('input[type="date"]');
+            const timeInput = container.querySelector('input[type="time"]');
+            const allDayCheckbox = container.querySelector('input[type="checkbox"]');
+            const titleInput = container.querySelector('input[type="text"]');
 
-            if (!title || !eventDate) return;
+            const title = titleInput.value.trim();
+            const eventDate = dateInput.value;
+            const eventTime = allDayCheckbox.checked ? '' : timeInput.value;
+
+            if (!title || !eventDate) {
+                if (!title) titleInput.focus();
+                else if (!eventDate) dateInput.focus();
+                return;
+            }
 
             fetch('/add-event/', {
                 method: 'POST',
@@ -1015,6 +1108,35 @@
             .then(data => {
                 location.reload();
             });
+        }
+
+        function cancelAddTask() {
+            const addingItem = document.querySelector('.adding-new');
+            const container = addingItem.parentNode;
+            const placeholder = document.createElement('div');
+            placeholder.className = 'add-task-inline';
+            placeholder.innerHTML = `
+                <div class="task-placeholder" onclick="startAddingTask()" tabindex="0">
+                    <span class="drag-handle" style="opacity: 0.3;">⋮⋮</span>
+                    <span class="add-prompt">Click to add a task...</span>
+                    <span class="task-icon" style="opacity: 0.3;">①</span>
+                </div>
+            `;
+            container.replaceChild(placeholder.firstElementChild, addingItem);
+        }
+
+        function cancelAddEvent() {
+            const addingItem = document.querySelector('.adding-new-event');
+            const container = addingItem.parentNode;
+            const placeholder = document.createElement('div');
+            placeholder.className = 'add-event-inline';
+            placeholder.innerHTML = `
+                <div class="event-placeholder" onclick="startAddingEvent()" tabindex="0">
+                    <div class="event-time" style="opacity: 0.5;">Click to add</div>
+                    <div class="event-title" style="opacity: 0.5;">an event...</div>
+                </div>
+            `;
+            container.replaceChild(placeholder.firstElementChild, addingItem);
         }
 
         function updateTaskTitle(taskId, title) {
@@ -1148,25 +1270,7 @@
             document.addEventListener('keydown', keyHandler);
         }
 
-        function handleAddTaskKeydown(event) {
-            if (event.key === 'Enter') {
-                event.preventDefault();
-                addTask();
-            } else if (event.key === 'Escape') {
-                event.preventDefault();
-                toggleAddTask();
-            }
-        }
-
-        function handleAddEventKeydown(event) {
-            if (event.key === 'Enter') {
-                event.preventDefault();
-                addEvent();
-            } else if (event.key === 'Escape') {
-                event.preventDefault();
-                toggleAddEvent();
-            }
-        }
+        
 
         function getCookie(name) {
             let value = `; ${document.cookie}`;
@@ -1459,12 +1563,12 @@
                     // Check if we're in the task widget
                     if (focusedElement.closest('.did-i')) {
                         e.preventDefault();
-                        toggleAddTask();
+                        startAddingTask();
                     }
                     // Check if we're in the events widget
                     else if (focusedElement.closest('.events')) {
                         e.preventDefault();
-                        toggleAddEvent();
+                        startAddingEvent();
                     }
                 }
             });
