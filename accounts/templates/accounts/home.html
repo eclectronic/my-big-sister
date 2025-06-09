@@ -627,26 +627,71 @@
             input.style.borderRadius = '3px';
             input.style.width = '100%';
 
-            input.onblur = input.onkeydown = function(e) {
-                if (e.type === 'blur' || e.key === 'Enter') {
-                    const newText = this.value.trim();
-                    if (newText && newText !== text) {
-                        updateEventTitle(eventId, newText);
-                        element.textContent = newText;
-                    } else {
-                        element.textContent = text;
-                    }
-                    element.style.display = '';
-                    this.remove();
-                } else if (e.key === 'Escape') {
+            // Hide delete button and show check button
+            const deleteButton = element.parentNode.querySelector('.delete-event');
+            if (deleteButton) {
+                deleteButton.style.display = 'none';
+            }
+
+            // Create check button
+            const checkButton = document.createElement('button');
+            checkButton.innerHTML = '✓';
+            checkButton.className = 'check-event';
+            checkButton.style.background = '#4CAF50';
+            checkButton.style.color = 'white';
+            checkButton.style.border = 'none';
+            checkButton.style.borderRadius = '50%';
+            checkButton.style.width = '24px';
+            checkButton.style.height = '24px';
+            checkButton.style.fontSize = '16px';
+            checkButton.style.cursor = 'pointer';
+            checkButton.style.marginLeft = '8px';
+            checkButton.title = 'Save changes';
+
+            function saveAndCleanup() {
+                const newText = input.value.trim();
+                if (newText && newText !== text) {
+                    updateEventTitle(eventId, newText);
+                    element.textContent = newText;
+                } else {
                     element.textContent = text;
-                    element.style.display = '';
-                    this.remove();
+                }
+                element.style.display = '';
+                if (deleteButton) deleteButton.style.display = '';
+                input.remove();
+                checkButton.remove();
+            }
+
+            function cancelAndCleanup() {
+                element.textContent = text;
+                element.style.display = '';
+                if (deleteButton) deleteButton.style.display = '';
+                input.remove();
+                checkButton.remove();
+            }
+
+            checkButton.onclick = saveAndCleanup;
+
+            input.onblur = function(e) {
+                // Only save if not clicking the check button
+                if (e.relatedTarget !== checkButton) {
+                    saveAndCleanup();
+                }
+            };
+
+            input.onkeydown = function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    saveAndCleanup();
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    cancelAndCleanup();
                 }
             };
 
             element.style.display = 'none';
             element.parentNode.insertBefore(input, element);
+            element.parentNode.appendChild(checkButton);
             input.focus();
             input.select();
         }
