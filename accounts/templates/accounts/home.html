@@ -9,16 +9,14 @@
                 <h2>Did I...</h2>
             </div>
 
-            <!-- Inline add task item -->
-            <div class="add-task-inline" id="addTaskInline">
-                <div class="task-placeholder" onclick="startAddingTask()" tabindex="0">
-                    <span class="drag-handle" style="opacity: 0.3;">⋮⋮</span>
-                    <span class="add-prompt">Click to add a task...</span>
-                    <span class="task-icon" style="opacity: 0.3;">①</span>
-                </div>
-            </div>
-
             <ul class="checkbox-list sortable" id="taskList">
+                <!-- Inline add task item at top -->
+                <li class="add-task-inline" id="addTaskInline">
+                    <span class="drag-handle" style="opacity: 0.3;">⋮⋮</span>
+                    <input type="text" class="task-title-input" placeholder="Add a task..." style="flex: 1; border: 1px solid #87ceeb; outline: none; background: white; padding: 8px; border-radius: 3px; margin: 0 8px;">
+                    <span class="task-icon recurring-toggle" style="opacity: 0.7; cursor: pointer; padding: 0 8px; user-select: none;" onclick="toggleNewTaskRecurring(this)" title="Click to make recurring">①</span>
+                    <button class="check-new-task" onclick="saveNewTask(this)" style="background: #87ceeb; color: white; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; margin-left: 8px; font-size: 16px; line-height: 1;">✓</button>
+                </li>
                 {% for task in tasks %}
                 <li data-task-id="{{ task.id }}" {% if task.is_recurring %}class="recurring"{% endif %}>
                     <span class="drag-handle">⋮⋮</span>
@@ -115,27 +113,26 @@
             transform: scale(1.1);
         }
 
-        .add-task-inline, .add-event-inline {
+        .add-event-inline {
             margin-bottom: 16px;
         }
 
-        .task-placeholder {
+        .add-task-inline {
             display: flex;
             align-items: center;
             padding: 12px;
             margin: 8px 0;
-            background: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.9);
             border-radius: 8px;
-            border: 2px dashed rgba(255, 255, 255, 0.5);
-            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
             transition: all 0.2s ease;
-            color: rgba(0, 0, 0, 0.6);
+            border-left: 4px solid #87ceeb;
         }
 
-        .task-placeholder .add-prompt {
-            flex: 1;
-            margin-left: 12px;
-            margin-right: 8px;
+        .add-task-inline:hover {
+            background: white;
+            transform: translateX(2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
         }
 
         .event-placeholder {
@@ -547,61 +544,20 @@
             });
         }
 
-        // Inline add functionality
-        function startAddingTask() {
-            const placeholder = document.querySelector('.task-placeholder');
-            const addTaskContainer = placeholder.parentNode;
-            const taskListContainer = document.getElementById('taskList');
-
-            // Create a new task item structure similar to existing tasks
-            const newTaskItem = document.createElement('li');
-            newTaskItem.className = 'adding-new';
-            newTaskItem.style.cssText = 'display: flex; align-items: center; padding: 12px; margin: 8px 0; background: rgba(255, 255, 255, 0.9); border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); border-left: 4px solid transparent;';
-            newTaskItem.innerHTML = `
-                <span class="drag-handle" style="opacity: 0.3; cursor: move; padding: 0 8px; color: #666;">⋮⋮</span>
-                <input type="checkbox" disabled style="opacity: 0.5; margin-right: 8px;">
-                <input type="text" class="task-title-input" placeholder="Enter task title..." style="flex: 1; border: 1px solid #4CAF50; outline: none; background: white; padding: 4px; border-radius: 3px; margin-right: 8px;">
-                <span class="task-icon recurring-toggle" style="opacity: 0.7; cursor: pointer; padding: 0 8px; user-select: none;" onclick="toggleNewTaskRecurring(this)" title="Click to make recurring">①</span>
-                <button class="check-new-task" onclick="saveNewTask(this)" style="background: #4CAF50; color: white; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; margin-left: 8px; font-size: 16px; line-height: 1;">✓</button>
-            `;
-
-            // Add the new task item to the task list
-            taskListContainer.appendChild(newTaskItem);
-
-            // Hide the placeholder
-            placeholder.style.display = 'none';
-
-            // Focus the input
-            const input = newTaskItem.querySelector('.task-title-input');
-            input.focus();
-
-            // Handle keyboard events
-            input.onkeydown = function(e) {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    saveNewTask(newTaskItem.querySelector('.check-new-task'));
-                } else if (e.key === 'Escape') {
-                    e.preventDefault();
-                    cancelAddTask();
-                }
-            };
-
-            input.onblur = function(e) {
-                // Don't cancel if clicking on recurring toggle or save button
-                if (!e.relatedTarget || 
-                    (!e.relatedTarget.classList.contains('recurring-toggle') && 
-                     !e.relatedTarget.classList.contains('check-new-task') &&
-                     !e.relatedTarget.onclick)) {
-                    setTimeout(() => {
-                        if (newTaskItem.parentNode && 
-                            document.activeElement !== input && 
-                            !newTaskItem.contains(document.activeElement)) {
-                            cancelAddTask();
-                        }
-                    }, 150);
-                }
-            };
-        }
+        // Initialize add task functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const addTaskInput = document.querySelector('.add-task-inline .task-title-input');
+            
+            if (addTaskInput) {
+                // Handle keyboard events
+                addTaskInput.onkeydown = function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        saveNewTask(document.querySelector('.add-task-inline .check-new-task'));
+                    }
+                };
+            }
+        });
 
         function startAddingEvent() {
             const placeholder = document.querySelector('.event-placeholder');
@@ -1127,7 +1083,7 @@
         }
 
         function saveNewTask(button) {
-            const container = button.closest('li');
+            const container = button.closest('.add-task-inline');
             if (!container) return;
             
             const titleInput = container.querySelector('.task-title-input');
@@ -1152,12 +1108,43 @@
             })
             .then(response => response.json())
             .then(data => {
-                location.reload();
+                // Create new task element and add it after the add control
+                const newTaskItem = document.createElement('li');
+                newTaskItem.setAttribute('data-task-id', data.id);
+                if (data.is_recurring) {
+                    newTaskItem.classList.add('recurring');
+                }
+                newTaskItem.draggable = true;
+                newTaskItem.tabIndex = 0;
+                
+                newTaskItem.innerHTML = `
+                    <span class="drag-handle">⋮⋮</span>
+                    <input type="checkbox" onchange="toggleTask(${data.id}, this)">
+                    <span class="task-text" onclick="editTaskTitle(this, ${data.id})">${title}</span>
+                    <span class="task-icon" onclick="toggleRecurring(${data.id}, this)" title="${data.is_recurring ? 'Recurring task' : 'One-time task'}">
+                        ${data.is_recurring ? '🔄' : '①'}
+                    </span>
+                    <button class="delete-task" onclick="deleteTask(${data.id}, this)">×</button>
+                `;
+
+                // Insert the new task right after the add control
+                const addTaskControl = document.querySelector('.add-task-inline');
+                addTaskControl.parentNode.insertBefore(newTaskItem, addTaskControl.nextSibling);
+
+                // Clear the input and reset the recurring icon
+                titleInput.value = '';
+                recurringIcon.textContent = '①';
+                recurringIcon.title = 'Click to make recurring';
+                
+                // Focus back on the input for easy adding of another task
+                titleInput.focus();
+                
+                // Update task order in the backend to reflect new position
+                saveTaskOrder();
             })
             .catch(error => {
                 console.error('Error saving task:', error);
-                // Restore the add interface on error
-                cancelAddTask();
+                titleInput.focus();
             });
         }
 
@@ -1191,18 +1178,7 @@
             });
         }
 
-        function cancelAddTask() {
-            const addingItem = document.querySelector('.adding-new');
-            const placeholder = document.querySelector('.task-placeholder');
-            
-            if (addingItem && addingItem.parentNode) {
-                addingItem.remove();
-            }
-            
-            if (placeholder) {
-                placeholder.style.display = 'flex';
-            }
-        }
+        
 
         function cancelAddEvent() {
             const addingItem = document.querySelector('.adding-new-event');
@@ -1657,7 +1633,10 @@
                     // Check if we're in the task widget
                     if (focusedElement.closest('.did-i')) {
                         e.preventDefault();
-                        startAddingTask();
+                        const addTaskInput = document.querySelector('.add-task-inline .task-title-input');
+                        if (addTaskInput) {
+                            addTaskInput.focus();
+                        }
                     }
                     // Check if we're in the events widget
                     else if (focusedElement.closest('.events')) {
