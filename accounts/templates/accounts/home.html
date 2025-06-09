@@ -879,7 +879,7 @@
                 element.style.display = '';
                 titleElement.style.display = '';
                 if (deleteButton) deleteButton.style.display = '';
-                
+
                 if (container.parentNode) {
                     container.remove();
                 }
@@ -894,8 +894,7 @@
                 if (isSaving) return;
                 element.style.display = '';
                 titleElement.style.display = '';
-                if (deleteButton) deleteButton.style.display = '';
-                if (container.parentNode) {
+                if (deleteButton) deleteButton.style.display = '';                if (container.parentNode) {
                     container.remove();
                 }
             };
@@ -1019,14 +1018,32 @@
         }
 
         function deleteEvent(eventId, button) {
-            showConfirmDialog('Remove this event?', 'event', () => {
-                fetch(`/delete-event/${eventId}/`, {
-                    method: 'POST',
-                    headers: { 'X-CSRFToken': getCookie('csrftoken') }
-                })
-                .then(() => {
-                    button.closest('.event-row').remove();
-                });
+            fetch(`/delete-event/${eventId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken'),
+                },
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else {
+                    throw new Error('Failed to delete event');
+                }
+            })
+            .then(data => {
+                if (data.status === 'success') {
+                    // Remove the event from the DOM
+                    const eventRow = button.closest('.event-row');
+                    if (eventRow) {
+                        eventRow.remove();
+                    }
+                } else {
+                    console.error('Failed to delete event:', data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error deleting event:', error);
             });
         }
 
@@ -1137,7 +1154,7 @@
             draggedWidget = this;
             widgetDragStartPosition = Array.from(this.parentNode.children).indexOf(this);
             this.classList.add('widget-dragging');
-            
+
             // Set drag data
             e.dataTransfer.effectAllowed = 'move';
             e.dataTransfer.setData('text/html', this.outerHTML);
@@ -1145,17 +1162,17 @@
 
         function handleWidgetDragEnd(e) {
             this.classList.remove('widget-dragging');
-            
+
             // Clean up any drop indicators
             document.querySelectorAll('.widget-drop-indicator').forEach(indicator => {
                 indicator.remove();
             });
-            
+
             // Clean up drag over classes
             document.querySelectorAll('.widget-drag-over').forEach(widget => {
                 widget.classList.remove('widget-drag-over');
             });
-            
+
             draggedWidget = null;
         }
 
@@ -1181,17 +1198,17 @@
         function handleWidgetDrop(e) {
             if (draggedWidget && draggedWidget !== this) {
                 e.preventDefault();
-                
+
                 // Ensure draggedWidget is still a valid node and not detached
                 if (!draggedWidget.parentNode) {
                     return;
                 }
-                
+
                 // Get the bounding rectangle of the drop target
                 const rect = this.getBoundingClientRect();
                 const dropY = e.clientY;
                 const targetCenterY = rect.top + rect.height / 2;
-                
+
                 // Determine whether to insert before or after
                 if (dropY < targetCenterY) {
                     // Insert before
@@ -1205,11 +1222,11 @@
                         this.parentNode.appendChild(draggedWidget);
                     }
                 }
-                
+
                 // Save the new widget order
                 saveWidgetOrder();
             }
-            
+
             this.classList.remove('widget-drag-over');
         }
 
@@ -1217,10 +1234,10 @@
             const dashboard = document.getElementById('dashboard');
             const widgets = dashboard.querySelectorAll('.card[data-widget-id]');
             const widgetOrder = Array.from(widgets).map(widget => widget.dataset.widgetId);
-            
+
             // Save to localStorage for persistence
             localStorage.setItem('widget-order', JSON.stringify(widgetOrder));
-            
+
             // You can also save to the backend if needed
             // fetch('/save-widget-order/', {
             //     method: 'POST',
@@ -1238,7 +1255,7 @@
                 try {
                     const widgetOrder = JSON.parse(savedOrder);
                     const dashboard = document.getElementById('dashboard');
-                    
+
                     // Reorder widgets according to saved order
                     widgetOrder.forEach((widgetId, index) => {
                         const widget = dashboard.querySelector(`[data-widget-id="${widgetId}"]`);
@@ -1263,7 +1280,7 @@
             // Make event items focusable and add keyboard handlers
             document.querySelectorAll('.event-row').forEach(row => {
                 row.tabIndex = 0; // Make focusable
-                
+
                 // Add keyboard handler for Enter key when row is focused
                 row.addEventListener('keydown', function(e) {
                     if (e.key === 'Enter' && !row.querySelector('.inline-edit') && !row.querySelector('input[type="date"]')) {
