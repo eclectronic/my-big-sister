@@ -1185,32 +1185,34 @@
         }
 
         function deleteEvent(eventId, button) {
-            fetch(`/delete-event/${eventId}/`, {
-                method: 'POST',
-                headers: {
-                    'X-CSRFToken': getCookie('csrftoken'),
-                },
-            })
-            .then(response => {
-                if (response.ok) {
-                    return response.json();
-                } else {
-                    throw new Error('Failed to delete event');
-                }
-            })
-            .then(data => {
-                if (data.status === 'success') {
-                    // Remove the event from the DOM
-                    const eventRow = button.closest('.event-row');
-                    if (eventRow) {
-                        eventRow.remove();
+            showConfirmDialog('Delete this event?', 'event', () => {
+                fetch(`/delete-event/${eventId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken'),
+                    },
+                })
+                .then(response => {
+                    if (response.ok) {
+                        return response.json();
+                    } else {
+                        throw new Error('Failed to delete event');
                     }
-                } else {
-                    console.error('Failed to delete event:', data.error);
-                }
-            })
-            .catch(error => {
-                console.error('Error deleting event:', error);
+                })
+                .then(data => {
+                    if (data.status === 'success') {
+                        // Remove the event from the DOM
+                        const eventRow = button.closest('.event-row');
+                        if (eventRow) {
+                            eventRow.remove();
+                        }
+                    } else {
+                        console.error('Failed to delete event:', data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error deleting event:', error);
+                });
             });
         }
 
@@ -1443,9 +1445,6 @@
                     }
                 });
             });
-
-            // Set up all day toggle
-            toggleAllDay();
 
             // Initialize widget drag and drop
             initializeWidgetDragDrop();
