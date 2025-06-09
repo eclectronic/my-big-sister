@@ -40,8 +40,8 @@
             <!-- Inline add event item -->
             <div class="add-event-inline" id="addEventInline">
                 <div class="event-placeholder" onclick="startAddingEvent()" tabindex="0">
-                    <div class="event-time" style="opacity: 0.5;">Click to add</div>
-                    <div class="event-title" style="opacity: 0.5;">an event...</div>
+                    <div class="event-time" style="opacity: 0.5;">+</div>
+                    <div class="event-title" style="opacity: 0.5;">Add event...</div>
                 </div>
             </div>
 
@@ -1187,8 +1187,8 @@
             placeholder.className = 'add-event-inline';
             placeholder.innerHTML = `
                 <div class="event-placeholder" onclick="startAddingEvent()" tabindex="0">
-                    <div class="event-time" style="opacity: 0.5;">Click to add</div>
-                    <div class="event-title" style="opacity: 0.5;">an event...</div>
+                    <div class="event-time" style="opacity: 0.5;">+</div>
+                    <div class="event-title" style="opacity: 0.5;">Add event...</div>
                 </div>
             `;
             container.replaceChild(placeholder.firstElementChild, addingItem);
