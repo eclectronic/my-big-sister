@@ -675,6 +675,8 @@
         }
 
         function editTaskTitle(element, taskId) {
+            if (!element || !element.parentNode) return;
+            
             const text = element.textContent;
             const input = document.createElement('input');
             input.type = 'text';
@@ -684,9 +686,29 @@
             input.style.border = '1px solid #ccc';
             input.style.padding = '2px 4px';
             input.style.borderRadius = '3px';
+            input.style.flex = '1';
 
-            input.onblur = input.onkeydown = function(e) {
-                if (e.type === 'blur' || e.key === 'Enter') {
+            function cleanup() {
+                if (input.parentNode) {
+                    input.remove();
+                }
+                element.style.display = '';
+            }
+
+            input.onblur = function(e) {
+                const newText = this.value.trim();
+                if (newText && newText !== text) {
+                    updateTaskTitle(taskId, newText);
+                    element.textContent = newText;
+                } else {
+                    element.textContent = text;
+                }
+                cleanup();
+            };
+
+            input.onkeydown = function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
                     const newText = this.value.trim();
                     if (newText && newText !== text) {
                         updateTaskTitle(taskId, newText);
@@ -694,12 +716,11 @@
                     } else {
                         element.textContent = text;
                     }
-                    element.style.display = '';
-                    this.remove();
+                    cleanup();
                 } else if (e.key === 'Escape') {
+                    e.preventDefault();
                     element.textContent = text;
-                    element.style.display = '';
-                    this.remove();
+                    cleanup();
                 }
             };
 
@@ -710,6 +731,8 @@
         }
 
         function editEventTitle(element, eventId) {
+            if (!element || !element.parentNode) return;
+            
             const text = element.textContent;
             const input = document.createElement('input');
             input.type = 'text';
@@ -752,16 +775,16 @@
                 }
                 element.style.display = '';
                 if (deleteButton) deleteButton.style.display = '';
-                input.remove();
-                checkButton.remove();
+                if (input.parentNode) input.remove();
+                if (checkButton.parentNode) checkButton.remove();
             }
 
             function cancelAndCleanup() {
                 element.textContent = text;
                 element.style.display = '';
                 if (deleteButton) deleteButton.style.display = '';
-                input.remove();
-                checkButton.remove();
+                if (input.parentNode) input.remove();
+                if (checkButton.parentNode) checkButton.remove();
             }
 
             checkButton.onclick = saveAndCleanup;
@@ -769,7 +792,7 @@
             input.onblur = function(e) {
                 // Only save if not clicking the check button
                 if (e.relatedTarget !== checkButton) {
-                    saveAndCleanup();
+                    setTimeout(saveAndCleanup, 100);
                 }
             };
 
@@ -1065,8 +1088,10 @@
             })
             .then(response => response.json())
             .then(() => {
-                const taskText = checkbox.nextElementSibling;
-                taskText.classList.toggle('completed', checkbox.checked);
+                const taskText = checkbox.parentNode.querySelector('.task-text');
+                if (taskText) {
+                    taskText.classList.toggle('completed', checkbox.checked);
+                }
             });
         }
 
@@ -1555,8 +1580,10 @@
                             eventItems[0].focus();
                         }
                     } else if (focusedElement.closest('.events') && e.key === 'ArrowLeft') {
-                        // Move from event widget to task widget                        e.preventDefault();
-                        if (taskItems.length > 0) {                            taskItems[0].focus();
+                        // Move from event widget to task widget
+                        e.preventDefault();
+                        if (taskItems.length > 0) {
+                            taskItems[0].focus();
                         }
                     }
                 } else if (e.key === 'Delete') {
