@@ -608,9 +608,9 @@
             
             newEventContainer.innerHTML = `
                 <input type="date" value="${today}" style="padding: 4px; border: 1px solid #4CAF50; border-radius: 3px;">
-                <input type="time" style="padding: 4px; border: 1px solid #4CAF50; border-radius: 3px; display: none;">
+                <input type="time" class="time-input" style="padding: 4px; border: 1px solid #4CAF50; border-radius: 3px; display: none;">
                 <label style="font-size: 12px; cursor: pointer;">
-                    <input type="checkbox" checked onchange="this.nextElementSibling.nextElementSibling.style.display = this.checked ? 'none' : 'inline-block';">
+                    <input type="checkbox" class="all-day-checkbox" checked>
                     All day
                 </label>
                 <input type="text" placeholder="Event title..." style="flex: 1; padding: 4px; border: 1px solid #4CAF50; border-radius: 3px; margin-left: 8px;">
@@ -618,6 +618,19 @@
             `;
 
             container.replaceChild(newEventContainer, placeholder);
+
+            // Set up all-day checkbox toggle
+            const allDayCheckbox = newEventContainer.querySelector('.all-day-checkbox');
+            const timeInput = newEventContainer.querySelector('.time-input');
+            
+            allDayCheckbox.onchange = function() {
+                if (this.checked) {
+                    timeInput.style.display = 'none';
+                } else {
+                    timeInput.style.display = 'inline-block';
+                    timeInput.focus();
+                }
+            };
 
             // Focus the title input
             const titleInput = newEventContainer.querySelector('input[type="text"]');
