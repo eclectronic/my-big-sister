@@ -639,18 +639,25 @@
             // Handle keyboard events for all inputs
             const inputs = newEventContainer.querySelectorAll('input');
             inputs.forEach(input => {
-                if (input.type !== 'checkbox') {
-                    input.onkeydown = function(e) {
-                        if (e.key === 'Enter') {
-                            e.preventDefault();
-                            saveNewEvent(newEventContainer.querySelector('button'));
-                        } else if (e.key === 'Escape') {
-                            e.preventDefault();
-                            cancelAddEvent();
-                        }
-                    };
-                }
+                input.onkeydown = function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        saveNewEvent(newEventContainer.querySelector('button'));
+                    } else if (e.key === 'Escape') {
+                        e.preventDefault();
+                        cancelAddEvent();
+                    }
+                };
             });
+
+            // Handle save button click
+            const saveButton = newEventContainer.querySelector('button');
+            saveButton.onkeydown = function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    saveNewEvent(this);
+                }
+            };
 
             titleInput.onblur = function(e) {
                 if (!newEventContainer.contains(e.relatedTarget)) {
@@ -1000,13 +1007,12 @@
             };
 
             // Update saveChanges to handle title updates
-            const originalSaveChanges = saveChanges;
             saveChanges = function() {
                 if (isSaving) return;
                 isSaving = true;
 
                 const eventDate = dateInput.value;
-                const eventTime = allDayCheckbox.checked ? '' : timeInput.value;
+                const eventTime = timeInput.value; // Use time value directly - empty means all day
                 const newTitle = titleInput.value.trim();
 
                 if (eventDate) {
@@ -1032,12 +1038,12 @@
             };
 
             // Update cancelEdit to restore title element
-            const originalCancelEdit = cancelEdit;
             cancelEdit = function() {
                 if (isSaving) return;
                 element.style.display = '';
                 titleElement.style.display = '';
-                if (deleteButton) deleteButton.style.display = '';                if (container.parentNode) {
+                if (deleteButton) deleteButton.style.display = '';
+                if (container.parentNode) {
                     container.remove();
                 }
             };
