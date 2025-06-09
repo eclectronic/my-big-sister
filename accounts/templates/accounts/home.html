@@ -322,6 +322,11 @@
             opacity: 0.5;
         }
 
+        .task-dragging {
+            opacity: 0.5;
+            background: rgba(255, 255, 255, 0.7) !important;
+        }
+
         /* Widget hover effects */
         .card {
             transition: all 0.3s ease;
@@ -498,7 +503,7 @@
 
         taskList.addEventListener('dragstart', e => {
             draggingElem = e.target;
-            draggingElem.classList.add('dragging');
+            draggingElem.classList.add('task-dragging');
         });
 
         taskList.addEventListener('dragover', e => {
@@ -512,12 +517,12 @@
         });
 
         taskList.addEventListener('dragend', e => {
-            draggingElem.classList.remove('dragging');
+            draggingElem.classList.remove('task-dragging');
             saveTaskOrder();
         });
 
         function getDragAfterElement(container, y) {
-            const draggableElements = [...container.querySelectorAll('li:not(.dragging)')];
+            const draggableElements = [...container.querySelectorAll('li:not(.task-dragging)')];
             return draggableElements.reduce((closest, child) => {
                 const box = child.getBoundingClientRect();
                 const offset = y - box.top - box.height / 2;
