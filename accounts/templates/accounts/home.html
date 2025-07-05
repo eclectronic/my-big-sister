@@ -371,7 +371,22 @@
         }
 
         .card.widget-drag-over {
-            border: 2px dashed rgba(255, 255, 255, 0.5);
+            border: 3px dashed rgba(255, 255, 255, 0.8);
+            background: rgba(255, 255, 255, 0.1) !important;
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .card.widget-drag-over::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -3px;
+            right: -3px;
+            height: 20px;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0.3), transparent);
+            border-radius: 8px 8px 0 0;
+            z-index: -1;
         }
 
         .widget-drop-indicator {
@@ -1400,16 +1415,21 @@
             if (draggedWidget && draggedWidget !== this) {
                 e.preventDefault();
                 e.dataTransfer.dropEffect = 'move';
+                
+                // Add visual drop indicator
+                this.classList.add('widget-drag-over');
             }
         }
 
         function handleWidgetDragEnter(e) {
             if (draggedWidget && draggedWidget !== this) {
+                e.preventDefault();
                 this.classList.add('widget-drag-over');
             }
         }
 
         function handleWidgetDragLeave(e) {
+            // Only remove hover effect if we're actually leaving the widget
             if (!this.contains(e.relatedTarget)) {
                 this.classList.remove('widget-drag-over');
             }
@@ -1419,51 +1439,64 @@
             if (draggedWidget && draggedWidget !== this) {
                 e.preventDefault();
 
-                // Ensure draggedWidget is still a valid node and not detached
-                if (!draggedWidget || !draggedWidget.parentNode) {
+                // Store references before DOM manipulation
+                const dashboard = document.getElementById('dashboard');
+                const draggedId = draggedWidget.dataset.widgetId;
+                const targetId = this.dataset.widgetId;
+
+                // Ensure draggedWidget is still valid
+                if (!draggedWidget || !draggedWidget.parentNode || !draggedId) {
+                    this.classList.remove('widget-drag-over');
                     return;
                 }
 
-                // Get the bounding rectangle of the drop target
-                const rect = this.getBoundingClientRect();
-                const dropY = e.clientY;
-                const targetCenterY = rect.top + rect.height / 2;
-
-                // Get all widgets in the dashboard before any manipulation
-                const dashboard = document.getElementById('dashboard');
+                // Get all widgets before manipulation
                 const allWidgets = Array.from(dashboard.querySelectorAll('.card[data-widget-id]'));
                 const draggedIndex = allWidgets.indexOf(draggedWidget);
                 const targetIndex = allWidgets.indexOf(this);
 
-                // Create a more precise drop zone detection
+                // More generous drop zone detection - extend the top zone
                 const targetRect = this.getBoundingClientRect();
+                const dropY = e.clientY;
                 const dropZoneHeight = targetRect.height;
-                const upperThreshold = targetRect.top + (dropZoneHeight * 0.3);
-                const lowerThreshold = targetRect.top + (dropZoneHeight * 0.7);
+                
+                // Extend the top drop zone to 50% and include area above widget
+                const extendedTop = targetRect.top - 20; // 20px above widget
+                const upperThreshold = targetRect.top + (dropZoneHeight * 0.5);
+                const lowerThreshold = targetRect.top + (dropZoneHeight * 0.8);
 
                 try {
-                    if (dropY < upperThreshold) {
-                        // Insert before the target (top 30% of target)
-                        this.parentNode.insertBefore(draggedWidget, this);
+                    // Re-find draggedWidget by ID to ensure we have current DOM reference
+                    const currentDraggedWidget = dashboard.querySelector(`[data-widget-id="${draggedId}"]`);
+                    
+                    if (!currentDraggedWidget) {
+                        console.warn('Could not find dragged widget in DOM');
+                        this.classList.remove('widget-drag-over');
+                        return;
+                    }
+
+                    if (dropY < upperThreshold || dropY < extendedTop) {
+                        // Insert before the target (top 50% or above widget)
+                        this.parentNode.insertBefore(currentDraggedWidget, this);
                     } else if (dropY > lowerThreshold) {
-                        // Insert after the target (bottom 30% of target)
+                        // Insert after the target (bottom 20% of target)
                         if (this.nextSibling) {
-                            this.parentNode.insertBefore(draggedWidget, this.nextSibling);
+                            this.parentNode.insertBefore(currentDraggedWidget, this.nextSibling);
                         } else {
-                            this.parentNode.appendChild(draggedWidget);
+                            this.parentNode.appendChild(currentDraggedWidget);
                         }
                     } else {
-                        // Middle zone (40% of target) - use direction-based logic
+                        // Middle zone - use direction-based logic
                         if (draggedIndex < targetIndex) {
                             // Dragging from left to right - insert after
                             if (this.nextSibling) {
-                                this.parentNode.insertBefore(draggedWidget, this.nextSibling);
+                                this.parentNode.insertBefore(currentDraggedWidget, this.nextSibling);
                             } else {
-                                this.parentNode.appendChild(draggedWidget);
+                                this.parentNode.appendChild(currentDraggedWidget);
                             }
                         } else {
                             // Dragging from right to left - insert before
-                            this.parentNode.insertBefore(draggedWidget, this);
+                            this.parentNode.insertBefore(currentDraggedWidget, this);
                         }
                     }
 
@@ -1471,7 +1504,6 @@
                     saveWidgetOrder();
                 } catch (error) {
                     console.error('Error during widget drop:', error);
-                    // If there's an error, don't change anything
                 }
             }
 
