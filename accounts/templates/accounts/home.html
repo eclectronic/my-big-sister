@@ -1524,16 +1524,10 @@
             
             for (let widget of widgets) {
                 const rect = widget.getBoundingClientRect();
-                // Expand the drop zone slightly to make it easier to target
-                const expandedRect = {
-                    left: rect.left - 10,
-                    right: rect.right + 10,
-                    top: rect.top - 10,
-                    bottom: rect.bottom + 10
-                };
-                
-                if (x >= expandedRect.left && x <= expandedRect.right && 
-                    y >= expandedRect.top && y <= expandedRect.bottom) {
+                // Add some padding to make drop zones more generous
+                const padding = 20;
+                if (x >= rect.left - padding && x <= rect.right + padding && 
+                    y >= rect.top - padding && y <= rect.bottom + padding) {
                     return widget;
                 }
             }
@@ -1579,27 +1573,22 @@
         }
 
         function endDrag(clientX, clientY) {
-            if (!draggedWidget) {
-                cleanup();
-                return;
-            }
+            if (!draggedWidget) return;
 
             try {
                 // Find final drop target
                 const targetWidget = findDropTarget(clientX, clientY);
                 
                 if (targetWidget && targetWidget !== draggedWidget) {
-                    console.log('Dropping widget on target:', targetWidget.dataset.widgetId);
                     // Perform the drop
                     performWidgetDrop(targetWidget, clientX, clientY);
                 } else {
-                    console.log('No valid drop target, animating back');
                     // Animate back to original position
                     animateWidgetBack();
                 }
             } catch (error) {
-                console.error('Error during drag end:', error);
-                // Fallback: just animate back
+                console.error('Error in endDrag:', error);
+                // Fallback: animate back to original position
                 animateWidgetBack();
             }
 
@@ -1613,47 +1602,38 @@
             const centerY = rect.top + rect.height / 2;
             const isAbove = mouseY < centerY;
 
-            // Ensure we have valid DOM elements
-            if (!draggedWidget || !draggedWidget.parentNode || !targetWidget || !dashboard) {
-                console.error('Invalid widget references during drop');
+            // Ensure both widgets are valid DOM elements
+            if (!draggedWidget || !targetWidget || !dashboard.contains(draggedWidget) || !dashboard.contains(targetWidget)) {
+                console.error('Invalid widget references for drop operation');
                 return;
             }
 
-            // Check if draggedWidget is already in the correct position
-            if (isAbove && draggedWidget.nextElementSibling === targetWidget) {
-                // Already in correct position
-                animateWidgetToPosition();
-                return;
-            }
-            if (!isAbove && targetWidget.nextElementSibling === draggedWidget) {
-                // Already in correct position
-                animateWidgetToPosition();
-                return;
-            }
-
+            // Insert at new position directly without placeholder
             try {
-                // Insert at new position using insertAdjacentElement which is more reliable
                 if (isAbove) {
-                    targetWidget.insertAdjacentElement('beforebegin', draggedWidget);
+                    // Insert before the target widget
+                    dashboard.insertBefore(draggedWidget, targetWidget);
                 } else {
-                    targetWidget.insertAdjacentElement('afterend', draggedWidget);
+                    // Insert after the target widget
+                    const nextSibling = targetWidget.nextElementSibling;
+                    if (nextSibling && nextSibling !== draggedWidget) {
+                        dashboard.insertBefore(draggedWidget, nextSibling);
+                    } else if (!nextSibling) {
+                        dashboard.appendChild(draggedWidget);
+                    }
+                    // If nextSibling is draggedWidget, no movement needed
                 }
 
-                console.log('Widget successfully moved');
-                
                 // Animate to new position
                 animateWidgetToPosition();
                 
                 // Save new order
                 saveWidgetOrder();
             } catch (error) {
-                console.error('Error during widget drop operation:', error);
-                // Fallback: try standard appendChild if other methods fail
-                try {
+                console.error('Error performing widget drop:', error);
+                // Fallback: ensure widget stays in dashboard
+                if (!dashboard.contains(draggedWidget)) {
                     dashboard.appendChild(draggedWidget);
-                    animateWidgetToPosition();
-                } catch (fallbackError) {
-                    console.error('Fallback operation also failed:', fallbackError);
                 }
             }
         }
