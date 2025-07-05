@@ -1420,7 +1420,7 @@
                 e.preventDefault();
 
                 // Ensure draggedWidget is still a valid node and not detached
-                if (!draggedWidget.parentNode) {
+                if (!draggedWidget || !draggedWidget.parentNode) {
                     return;
                 }
 
@@ -1429,33 +1429,50 @@
                 const dropY = e.clientY;
                 const targetCenterY = rect.top + rect.height / 2;
 
-                // Get all widgets in the dashboard
+                // Get all widgets in the dashboard before any manipulation
                 const dashboard = document.getElementById('dashboard');
                 const allWidgets = Array.from(dashboard.querySelectorAll('.card[data-widget-id]'));
                 const draggedIndex = allWidgets.indexOf(draggedWidget);
                 const targetIndex = allWidgets.indexOf(this);
 
-                // Determine whether to insert before or after based on drop position and drag direction
-                if (dropY < targetCenterY) {
-                    // Insert before the target
-                    this.parentNode.insertBefore(draggedWidget, this);
-                } else {
-                    // Insert after the target
-                    if (draggedIndex < targetIndex) {
-                        // Dragging from left to right (or top to bottom)
+                // Create a more precise drop zone detection
+                const targetRect = this.getBoundingClientRect();
+                const dropZoneHeight = targetRect.height;
+                const upperThreshold = targetRect.top + (dropZoneHeight * 0.3);
+                const lowerThreshold = targetRect.top + (dropZoneHeight * 0.7);
+
+                try {
+                    if (dropY < upperThreshold) {
+                        // Insert before the target (top 30% of target)
+                        this.parentNode.insertBefore(draggedWidget, this);
+                    } else if (dropY > lowerThreshold) {
+                        // Insert after the target (bottom 30% of target)
                         if (this.nextSibling) {
                             this.parentNode.insertBefore(draggedWidget, this.nextSibling);
                         } else {
                             this.parentNode.appendChild(draggedWidget);
                         }
                     } else {
-                        // Dragging from right to left (or bottom to top)
-                        this.parentNode.insertBefore(draggedWidget, this);
+                        // Middle zone (40% of target) - use direction-based logic
+                        if (draggedIndex < targetIndex) {
+                            // Dragging from left to right - insert after
+                            if (this.nextSibling) {
+                                this.parentNode.insertBefore(draggedWidget, this.nextSibling);
+                            } else {
+                                this.parentNode.appendChild(draggedWidget);
+                            }
+                        } else {
+                            // Dragging from right to left - insert before
+                            this.parentNode.insertBefore(draggedWidget, this);
+                        }
                     }
-                }
 
-                // Save the new widget order
-                saveWidgetOrder();
+                    // Save the new widget order
+                    saveWidgetOrder();
+                } catch (error) {
+                    console.error('Error during widget drop:', error);
+                    // If there's an error, don't change anything
+                }
             }
 
             this.classList.remove('widget-drag-over');
