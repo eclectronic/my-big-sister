@@ -1399,19 +1399,23 @@
         function handleWidgetDragStart(e) {
             // 'this' is the drag handle, find the parent widget
             draggedWidget = this.closest('.card');
+            if (!draggedWidget) {
+                e.preventDefault();
+                return;
+            }
+            
             widgetDragStartPosition = Array.from(draggedWidget.parentNode.children).indexOf(draggedWidget);
             draggedWidget.classList.add('widget-dragging');
 
             // Set drag data
             e.dataTransfer.effectAllowed = 'move';
-            e.dataTransfer.setData('text/html', draggedWidget.outerHTML);
+            e.dataTransfer.setData('text/plain', draggedWidget.dataset.widgetId || '');
         }
 
         function handleWidgetDragEnd(e) {
-            // 'this' is the drag handle, find the parent widget
-            const widget = this.closest('.card');
-            if (widget) {
-                widget.classList.remove('widget-dragging');
+            // Clean up dragging state
+            if (draggedWidget) {
+                draggedWidget.classList.remove('widget-dragging');
             }
 
             // Clean up any drop indicators
@@ -1424,6 +1428,7 @@
                 widget.classList.remove('widget-drag-over');
                 widget.style.borderTop = '';
                 widget.style.borderBottom = '';
+                widget.style.boxShadow = '';
             });
 
             draggedWidget = null;
@@ -1443,11 +1448,12 @@
             // Show where the widget will be dropped with more generous zones
             const targetRect = this.getBoundingClientRect();
             const dropY = e.clientY;
-            const midPoint = targetRect.top + (targetRect.height * 0.5); // Middle of widget
+            const midPoint = targetRect.top + (targetRect.height * 0.3); // Top 30% for "before"
             
             // Clear previous border styles first
             this.style.borderTop = '';
             this.style.borderBottom = '';
+            this.style.boxShadow = '';
             
             // Add different visual feedback for top vs bottom drop
             if (dropY < midPoint) {
@@ -1467,34 +1473,37 @@
         }
 
         function handleWidgetDragLeave(e) {
-            // Use setTimeout to prevent flickering when moving between child elements
-            setTimeout(() => {
-                if (!this.matches(':hover')) {
-                    this.classList.remove('widget-drag-over');
-                    this.style.borderTop = '';
-                    this.style.borderBottom = '';
-                    this.style.boxShadow = '';
-                }
-            }, 50);
+            // Only remove styles if we're actually leaving the widget
+            const rect = this.getBoundingClientRect();
+            const x = e.clientX;
+            const y = e.clientY;
+            
+            if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) {
+                this.classList.remove('widget-drag-over');
+                this.style.borderTop = '';
+                this.style.borderBottom = '';
+                this.style.boxShadow = '';
+            }
         }
 
         function handleWidgetDrop(e) {
+            e.preventDefault();
+            
+            // Clean up visual indicators immediately
+            this.classList.remove('widget-drag-over');
+            this.style.borderTop = '';
+            this.style.borderBottom = '';
+            this.style.boxShadow = '';
+
             if (!draggedWidget || draggedWidget === this) {
-                this.classList.remove('widget-drag-over');
-                this.style.borderTop = '';
-                this.style.borderBottom = '';
                 return;
             }
 
-            e.preventDefault();
-
             const dashboard = document.getElementById('dashboard');
             
-            // Ensure we have valid elements
-            if (!dashboard.contains(this) || !dashboard.contains(draggedWidget)) {
-                this.classList.remove('widget-drag-over');
-                this.style.borderTop = '';
-                this.style.borderBottom = '';
+            // Validate that both elements exist and are in the dashboard
+            if (!dashboard || !dashboard.contains(this) || !dashboard.contains(draggedWidget)) {
+                console.error('Invalid drag operation: missing dashboard or widgets not in DOM');
                 return;
             }
 
@@ -1502,12 +1511,18 @@
                 // Get drop position relative to target widget
                 const targetRect = this.getBoundingClientRect();
                 const dropY = e.clientY;
-                const midPoint = targetRect.top + (targetRect.height * 0.5); // Middle of widget
+                const midPoint = targetRect.top + (targetRect.height * 0.3); // Top 30% for "before"
                 
                 // Determine if we should insert before or after
                 const shouldInsertBefore = dropY < midPoint;
                 
-                // Actually move the widget
+                // Remove the dragged widget from its current position
+                const draggedParent = draggedWidget.parentNode;
+                if (draggedParent && draggedParent.contains(draggedWidget)) {
+                    draggedParent.removeChild(draggedWidget);
+                }
+                
+                // Insert the widget in its new position
                 if (shouldInsertBefore) {
                     // Insert before this widget
                     dashboard.insertBefore(draggedWidget, this);
@@ -1521,22 +1536,22 @@
                     }
                 }
                 
+                // Re-initialize drag and drop for the moved widget
+                initializeWidgetDragDropForElement(draggedWidget);
+                
                 // Save the new order
                 saveWidgetOrder();
                 
+                console.log('Widget successfully moved');
+                
             } catch (error) {
                 console.error('Error during widget drop:', error);
-                // Ensure draggedWidget is still in the dashboard even if there's an error
+                // Try to restore the widget to dashboard if it's not there
                 if (!dashboard.contains(draggedWidget)) {
                     dashboard.appendChild(draggedWidget);
+                    initializeWidgetDragDropForElement(draggedWidget);
                 }
             }
-
-            // Clean up visual indicators
-            this.classList.remove('widget-drag-over');
-            this.style.borderTop = '';
-            this.style.borderBottom = '';
-            this.style.boxShadow = '';
         }
 
         function saveWidgetOrder() {
