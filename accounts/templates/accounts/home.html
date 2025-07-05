@@ -1420,9 +1420,11 @@
                 indicator.remove();
             });
 
-            // Clean up drag over classes
+            // Clean up drag over classes and border styles
             document.querySelectorAll('.widget-drag-over').forEach(widget => {
                 widget.classList.remove('widget-drag-over');
+                widget.style.borderTop = '';
+                widget.style.borderBottom = '';
             });
 
             draggedWidget = null;
@@ -1433,8 +1435,22 @@
                 e.preventDefault();
                 e.dataTransfer.dropEffect = 'move';
                 
-                // Add visual drop indicator
+                // Add visual drop indicator with enhanced feedback
                 this.classList.add('widget-drag-over');
+                
+                // Show where the widget will be dropped
+                const targetRect = this.getBoundingClientRect();
+                const dropY = e.clientY;
+                const topZone = targetRect.top + (targetRect.height * 0.5);
+                
+                // Add different visual feedback for top vs bottom drop
+                if (dropY < topZone || dropY < targetRect.top - 20) {
+                    this.style.borderTop = '4px solid rgba(255, 255, 255, 0.9)';
+                    this.style.borderBottom = '';
+                } else {
+                    this.style.borderBottom = '4px solid rgba(255, 255, 255, 0.9)';
+                    this.style.borderTop = '';
+                }
             }
         }
 
@@ -1450,6 +1466,8 @@
             setTimeout(() => {
                 if (!this.matches(':hover')) {
                     this.classList.remove('widget-drag-over');
+                    this.style.borderTop = '';
+                    this.style.borderBottom = '';
                 }
             }, 50);
         }
@@ -1461,9 +1479,8 @@
                 const dashboard = document.getElementById('dashboard');
                 const draggedId = draggedWidget.dataset.widgetId;
 
-                // Validate draggedWidget before proceeding
-                if (!draggedWidget || !draggedWidget.parentNode || !draggedId || !dashboard.contains(draggedWidget)) {
-                    console.warn('Invalid dragged widget, aborting drop');
+                // Ensure we have valid elements
+                if (!draggedId || !dashboard.contains(this)) {
                     this.classList.remove('widget-drag-over');
                     return;
                 }
@@ -1472,42 +1489,44 @@
                 const targetRect = this.getBoundingClientRect();
                 const dropY = e.clientY;
                 
-                // Create much more generous drop zones
-                const extendedTopZone = targetRect.top - 30; // 30px above widget
-                const topZone = targetRect.top + (targetRect.height * 0.4); // Top 40% of widget
+                // Create very generous drop zones - especially at the top
+                const veryTopZone = targetRect.top - 50; // 50px above widget
+                const topZone = targetRect.top + (targetRect.height * 0.5); // Top 50% of widget
                 
                 try {
-                    // Clone the dragged widget to avoid DOM reference issues
-                    const draggedClone = draggedWidget.cloneNode(true);
-                    const originalParent = draggedWidget.parentNode;
+                    // Find the dragged widget fresh from the DOM to avoid stale references
+                    const currentDraggedWidget = dashboard.querySelector(`[data-widget-id="${draggedId}"]`);
                     
-                    // Remove the original first
-                    draggedWidget.remove();
-                    
-                    // Decide where to insert based on drop position
-                    if (dropY < topZone || dropY < extendedTopZone) {
-                        // Insert before target (top zone or above widget)
-                        this.parentNode.insertBefore(draggedClone, this);
-                    } else {
-                        // Insert after target (bottom zone)
-                        if (this.nextSibling) {
-                            this.parentNode.insertBefore(draggedClone, this.nextSibling);
-                        } else {
-                            this.parentNode.appendChild(draggedClone);
-                        }
+                    if (!currentDraggedWidget) {
+                        console.warn('Could not find dragged widget in DOM');
+                        this.classList.remove('widget-drag-over');
+                        return;
                     }
 
-                    // Re-initialize drag and drop for the new element
-                    initializeWidgetDragDropForElement(draggedClone);
-
-                    // Update the global reference
-                    draggedWidget = draggedClone;
-
-                    // Save the new widget order
-                    saveWidgetOrder();
+                    // Determine insertion point
+                    let insertBefore = null;
+                    
+                    if (dropY < topZone || dropY < veryTopZone) {
+                        // Insert before target (top zone or above widget)
+                        insertBefore = this;
+                    } else {
+                        // Insert after target (bottom zone)
+                        insertBefore = this.nextSibling;
+                    }
+                    
+                    // Only move if it would actually change position
+                    if (insertBefore !== currentDraggedWidget.nextSibling) {
+                        if (insertBefore) {
+                            this.parentNode.insertBefore(currentDraggedWidget, insertBefore);
+                        } else {
+                            this.parentNode.appendChild(currentDraggedWidget);
+                        }
+                        
+                        // Save the new widget order
+                        saveWidgetOrder();
+                    }
                 } catch (error) {
                     console.error('Error during widget drop:', error);
-                    // If there's an error, don't change the layout
                 }
             }
 
