@@ -574,7 +574,7 @@
         // Initialize add task functionality
         document.addEventListener('DOMContentLoaded', function() {
             const addTaskInput = document.querySelector('.add-task-inline .task-title-input');
-
+            
             if (addTaskInput) {
                 // Handle keyboard events
                 addTaskInput.onkeydown = function(e) {
@@ -669,7 +669,7 @@
 
         function editTaskTitle(element, taskId) {
             if (!element || !element.parentNode) return;
-
+            
             const text = element.textContent;
             const input = document.createElement('input');
             input.type = 'text';
@@ -725,7 +725,7 @@
 
         function editEventTitle(element, eventId) {
             if (!element || !element.parentNode) return;
-
+            
             const text = element.textContent;
             const input = document.createElement('input');
             input.type = 'text';
@@ -860,8 +860,7 @@
                 if (foundDay) {
                     const targetDayIndex = dayNames.indexOf(foundDay);
                     const currentDayIndex = currentDate.getDay();
-                    let daysToAdd = targetDayIndex - current```python
-DayIndex;
+                    let daysToAdd = targetDayIndex - currentDayIndex;
 
                     // If the target day is in the past this week, assume next week
                     if (daysToAdd < 0) {
@@ -1113,10 +1112,10 @@ DayIndex;
         function saveNewTask(button) {
             const container = button.closest('.add-task-inline');
             if (!container) return;
-
+            
             const titleInput = container.querySelector('.task-title-input');
             if (!titleInput) return;
-
+            
             const title = titleInput.value.trim();
             const recurringIcon = container.querySelector('.task-icon');
             const isRecurring = recurringIcon ? recurringIcon.textContent === '🔄' : false;
@@ -1144,7 +1143,7 @@ DayIndex;
                 }
                 newTaskItem.draggable = true;
                 newTaskItem.tabIndex = 0;
-
+                
                 newTaskItem.innerHTML = `
                     <span class="drag-handle">⋮⋮</span>
                     <input type="checkbox" onchange="toggleTask(${data.id}, this)">
@@ -1163,10 +1162,10 @@ DayIndex;
                 titleInput.value = '';
                 recurringIcon.textContent = '①';
                 recurringIcon.title = 'Click to make recurring';
-
+                
                 // Focus back on the input for easy adding of another task
                 titleInput.focus();
-
+                
                 // Update task order in the backend to reflect new position
                 saveTaskOrder();
             })
@@ -1206,7 +1205,7 @@ DayIndex;
             });
         }
 
-
+        
 
         function cancelAddEvent() {
             const addingItem = document.querySelector('.adding-new-event');
@@ -1404,7 +1403,7 @@ DayIndex;
                 e.preventDefault();
                 return;
             }
-
+            
             widgetDragStartPosition = Array.from(draggedWidget.parentNode.children).indexOf(draggedWidget);
             draggedWidget.classList.add('widget-dragging');
 
@@ -1442,20 +1441,20 @@ DayIndex;
 
             e.preventDefault();
             e.dataTransfer.dropEffect = 'move';
-
+            
             // Add visual drop indicator with enhanced feedback
             this.classList.add('widget-drag-over');
-
+            
             // Show where the widget will be dropped with more generous zones
             const targetRect = this.getBoundingClientRect();
             const dropY = e.clientY;
             const midPoint = targetRect.top + (targetRect.height * 0.3); // Top 30% for "before"
-
+            
             // Clear previous border styles first
             this.style.borderTop = '';
             this.style.borderBottom = '';
             this.style.boxShadow = '';
-
+            
             // Add different visual feedback for top vs bottom drop
             if (dropY < midPoint) {
                 this.style.borderTop = '4px solid rgba(255, 255, 255, 0.9)';
@@ -1478,7 +1477,7 @@ DayIndex;
             const rect = this.getBoundingClientRect();
             const x = e.clientX;
             const y = e.clientY;
-
+            
             if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) {
                 this.classList.remove('widget-drag-over');
                 this.style.borderTop = '';
@@ -1489,7 +1488,7 @@ DayIndex;
 
         function handleWidgetDrop(e) {
             e.preventDefault();
-
+            
             // Clean up visual indicators immediately
             this.classList.remove('widget-drag-over');
             this.style.borderTop = '';
@@ -1501,7 +1500,7 @@ DayIndex;
             }
 
             const dashboard = document.getElementById('dashboard');
-
+            
             // Validate that both elements exist and are in the dashboard
             if (!dashboard || !dashboard.contains(this) || !dashboard.contains(draggedWidget)) {
                 console.error('Invalid drag operation: missing dashboard or widgets not in DOM');
@@ -1513,42 +1512,49 @@ DayIndex;
                 const targetRect = this.getBoundingClientRect();
                 const dropY = e.clientY;
                 const midPoint = targetRect.top + (targetRect.height * 0.3); // Top 30% for "before"
-
+                
                 // Determine if we should insert before or after
                 const shouldInsertBefore = dropY < midPoint;
-
-                // Remove the dragged widget from its current position
-                const draggedParent = draggedWidget.parentNode;
-                if (draggedParent && draggedParent.contains(draggedWidget)) {
-                    draggedParent.removeChild(draggedWidget);
+                
+                // Store reference to the target element before any DOM manipulation
+                const targetWidget = this;
+                
+                // Ensure draggedWidget is still valid and in the DOM
+                if (!draggedWidget || !draggedWidget.parentNode) {
+                    console.error('Invalid dragged widget or widget not in DOM');
+                    return;
                 }
-
-                // Insert the widget in its new position
+                
+                // Insert the widget in its new position without removing it first
                 if (shouldInsertBefore) {
                     // Insert before this widget
-                    dashboard.insertBefore(draggedWidget, this);
+                    dashboard.insertBefore(draggedWidget, targetWidget);
                 } else {
                     // Insert after this widget
-                    const nextSibling = this.nextElementSibling;
-                    if (nextSibling) {
+                    const nextSibling = targetWidget.nextElementSibling;
+                    if (nextSibling && nextSibling !== draggedWidget) {
                         dashboard.insertBefore(draggedWidget, nextSibling);
-                    } else {
+                    } else if (!nextSibling) {
                         dashboard.appendChild(draggedWidget);
                     }
+                    // If nextSibling is the draggedWidget itself, no action needed
                 }
-
-                // Re-initialize drag and drop for the moved widget
-                initializeWidgetDragDropForElement(draggedWidget);
-
+                
+                // Re-initialize drag and drop for all widgets to ensure event handlers are correct
+                const allWidgets = dashboard.querySelectorAll('.card[data-widget-id]');
+                allWidgets.forEach(widget => {
+                    initializeWidgetDragDropForElement(widget);
+                });
+                
                 // Save the new order
                 saveWidgetOrder();
-
+                
                 console.log('Widget successfully moved');
-
+                
             } catch (error) {
                 console.error('Error during widget drop:', error);
                 // Try to restore the widget to dashboard if it's not there
-                if (!dashboard.contains(draggedWidget)) {
+                if (draggedWidget && !dashboard.contains(draggedWidget)) {
                     dashboard.appendChild(draggedWidget);
                     initializeWidgetDragDropForElement(draggedWidget);
                 }
@@ -1751,100 +1757,5 @@ DayIndex;
                 }
             });
         });
-
-        function setupDragListeners(element) {
-            element.setAttribute('draggable', 'true');
-            element.addEventListener('dragstart', handleDragStart);
-            element.addEventListener('dragend', handleDragEnd);
-            element.addEventListener('dragover', handleDragOver);
-            element.addEventListener('dragenter', handleDragEnter);
-            element.addEventListener('dragleave', handleDragLeave);
-            element.addEventListener('drop', handleDrop);
-        }
-
-        document.addEventListener('DOMContentLoaded', (event) => {
-            document.querySelectorAll('.card').forEach(setupDragListeners);
-        });
-
-        function handleDragStart(e) {
-            draggedWidget = e.target.closest('.card');
-            if (draggedWidget) {
-                draggedWidget.classList.add('widget-dragging');
-                e.dataTransfer.effectAllowed = 'move';
-                e.dataTransfer.setData('text/html', draggedWidget.outerHTML);
-            }
-        }
-
-        function handleDragEnd(e) {
-            if (draggedWidget) {
-                draggedWidget.classList.remove('widget-dragging');
-                draggedWidget = null;
-            }
-            // Remove drag-over class from all cards
-            document.querySelectorAll('.card').forEach(card => {
-                card.classList.remove('widget-drag-over');
-            });
-        }
-
-        function handleDragOver(e) {
-            e.preventDefault();
-            e.dataTransfer.dropEffect = 'move';
-        }
-
-        function handleDragEnter(e) {
-            const target = e.target.closest('.card');
-            if (target && target !== draggedWidget) {
-                target.classList.add('widget-drag-over');
-            }
-        }
-
-        function handleDragLeave(e) {
-            const target = e.target.closest('.card');
-            if (target && !target.contains(e.relatedTarget)) {
-                target.classList.remove('widget-drag-over');
-            }
-        }
-
-        function handleDrop(e) {
-            e.preventDefault();
-            const dropTarget = e.target.closest('.card');
-
-            if (dropTarget && draggedWidget && dropTarget !== draggedWidget) {
-                const dashboard = document.getElementById('dashboard');
-                const draggedIndex = Array.from(dashboard.children).indexOf(draggedWidget);
-                const dropIndex = Array.from(dashboard.children).indexOf(dropTarget);
-
-                // Create a proper clone with all attributes
-                const draggedClone = draggedWidget.cloneNode(true);
-
-                // Determine insertion point
-                let insertBefore = null;
-                if (draggedIndex < dropIndex) {
-                    insertBefore = dropTarget.nextSibling;
-                } else {
-                    insertBefore = dropTarget;
-                }
-
-                // Remove the original
-                draggedWidget.remove();
-
-                // Insert at the new position
-                if (insertBefore) {
-                    dashboard.insertBefore(draggedClone, insertBefore);
-                } else {
-                    dashboard.appendChild(draggedClone);
-                }
-
-                // Re-add event listeners to the new element
-                setupDragListeners(draggedClone);
-
-                console.log('Widget successfully moved');
-            }
-
-            // Clean up
-            if (dropTarget) {
-                dropTarget.classList.remove('widget-drag-over');
-            }
-        }
     </script>
 {% endblock %}
