@@ -3,10 +3,12 @@
 {% block content %}
     <div class="header">My Big Sister</div>
     <div class="dashboard" id="dashboard">
-        <div class="card did-i" draggable="true" data-widget-id="did-i">
-            <div class="section-header">
-                <div class="widget-drag-handle" title="Drag to move widget">⋮⋮</div>
+        <div class="card did-i" data-widget-id="did-i">
+            <div class="widget-title-bar" data-widget-title="Did I...">
                 <h2>Did I...</h2>
+                <div class="window-controls">
+                    <div class="minimize-btn">−</div>
+                </div>
             </div>
 
             <ul class="checkbox-list sortable" id="taskList">
@@ -31,10 +33,12 @@
             </ul>
         </div>
 
-        <div class="card events" draggable="true" data-widget-id="events" style="background: linear-gradient(135deg, #4CAF50, #45a049);">
-            <div class="section-header">
-                <div class="widget-drag-handle" title="Drag to move widget">⋮⋮</div>
+        <div class="card events" data-widget-id="events" style="background: linear-gradient(135deg, #4CAF50, #45a049);">
+            <div class="widget-title-bar" data-widget-title="When is...">
                 <h2>When is...</h2>
+                <div class="window-controls">
+                    <div class="minimize-btn">−</div>
+                </div>
             </div>
 
             <!-- Inline add event item -->
@@ -79,17 +83,63 @@
     </div>
 
     <style>
-        .section-header {
+        .widget-title-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 16px;
+            padding: 8px 16px;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 12px 12px 0 0;
+            margin: -16px -16px 16px -16px;
+            cursor: move;
+            user-select: none;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.2s ease;
         }
 
-        .section-header h2 {
+        .widget-title-bar:hover {
+            background: rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(15px);
+        }
+
+        .widget-title-bar:active {
+            background: rgba(0, 0, 0, 0.2);
+            transform: scale(0.98);
+        }
+
+        .widget-title-bar h2 {
             color: white;
             text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
             margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .window-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .minimize-btn {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .minimize-btn:hover {
+            background: rgba(255, 255, 255, 0.5);
+            transform: scale(1.1);
         }
 
         .add-button {
@@ -342,63 +392,56 @@
         }
 
         /* Widget drag and drop styles */
-        .widget-drag-handle {
-            cursor: move;
-            padding: 0 8px;
-            color: rgba(255, 255, 255, 0.7);
-            font-size: 16px;
-            user-select: none;
-            margin-right: 8px;
-        }
-
-        .widget-drag-handle:hover {
-            color: white;
-        }
-
-        .section-header {
-            position: relative;
-        }
 
         .dashboard {
             position: relative;
         }
 
         .card.widget-dragging {
-            opacity: 0.6;
-            transform: rotate(2deg);
+            opacity: 0.8;
+            transform: rotate(5deg) scale(1.05);
             z-index: 1000;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            transition: none;
         }
 
         .card.widget-drag-over {
-            border: 3px dashed rgba(255, 255, 255, 0.9) !important;
-            background: rgba(255, 255, 255, 0.15) !important;
-            transform: translateY(-3px) scale(1.02);
+            transform: scale(1.05);
+            transition: all 0.3s ease;
+            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.6);
+        }
+
+        .drop-zone-indicator {
+            position: fixed;
+            width: 300px;
+            height: 200px;
+            border: 3px dashed rgba(255, 255, 255, 0.8);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            pointer-events: none;
+            z-index: 999;
+            display: none;
+            animation: pulse 0.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { opacity: 0.5; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .widget-snap-preview {
+            position: fixed;
+            width: 300px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            border-radius: 16px;
+            backdrop-filter: blur(5px);
+            pointer-events: none;
+            z-index: 998;
+            display: none;
             transition: all 0.2s ease;
-        }
-
-        .card.widget-drag-over::before {
-            content: '';
-            position: absolute;
-            top: -15px;
-            left: -3px;
-            right: -3px;
-            height: 30px;
-            background: linear-gradient(to bottom, rgba(255, 255, 255, 0.4), transparent);
-            border-radius: 8px 8px 0 0;
-            z-index: -1;
-        }
-
-        .card.widget-drag-over::after {
-            content: '';
-            position: absolute;
-            bottom: -15px;
-            left: -3px;
-            right: -3px;
-            height: 30px;
-            background: linear-gradient(to top, rgba(255, 255, 255, 0.4), transparent);
-            border-radius: 0 0 8px 8px;
-            z-index: -1;
         }
 
         .widget-drop-indicator {
@@ -1362,203 +1405,302 @@
             if (parts.length === 2) return parts.pop().split(';').shift();
         }
 
-        // Widget drag and drop functionality
+        // iPhone-style widget drag and drop functionality
         let draggedWidget = null;
-        let widgetDragStartPosition = null;
-
-        function initializeWidgetDragDropForElement(widget) {
-            // Remove draggable from the widget itself
-            widget.draggable = false;
-
-            // Add draggable only to the drag handle
-            const dragHandle = widget.querySelector('.widget-drag-handle');
-            if (dragHandle) {
-                dragHandle.draggable = true;
-                dragHandle.addEventListener('dragstart', handleWidgetDragStart);
-                dragHandle.addEventListener('dragend', handleWidgetDragEnd);
-            }
-
-            widget.addEventListener('dragover', handleWidgetDragOver);
-            widget.addEventListener('drop', handleWidgetDrop);
-            widget.addEventListener('dragenter', handleWidgetDragEnter);
-            widget.addEventListener('dragleave', handleWidgetDragLeave);
-        }
+        let isDragging = false;
+        let dragStartPos = { x: 0, y: 0 };
+        let dragOffset = { x: 0, y: 0 };
+        let dropZoneIndicator = null;
+        let snapPreview = null;
 
         function initializeWidgetDragDrop() {
             const dashboard = document.getElementById('dashboard');
             const widgets = dashboard.querySelectorAll('.card[data-widget-id]');
 
+            // Create drop zone indicator
+            dropZoneIndicator = document.createElement('div');
+            dropZoneIndicator.className = 'drop-zone-indicator';
+            document.body.appendChild(dropZoneIndicator);
+
+            // Create snap preview
+            snapPreview = document.createElement('div');
+            snapPreview.className = 'widget-snap-preview';
+            document.body.appendChild(snapPreview);
+
             widgets.forEach(widget => {
                 initializeWidgetDragDropForElement(widget);
             });
-
-            // Prevent default drag behavior on dashboard
-            dashboard.addEventListener('dragover', e => e.preventDefault());
         }
 
-        function handleWidgetDragStart(e) {
-            // 'this' is the drag handle, find the parent widget
-            draggedWidget = this.closest('.card');
-            if (!draggedWidget) {
-                e.preventDefault();
-                return;
-            }
+        function initializeWidgetDragDropForElement(widget) {
+            const titleBar = widget.querySelector('.widget-title-bar');
+            if (!titleBar) return;
+
+            // Mouse events for dragging
+            titleBar.addEventListener('mousedown', handleMouseDown);
             
-            widgetDragStartPosition = Array.from(draggedWidget.parentNode.children).indexOf(draggedWidget);
-            draggedWidget.classList.add('widget-dragging');
-
-            // Set drag data
-            e.dataTransfer.effectAllowed = 'move';
-            e.dataTransfer.setData('text/plain', draggedWidget.dataset.widgetId || '');
+            // Touch events for mobile
+            titleBar.addEventListener('touchstart', handleTouchStart, { passive: false });
         }
 
-        function handleWidgetDragEnd(e) {
-            // Clean up dragging state
-            if (draggedWidget) {
-                draggedWidget.classList.remove('widget-dragging');
+        function handleMouseDown(e) {
+            e.preventDefault();
+            startDrag(e, e.clientX, e.clientY);
+        }
+
+        function handleTouchStart(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            startDrag(e, touch.clientX, touch.clientY);
+        }
+
+        function startDrag(e, clientX, clientY) {
+            draggedWidget = e.target.closest('.card');
+            if (!draggedWidget) return;
+
+            isDragging = true;
+            const rect = draggedWidget.getBoundingClientRect();
+            
+            dragStartPos = { x: clientX, y: clientY };
+            dragOffset = {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+
+            // Add dragging styles
+            draggedWidget.classList.add('widget-dragging');
+            draggedWidget.style.position = 'fixed';
+            draggedWidget.style.zIndex = '1000';
+            draggedWidget.style.left = rect.left + 'px';
+            draggedWidget.style.top = rect.top + 'px';
+            draggedWidget.style.width = rect.width + 'px';
+            draggedWidget.style.height = rect.height + 'px';
+
+            // Add global event listeners
+            document.addEventListener('mousemove', handleMouseMove);
+            document.addEventListener('mouseup', handleMouseUp);
+            document.addEventListener('touchmove', handleTouchMove, { passive: false });
+            document.addEventListener('touchend', handleTouchEnd);
+
+            // Prevent text selection during drag
+            document.body.style.userSelect = 'none';
+        }
+
+        function handleMouseMove(e) {
+            if (!isDragging) return;
+            updateDragPosition(e.clientX, e.clientY);
+        }
+
+        function handleTouchMove(e) {
+            if (!isDragging) return;
+            e.preventDefault();
+            const touch = e.touches[0];
+            updateDragPosition(touch.clientX, touch.clientY);
+        }
+
+        function updateDragPosition(clientX, clientY) {
+            if (!draggedWidget) return;
+
+            // Update widget position
+            const newLeft = clientX - dragOffset.x;
+            const newTop = clientY - dragOffset.y;
+            
+            draggedWidget.style.left = newLeft + 'px';
+            draggedWidget.style.top = newTop + 'px';
+
+            // Find drop target
+            const targetWidget = findDropTarget(clientX, clientY);
+            
+            if (targetWidget && targetWidget !== draggedWidget) {
+                showDropZone(targetWidget, clientX, clientY);
+            } else {
+                hideDropZone();
+            }
+        }
+
+        function findDropTarget(x, y) {
+            const dashboard = document.getElementById('dashboard');
+            const widgets = dashboard.querySelectorAll('.card[data-widget-id]:not(.widget-dragging)');
+            
+            for (let widget of widgets) {
+                const rect = widget.getBoundingClientRect();
+                if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
+                    return widget;
+                }
+            }
+            return null;
+        }
+
+        function showDropZone(targetWidget, mouseX, mouseY) {
+            const rect = targetWidget.getBoundingClientRect();
+            const centerY = rect.top + rect.height / 2;
+            const isAbove = mouseY < centerY;
+
+            // Show drop zone indicator
+            dropZoneIndicator.style.display = 'block';
+            
+            if (isAbove) {
+                dropZoneIndicator.style.left = rect.left + 'px';
+                dropZoneIndicator.style.top = (rect.top - 110) + 'px';
+            } else {
+                dropZoneIndicator.style.left = rect.left + 'px';
+                dropZoneIndicator.style.top = (rect.bottom + 10) + 'px';
             }
 
-            // Clean up any drop indicators
-            document.querySelectorAll('.widget-drop-indicator').forEach(indicator => {
-                indicator.remove();
-            });
+            // Add visual feedback to target
+            targetWidget.classList.add('widget-drag-over');
+        }
 
-            // Clean up drag over classes and border styles
+        function hideDropZone() {
+            dropZoneIndicator.style.display = 'none';
             document.querySelectorAll('.widget-drag-over').forEach(widget => {
                 widget.classList.remove('widget-drag-over');
-                widget.style.borderTop = '';
-                widget.style.borderBottom = '';
-                widget.style.boxShadow = '';
             });
-
-            draggedWidget = null;
         }
 
-        function handleWidgetDragOver(e) {
-            if (!draggedWidget || draggedWidget === this) {
-                return;
-            }
+        function handleMouseUp(e) {
+            if (!isDragging) return;
+            endDrag(e.clientX, e.clientY);
+        }
 
-            e.preventDefault();
-            e.dataTransfer.dropEffect = 'move';
+        function handleTouchEnd(e) {
+            if (!isDragging) return;
+            const touch = e.changedTouches[0];
+            endDrag(touch.clientX, touch.clientY);
+        }
+
+        function endDrag(clientX, clientY) {
+            if (!draggedWidget) return;
+
+            // Find final drop target
+            const targetWidget = findDropTarget(clientX, clientY);
             
-            // Add visual drop indicator with enhanced feedback
-            this.classList.add('widget-drag-over');
-            
-            // Show where the widget will be dropped with more generous zones
-            const targetRect = this.getBoundingClientRect();
-            const dropY = e.clientY;
-            const midPoint = targetRect.top + (targetRect.height * 0.3); // Top 30% for "before"
-            
-            // Clear previous border styles first
-            this.style.borderTop = '';
-            this.style.borderBottom = '';
-            this.style.boxShadow = '';
-            
-            // Add different visual feedback for top vs bottom drop
-            if (dropY < midPoint) {
-                this.style.borderTop = '4px solid rgba(255, 255, 255, 0.9)';
-                this.style.boxShadow = '0 -15px 30px rgba(255, 255, 255, 0.2)';
+            if (targetWidget && targetWidget !== draggedWidget) {
+                // Perform the drop
+                performWidgetDrop(targetWidget, clientX, clientY);
             } else {
-                this.style.borderBottom = '4px solid rgba(255, 255, 255, 0.9)';
-                this.style.boxShadow = '0 15px 30px rgba(255, 255, 255, 0.2)';
+                // Animate back to original position
+                animateWidgetBack();
             }
+
+            // Clean up
+            cleanup();
         }
 
-        function handleWidgetDragEnter(e) {
-            if (draggedWidget && draggedWidget !== this) {
-                e.preventDefault();
-                this.classList.add('widget-drag-over');
-            }
-        }
-
-        function handleWidgetDragLeave(e) {
-            // Only remove styles if we're actually leaving the widget
-            const rect = this.getBoundingClientRect();
-            const x = e.clientX;
-            const y = e.clientY;
-            
-            if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) {
-                this.classList.remove('widget-drag-over');
-                this.style.borderTop = '';
-                this.style.borderBottom = '';
-                this.style.boxShadow = '';
-            }
-        }
-
-        function handleWidgetDrop(e) {
-            e.preventDefault();
-            
-            // Clean up visual indicators immediately
-            this.classList.remove('widget-drag-over');
-            this.style.borderTop = '';
-            this.style.borderBottom = '';
-            this.style.boxShadow = '';
-
-            if (!draggedWidget || draggedWidget === this) {
-                return;
-            }
-
+        function performWidgetDrop(targetWidget, mouseX, mouseY) {
             const dashboard = document.getElementById('dashboard');
-            
-            // Validate that both elements exist and are in the dashboard
-            if (!dashboard || !dashboard.contains(this) || !dashboard.contains(draggedWidget)) {
-                console.error('Invalid drag operation: missing dashboard or widgets not in DOM');
-                return;
+            const rect = targetWidget.getBoundingClientRect();
+            const centerY = rect.top + rect.height / 2;
+            const isAbove = mouseY < centerY;
+
+            // Remove from current position
+            const placeholder = document.createElement('div');
+            placeholder.style.display = 'none';
+            draggedWidget.parentNode.insertBefore(placeholder, draggedWidget);
+
+            // Insert at new position
+            if (isAbove) {
+                dashboard.insertBefore(draggedWidget, targetWidget);
+            } else {
+                const nextSibling = targetWidget.nextElementSibling;
+                if (nextSibling) {
+                    dashboard.insertBefore(draggedWidget, nextSibling);
+                } else {
+                    dashboard.appendChild(draggedWidget);
+                }
             }
 
-            try {
-                // Get drop position relative to target widget
-                const targetRect = this.getBoundingClientRect();
-                const dropY = e.clientY;
-                const midPoint = targetRect.top + (targetRect.height * 0.3); // Top 30% for "before"
-                
-                // Determine if we should insert before or after
-                const shouldInsertBefore = dropY < midPoint;
-                
-                // Store reference to the target element before any DOM manipulation
-                const targetWidget = this;
-                
-                // Ensure draggedWidget is still valid and in the DOM
-                if (!draggedWidget || !draggedWidget.parentNode) {
-                    console.error('Invalid dragged widget or widget not in DOM');
-                    return;
-                }
-                
-                // Insert the widget in its new position without removing it first
-                if (shouldInsertBefore) {
-                    // Insert before this widget
-                    dashboard.insertBefore(draggedWidget, targetWidget);
-                } else {
-                    // Insert after this widget
-                    const nextSibling = targetWidget.nextElementSibling;
-                    if (nextSibling && nextSibling !== draggedWidget) {
-                        dashboard.insertBefore(draggedWidget, nextSibling);
-                    } else if (!nextSibling) {
-                        dashboard.appendChild(draggedWidget);
-                    }
-                    // If nextSibling is the draggedWidget itself, no action needed
-                }
-                
-                // Re-initialize drag and drop for all widgets to ensure event handlers are correct
-                const allWidgets = dashboard.querySelectorAll('.card[data-widget-id]');
-                allWidgets.forEach(widget => {
-                    initializeWidgetDragDropForElement(widget);
-                });
-                
-                // Save the new order
-                saveWidgetOrder();
-                
-                console.log('Widget successfully moved');
-                
-            } catch (error) {
-                console.error('Error during widget drop:', error);
-                // Try to restore the widget to dashboard if it's not there
-                if (draggedWidget && !dashboard.contains(draggedWidget)) {
-                    dashboard.appendChild(draggedWidget);
-                    initializeWidgetDragDropForElement(draggedWidget);
+            // Remove placeholder
+            placeholder.remove();
+
+            // Animate to new position
+            animateWidgetToPosition();
+            
+            // Save new order
+            saveWidgetOrder();
+        }
+
+        function animateWidgetBack() {
+            const dashboard = document.getElementById('dashboard');
+            const widgets = Array.from(dashboard.querySelectorAll('.card[data-widget-id]'));
+            const currentIndex = widgets.indexOf(draggedWidget);
+            
+            // Calculate where the widget should be
+            let targetTop = 0;
+            for (let i = 0; i < currentIndex; i++) {
+                if (widgets[i] !== draggedWidget) {
+                    targetTop += widgets[i].getBoundingClientRect().height + 24; // 24px gap
                 }
             }
+
+            const dashboardRect = dashboard.getBoundingClientRect();
+            const targetLeft = dashboardRect.left + 16; // 16px padding
+
+            animateWidgetTo(targetLeft, dashboardRect.top + targetTop + 16);
+        }
+
+        function animateWidgetToPosition() {
+            const rect = draggedWidget.getBoundingClientRect();
+            const dashboard = document.getElementById('dashboard');
+            const dashboardRect = dashboard.getBoundingClientRect();
+            
+            // Calculate target position based on new DOM position
+            const widgets = Array.from(dashboard.querySelectorAll('.card[data-widget-id]'));
+            const newIndex = widgets.indexOf(draggedWidget);
+            
+            let targetTop = dashboardRect.top + 16; // Initial padding
+            for (let i = 0; i < newIndex; i++) {
+                if (widgets[i] !== draggedWidget) {
+                    const siblingRect = widgets[i].getBoundingClientRect();
+                    targetTop += siblingRect.height + 24; // 24px gap
+                }
+            }
+
+            const targetLeft = dashboardRect.left + 16; // 16px padding
+            animateWidgetTo(targetLeft, targetTop);
+        }
+
+        function animateWidgetTo(targetLeft, targetTop) {
+            draggedWidget.style.transition = 'all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+            draggedWidget.style.left = targetLeft + 'px';
+            draggedWidget.style.top = targetTop + 'px';
+            draggedWidget.style.transform = 'scale(1) rotate(0deg)';
+
+            setTimeout(() => {
+                resetWidgetStyles();
+            }, 300);
+        }
+
+        function resetWidgetStyles() {
+            if (!draggedWidget) return;
+            
+            draggedWidget.style.position = '';
+            draggedWidget.style.left = '';
+            draggedWidget.style.top = '';
+            draggedWidget.style.width = '';
+            draggedWidget.style.height = '';
+            draggedWidget.style.zIndex = '';
+            draggedWidget.style.transition = '';
+            draggedWidget.style.transform = '';
+            draggedWidget.classList.remove('widget-dragging');
+        }
+
+        function cleanup() {
+            isDragging = false;
+            hideDropZone();
+            
+            // Remove global event listeners
+            document.removeEventListener('mousemove', handleMouseMove);
+            document.removeEventListener('mouseup', handleMouseUp);
+            document.removeEventListener('touchmove', handleTouchMove);
+            document.removeEventListener('touchend', handleTouchEnd);
+            
+            // Restore text selection
+            document.body.style.userSelect = '';
+            
+            setTimeout(() => {
+                draggedWidget = null;
+            }, 350);
         }
 
         function saveWidgetOrder() {
