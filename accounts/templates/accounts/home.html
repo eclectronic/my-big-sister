@@ -1626,49 +1626,25 @@
 
             console.log('Dropping widget on target:', targetWidget.dataset.widgetId);
 
-            // Get current positions in DOM
-            const allWidgets = Array.from(dashboard.querySelectorAll('.card[data-widget-id]'));
-            const draggedIndex = allWidgets.indexOf(draggedWidget);
-            const targetIndex = allWidgets.indexOf(targetWidget);
-            
             // Determine drop position based on mouse position
             const rect = targetWidget.getBoundingClientRect();
             const centerY = rect.top + rect.height / 2;
             const isAbove = mouseY < centerY;
 
-            // Calculate where we want to insert
-            let insertIndex;
-            if (isAbove) {
-                insertIndex = targetIndex;
-            } else {
-                insertIndex = targetIndex + 1;
-            }
-
-            // Don't move if already in correct position
-            if (draggedIndex === insertIndex || (draggedIndex === insertIndex - 1 && !isAbove)) {
-                console.log('Widget already in correct position');
-                animateWidgetToPosition();
-                return;
-            }
-
             try {
-                // Get reference to the widget that should come after our insertion point
-                let referenceWidget = null;
-                if (insertIndex < allWidgets.length) {
-                    referenceWidget = allWidgets[insertIndex];
-                    // If the reference widget is the dragged widget itself, get the next one
-                    if (referenceWidget === draggedWidget && insertIndex + 1 < allWidgets.length) {
-                        referenceWidget = allWidgets[insertIndex + 1];
-                    } else if (referenceWidget === draggedWidget) {
-                        referenceWidget = null; // Insert at end
-                    }
-                }
-
-                // Insert at new position
-                if (referenceWidget && referenceWidget !== draggedWidget) {
-                    dashboard.insertBefore(draggedWidget, referenceWidget);
+                // Simple approach: just swap positions based on drop location
+                if (isAbove) {
+                    // Insert before target widget
+                    dashboard.insertBefore(draggedWidget, targetWidget);
                 } else {
-                    dashboard.appendChild(draggedWidget);
+                    // Insert after target widget
+                    const nextSibling = targetWidget.nextElementSibling;
+                    if (nextSibling && nextSibling !== draggedWidget) {
+                        dashboard.insertBefore(draggedWidget, nextSibling);
+                    } else {
+                        // If no next sibling or next sibling is the dragged widget, append to end
+                        dashboard.appendChild(draggedWidget);
+                    }
                 }
 
                 console.log('Widget successfully moved');
@@ -1684,6 +1660,7 @@
                 if (!dashboard.contains(draggedWidget)) {
                     dashboard.appendChild(draggedWidget);
                 }
+                animateWidgetToPosition();
             }
         }
 
