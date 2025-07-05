@@ -11,14 +11,15 @@
                 </div>
             </div>
 
+            <!-- Inline add task item -->
+            <div class="add-task-inline" id="addTaskInline">
+                <div class="task-placeholder" onclick="startAddingTask()" tabindex="0">
+                    <div class="task-time" style="color: white; text-align: left; font-size: 24px; font-weight: bold;">+</div>
+                    <div class="task-title" style="opacity: 0;"></div>
+                </div>
+            </div>
+
             <ul class="checkbox-list sortable" id="taskList">
-                <!-- Inline add task item at top -->
-                <li class="add-task-inline" id="addTaskInline">
-                    <span class="drag-handle" style="opacity: 0.3;">⋮⋮</span>
-                    <input type="text" class="task-title-input" placeholder="Add a task..." style="flex: 1; border: 1px solid #87ceeb; outline: none; background: white; padding: 8px; border-radius: 3px; margin: 0 8px;">
-                    <span class="task-icon recurring-toggle" style="opacity: 0.7; cursor: pointer; padding: 0 8px; user-select: none;" onclick="toggleNewTaskRecurring(this)" title="Click to make recurring">①</span>
-                    <button class="check-new-task" onclick="saveNewTask(this)" style="background: #87ceeb; color: white; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; margin-left: 8px; font-size: 16px; line-height: 1;">✓</button>
-                </li>
                 {% for task in tasks %}
                 <li data-task-id="{{ task.id }}" {% if task.is_recurring %}class="recurring"{% endif %}>
                     <span class="drag-handle">⋮⋮</span>
@@ -44,7 +45,7 @@
             <!-- Inline add event item -->
             <div class="add-event-inline" id="addEventInline">
                 <div class="event-placeholder" onclick="startAddingEvent()" tabindex="0">
-                    <div class="event-time" style="opacity: 0.5; text-align: center; font-size: 24px;">+</div>
+                    <div class="event-time" style="color: white; text-align: left; font-size: 24px; font-weight: bold;">+</div>
                     <div class="event-title" style="opacity: 0;"></div>
                 </div>
             </div>
@@ -168,33 +169,41 @@
         }
 
         .add-task-inline {
-            display: flex;
-            align-items: center;
-            padding: 12px;
-            margin: 8px 0;
-            background: rgba(255, 255, 255, 0.9);
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-            transition: all 0.2s ease;
-            border-left: 4px solid #87ceeb;
+            margin-bottom: 16px;
         }
 
-        .add-task-inline:hover {
-            background: white;
-            transform: translateX(2px);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        .event-placeholder, .task-placeholder {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+            cursor: pointer;
         }
 
         .event-placeholder {
             border-left: 4px solid rgba(76, 175, 80, 0.5);
         }
 
-        .event-placeholder .event-time {
+        .task-placeholder {
+            border-left: 4px solid rgba(135, 206, 235, 0.5);
+        }
+
+        .event-placeholder:hover, .task-placeholder:hover {
+            background: white;
+            transform: translateX(4px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .event-placeholder .event-time, .task-placeholder .task-time {
             min-width: 140px;
             margin-right: 16px;
         }
 
-        .event-placeholder .event-title {
+        .event-placeholder .event-title, .task-placeholder .task-title {
             flex: 1;
         }
 
@@ -582,20 +591,66 @@
             });
         }
 
-        // Initialize add task functionality
-        document.addEventListener('DOMContentLoaded', function() {
-            const addTaskInput = document.querySelector('.add-task-inline .task-title-input');
-            
-            if (addTaskInput) {
-                // Handle keyboard events
-                addTaskInput.onkeydown = function(e) {
-                    if (e.key === 'Enter') {
-                        e.preventDefault();
-                        saveNewTask(document.querySelector('.add-task-inline .check-new-task'));
-                    }
-                };
-            }
-        });
+        
+
+        function startAddingTask() {
+            const placeholder = document.querySelector('.task-placeholder');
+            const container = placeholder.parentNode;
+
+            // Create inline editing interface
+            const newTaskContainer = document.createElement('div');
+            newTaskContainer.className = 'adding-new-task';
+            newTaskContainer.style.display = 'flex';
+            newTaskContainer.style.alignItems = 'center';
+            newTaskContainer.style.background = 'rgba(255, 255, 255, 0.9)';
+            newTaskContainer.style.borderRadius = '8px';
+            newTaskContainer.style.padding = '12px 16px';
+            newTaskContainer.style.borderLeft = '4px solid #87ceeb';
+            newTaskContainer.style.gap = '8px';
+            newTaskContainer.style.marginBottom = '16px';
+
+            newTaskContainer.innerHTML = `
+                <input type="text" placeholder="Task title..." style="flex: 1; padding: 4px; border: 1px solid #87ceeb; border-radius: 3px;">
+                <span class="task-icon recurring-toggle" style="opacity: 0.7; cursor: pointer; padding: 0 8px; user-select: none;" onclick="toggleNewTaskRecurring(this)" title="Click to make recurring">①</span>
+                <button onclick="saveNewTaskFromPlaceholder(this)" style="background: #87ceeb; color: white; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer;">✓</button>
+            `;
+
+            container.replaceChild(newTaskContainer, placeholder);
+
+            // Focus the title input
+            const titleInput = newTaskContainer.querySelector('input[type="text"]');
+            titleInput.focus();
+
+            // Handle keyboard events
+            titleInput.onkeydown = function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    saveNewTaskFromPlaceholder(newTaskContainer.querySelector('button'));
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    cancelAddTask();
+                }
+            };
+
+            // Handle save button click
+            const saveButton = newTaskContainer.querySelector('button');
+            saveButton.onkeydown = function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    saveNewTaskFromPlaceholder(this);
+                }
+            };
+
+            titleInput.onblur = function(e) {
+                if (!newTaskContainer.contains(e.relatedTarget)) {
+                    setTimeout(() => {
+                        if (!newTaskContainer.contains(document.activeElement)) {
+                            cancelAddTask();
+                        }
+                    }, 100);
+                }
+            };
+        }
 
         function startAddingEvent() {
             const placeholder = document.querySelector('.event-placeholder');
@@ -1184,6 +1239,80 @@
                 console.error('Error saving task:', error);
                 titleInput.focus();
             });
+        }
+
+        function saveNewTaskFromPlaceholder(button) {
+            const container = button.closest('.adding-new-task');
+            const titleInput = container.querySelector('input[type="text"]');
+            const recurringIcon = container.querySelector('.task-icon');
+
+            const title = titleInput.value.trim();
+            const isRecurring = recurringIcon ? recurringIcon.textContent === '🔄' : false;
+
+            if (!title) {
+                titleInput.focus();
+                return;
+            }
+
+            fetch('/add-task/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: `title=${encodeURIComponent(title)}&is_recurring=${isRecurring}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Create new task element and add it to the task list
+                const newTaskItem = document.createElement('li');
+                newTaskItem.setAttribute('data-task-id', data.id);
+                if (data.is_recurring) {
+                    newTaskItem.classList.add('recurring');
+                }
+                newTaskItem.draggable = true;
+                newTaskItem.tabIndex = 0;
+                
+                newTaskItem.innerHTML = `
+                    <span class="drag-handle">⋮⋮</span>
+                    <input type="checkbox" onchange="toggleTask(${data.id}, this)">
+                    <span class="task-text" onclick="editTaskTitle(this, ${data.id})">${title}</span>
+                    <span class="task-icon" onclick="toggleRecurring(${data.id}, this)" title="${data.is_recurring ? 'Recurring task' : 'One-time task'}">
+                        ${data.is_recurring ? '🔄' : '①'}
+                    </span>
+                    <button class="delete-task" onclick="deleteTask(${data.id}, this)">×</button>
+                `;
+
+                // Add to the task list
+                const taskList = document.getElementById('taskList');
+                taskList.appendChild(newTaskItem);
+
+                // Reset the add interface
+                cancelAddTask();
+                
+                // Update task order in the backend
+                saveTaskOrder();
+            })
+            .catch(error => {
+                console.error('Error saving task:', error);
+                titleInput.focus();
+            });
+        }
+
+        function cancelAddTask() {
+            const addingItem = document.querySelector('.adding-new-task');
+            if (!addingItem) return;
+            
+            const container = addingItem.parentNode;
+            const placeholder = document.createElement('div');
+            placeholder.className = 'add-task-inline';
+            placeholder.innerHTML = `
+                <div class="task-placeholder" onclick="startAddingTask()" tabindex="0">
+                    <div class="task-time" style="color: white; text-align: left; font-size: 24px; font-weight: bold;">+</div>
+                    <div class="task-title" style="opacity: 0;"></div>
+                </div>
+            `;
+            container.replaceChild(placeholder.firstElementChild, addingItem);
         }
 
         function saveNewEvent(button) {
@@ -1903,10 +2032,7 @@
                     // Check if we're in the task widget
                     if (focusedElement.closest('.did-i')) {
                         e.preventDefault();
-                        const addTaskInput = document.querySelector('.add-task-inline .task-title-input');
-                        if (addTaskInput) {
-                            addTaskInput.focus();
-                        }
+                        startAddingTask();
                     }
                     // Check if we're in the events widget
                     else if (focusedElement.closest('.events')) {
