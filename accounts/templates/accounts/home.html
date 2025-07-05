@@ -92,11 +92,15 @@
             background: rgba(0, 0, 0, 0.1);
             border-radius: 12px 12px 0 0;
             margin: -16px -16px 16px -16px;
-            cursor: move;
             user-select: none;
             backdrop-filter: blur(10px);
             border-bottom: 1px solid rgba(255, 255, 255, 0.2);
             transition: all 0.2s ease;
+        }
+
+        .widget-title-bar h2 {
+            cursor: move;
+            flex: 1;
         }
 
         .widget-title-bar:hover {
@@ -141,6 +145,17 @@
         .minimize-btn:hover {
             background: rgba(255, 255, 255, 0.5);
             transform: scale(1.1);
+        }
+
+        /* Minimized widget styles */
+        .card.minimized {
+            height: auto !important;
+            min-height: auto !important;
+        }
+
+        .card.minimized .widget-title-bar {
+            border-radius: 12px;
+            margin-bottom: 0;
         }
 
         .add-button {
@@ -1530,22 +1545,62 @@
             const titleBar = widget.querySelector('.widget-title-bar');
             if (!titleBar) return;
 
-            // Mouse events for dragging
+            // Mouse events for dragging - only on title area, not buttons
             titleBar.addEventListener('mousedown', handleMouseDown);
             
             // Touch events for mobile
             titleBar.addEventListener('touchstart', handleTouchStart, { passive: false });
+
+            // Initialize minimize button
+            const minimizeBtn = titleBar.querySelector('.minimize-btn');
+            if (minimizeBtn) {
+                minimizeBtn.addEventListener('click', handleMinimizeClick);
+            }
         }
 
         function handleMouseDown(e) {
+            // Don't start drag if clicking on window controls
+            if (e.target.closest('.window-controls')) {
+                return;
+            }
             e.preventDefault();
             startDrag(e, e.clientX, e.clientY);
         }
 
         function handleTouchStart(e) {
+            // Don't start drag if touching window controls
+            if (e.target.closest('.window-controls')) {
+                return;
+            }
             e.preventDefault();
             const touch = e.touches[0];
             startDrag(e, touch.clientX, touch.clientY);
+        }
+
+        function handleMinimizeClick(e) {
+            e.stopPropagation();
+            e.preventDefault();
+            
+            const widget = e.target.closest('.card');
+            const content = widget.querySelector('.card > :not(.widget-title-bar)');
+            
+            if (widget.classList.contains('minimized')) {
+                // Restore
+                widget.classList.remove('minimized');
+                if (content) {
+                    content.style.display = '';
+                }
+                e.target.textContent = '−';
+                e.target.title = 'Minimize';
+            } else {
+                // Minimize
+                widget.classList.add('minimized');
+                if (content) {
+                    content.style.display = 'none';
+                }
+                e.target.textContent = '+';
+                e.target.title = 'Restore';
+            }
         }
 
         function startDrag(e, clientX, clientY) {
