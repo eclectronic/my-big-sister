@@ -1429,17 +1429,28 @@
                 const dropY = e.clientY;
                 const targetCenterY = rect.top + rect.height / 2;
 
-                // Determine whether to insert before or after
+                // Get all widgets in the dashboard
+                const dashboard = document.getElementById('dashboard');
+                const allWidgets = Array.from(dashboard.querySelectorAll('.card[data-widget-id]'));
+                const draggedIndex = allWidgets.indexOf(draggedWidget);
+                const targetIndex = allWidgets.indexOf(this);
+
+                // Determine whether to insert before or after based on drop position and drag direction
                 if (dropY < targetCenterY) {
-                    // Insert before
+                    // Insert before the target
                     this.parentNode.insertBefore(draggedWidget, this);
                 } else {
-                    // Insert after - handle the case where nextSibling is null
-                    if (this.nextSibling) {
-                        this.parentNode.insertBefore(draggedWidget, this.nextSibling);
+                    // Insert after the target
+                    if (draggedIndex < targetIndex) {
+                        // Dragging from left to right (or top to bottom)
+                        if (this.nextSibling) {
+                            this.parentNode.insertBefore(draggedWidget, this.nextSibling);
+                        } else {
+                            this.parentNode.appendChild(draggedWidget);
+                        }
                     } else {
-                        // If no next sibling, append to end
-                        this.parentNode.appendChild(draggedWidget);
+                        // Dragging from right to left (or bottom to top)
+                        this.parentNode.insertBefore(draggedWidget, this);
                     }
                 }
 
