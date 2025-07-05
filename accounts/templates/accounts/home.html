@@ -14,7 +14,7 @@
             <!-- Inline add task item -->
             <div class="add-task-inline" id="addTaskInline">
                 <div class="task-placeholder" onclick="startAddingTask()" tabindex="0">
-                    <div class="task-time" style="color: white; text-align: left; font-size: 24px; font-weight: bold;">+</div>
+                    <div class="task-time" style="color: black; text-align: left; font-size: 24px; font-weight: bold;">+</div>
                     <div class="task-title" style="opacity: 0;"></div>
                 </div>
             </div>
@@ -45,7 +45,7 @@
             <!-- Inline add event item -->
             <div class="add-event-inline" id="addEventInline">
                 <div class="event-placeholder" onclick="startAddingEvent()" tabindex="0">
-                    <div class="event-time" style="color: white; text-align: left; font-size: 24px; font-weight: bold;">+</div>
+                    <div class="event-time" style="color: black; text-align: left; font-size: 24px; font-weight: bold;">+</div>
                     <div class="event-title" style="opacity: 0;"></div>
                 </div>
             </div>
@@ -201,6 +201,8 @@
         .event-placeholder .event-time, .task-placeholder .task-time {
             min-width: 140px;
             margin-right: 16px;
+            color: black !important;
+            text-align: left !important;
         }
 
         .event-placeholder .event-title, .task-placeholder .task-title {
@@ -1308,7 +1310,7 @@
             placeholder.className = 'add-task-inline';
             placeholder.innerHTML = `
                 <div class="task-placeholder" onclick="startAddingTask()" tabindex="0">
-                    <div class="task-time" style="color: white; text-align: left; font-size: 24px; font-weight: bold;">+</div>
+                    <div class="task-time" style="color: black; text-align: left; font-size: 24px; font-weight: bold;">+</div>
                     <div class="task-title" style="opacity: 0;"></div>
                 </div>
             `;
@@ -1354,7 +1356,7 @@
             placeholder.className = 'add-event-inline';
             placeholder.innerHTML = `
                 <div class="event-placeholder" onclick="startAddingEvent()" tabindex="0">
-                    <div class="event-time" style="opacity: 0.5; text-align: center; font-size: 24px;">+</div>
+                    <div class="event-time" style="color: black; text-align: left; font-size: 24px; font-weight: bold;">+</div>
                     <div class="event-title" style="opacity: 0;"></div>
                 </div>
             `;
