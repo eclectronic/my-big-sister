@@ -1443,15 +1443,14 @@
             // Show where the widget will be dropped with more generous zones
             const targetRect = this.getBoundingClientRect();
             const dropY = e.clientY;
-            const extendedTopZone = targetRect.top - 30; // 30px above widget
-            const midPoint = targetRect.top + (targetRect.height * 0.4); // Top 40% of widget
+            const midPoint = targetRect.top + (targetRect.height * 0.5); // Middle of widget
             
             // Clear previous border styles first
             this.style.borderTop = '';
             this.style.borderBottom = '';
             
             // Add different visual feedback for top vs bottom drop
-            if (dropY < extendedTopZone || dropY < midPoint) {
+            if (dropY < midPoint) {
                 this.style.borderTop = '4px solid rgba(255, 255, 255, 0.9)';
                 this.style.boxShadow = '0 -15px 30px rgba(255, 255, 255, 0.2)';
             } else {
@@ -1490,10 +1489,9 @@
             e.preventDefault();
 
             const dashboard = document.getElementById('dashboard');
-            const draggedId = draggedWidget.dataset.widgetId;
-
+            
             // Ensure we have valid elements
-            if (!draggedId || !dashboard.contains(this) || !dashboard.contains(draggedWidget)) {
+            if (!dashboard.contains(this) || !dashboard.contains(draggedWidget)) {
                 this.classList.remove('widget-drag-over');
                 this.style.borderTop = '';
                 this.style.borderBottom = '';
@@ -1504,52 +1502,27 @@
                 // Get drop position relative to target widget
                 const targetRect = this.getBoundingClientRect();
                 const dropY = e.clientY;
+                const midPoint = targetRect.top + (targetRect.height * 0.5); // Middle of widget
                 
-                // More generous drop zones with clear boundaries
-                const extendedTopZone = targetRect.top - 30; // 30px above widget
-                const midPoint = targetRect.top + (targetRect.height * 0.4); // Top 40% of widget
-                
-                // Get all widgets to determine current positions
-                const allWidgets = Array.from(dashboard.querySelectorAll('.card[data-widget-id]'));
-                const draggedIndex = allWidgets.indexOf(draggedWidget);
-                const targetIndex = allWidgets.indexOf(this);
-                
-                // Only proceed if we have valid indices
-                if (draggedIndex === -1 || targetIndex === -1) {
-                    console.warn('Could not find widget indices');
-                    return;
-                }
-
-                let shouldInsertBefore = false;
-                
-                // Determine insertion logic based on drop position
-                if (dropY < extendedTopZone || dropY < midPoint) {
-                    // Dropping in top zone or above widget - insert before
-                    shouldInsertBefore = true;
-                } else {
-                    // Dropping in bottom zone - insert after
-                    shouldInsertBefore = false;
-                }
+                // Determine if we should insert before or after
+                const shouldInsertBefore = dropY < midPoint;
                 
                 // Actually move the widget
                 if (shouldInsertBefore) {
                     // Insert before this widget
-                    if (draggedIndex !== targetIndex - 1) { // Only move if position actually changes
-                        dashboard.insertBefore(draggedWidget, this);
-                        saveWidgetOrder();
-                    }
+                    dashboard.insertBefore(draggedWidget, this);
                 } else {
                     // Insert after this widget
                     const nextSibling = this.nextElementSibling;
-                    if (draggedWidget !== nextSibling) { // Only move if position actually changes
-                        if (nextSibling) {
-                            dashboard.insertBefore(draggedWidget, nextSibling);
-                        } else {
-                            dashboard.appendChild(draggedWidget);
-                        }
-                        saveWidgetOrder();
+                    if (nextSibling) {
+                        dashboard.insertBefore(draggedWidget, nextSibling);
+                    } else {
+                        dashboard.appendChild(draggedWidget);
                     }
                 }
+                
+                // Save the new order
+                saveWidgetOrder();
                 
             } catch (error) {
                 console.error('Error during widget drop:', error);
@@ -1563,6 +1536,7 @@
             this.classList.remove('widget-drag-over');
             this.style.borderTop = '';
             this.style.borderBottom = '';
+            this.style.boxShadow = '';
         }
 
         function saveWidgetOrder() {
