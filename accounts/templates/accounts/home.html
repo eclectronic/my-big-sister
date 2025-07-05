@@ -411,47 +411,15 @@
             box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.6);
         }
 
-        .drop-zone-indicator {
-            position: fixed;
-            width: 300px;
-            height: 200px;
-            border: 3px dashed rgba(255, 255, 255, 0.8);
-            border-radius: 16px;
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            pointer-events: none;
-            z-index: 999;
-            display: none;
-            animation: pulse 0.5s ease-in-out infinite alternate;
-        }
-
-        @keyframes pulse {
-            from { opacity: 0.5; transform: scale(0.95); }
-            to { opacity: 1; transform: scale(1); }
-        }
-
-        .widget-snap-preview {
-            position: fixed;
-            width: 300px;
-            height: 200px;
-            background: rgba(255, 255, 255, 0.2);
-            border: 2px solid rgba(255, 255, 255, 0.6);
-            border-radius: 16px;
-            backdrop-filter: blur(5px);
-            pointer-events: none;
-            z-index: 998;
-            display: none;
-            transition: all 0.2s ease;
-        }
-
-        .widget-drop-indicator {
+        .widget-drop-hint {
             position: absolute;
             width: 100%;
-            height: 4px;
+            height: 3px;
             background: rgba(255, 255, 255, 0.8);
             border-radius: 2px;
             z-index: 999;
             display: none;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
         }
 
         /* Modal styles */
@@ -1417,15 +1385,10 @@
             const dashboard = document.getElementById('dashboard');
             const widgets = dashboard.querySelectorAll('.card[data-widget-id]');
 
-            // Create drop zone indicator
+            // Create simple drop hint indicator
             dropZoneIndicator = document.createElement('div');
-            dropZoneIndicator.className = 'drop-zone-indicator';
-            document.body.appendChild(dropZoneIndicator);
-
-            // Create snap preview
-            snapPreview = document.createElement('div');
-            snapPreview.className = 'widget-snap-preview';
-            document.body.appendChild(snapPreview);
+            dropZoneIndicator.className = 'widget-drop-hint';
+            dashboard.appendChild(dropZoneIndicator);
 
             widgets.forEach(widget => {
                 initializeWidgetDragDropForElement(widget);
@@ -1508,20 +1471,14 @@
             draggedWidget.style.left = newLeft + 'px';
             draggedWidget.style.top = newTop + 'px';
 
-            // Hide the dragged widget from hit detection by temporarily setting pointer-events
-            draggedWidget.style.pointerEvents = 'none';
-            
-            // Find drop target using elementFromPoint for better accuracy
-            const elementUnder = document.elementFromPoint(clientX, clientY);
-            const targetWidget = elementUnder ? elementUnder.closest('.card[data-widget-id]:not(.widget-dragging)') : null;
-            
-            // Restore pointer events
-            draggedWidget.style.pointerEvents = '';
+            // Find drop target
+            const dashboard = document.getElementById('dashboard');
+            const targetWidget = findDropTarget(clientX, clientY);
             
             if (targetWidget && targetWidget !== draggedWidget) {
-                showDropZone(targetWidget, clientX, clientY);
+                showDropHint(targetWidget, clientX, clientY);
             } else {
-                hideDropZone();
+                hideDropHint();
             }
         }
 
@@ -1553,27 +1510,27 @@
             return closestWidget;
         }
 
-        function showDropZone(targetWidget, mouseX, mouseY) {
+        function showDropHint(targetWidget, mouseX, mouseY) {
             const rect = targetWidget.getBoundingClientRect();
             const centerY = rect.top + rect.height / 2;
             const isAbove = mouseY < centerY;
 
-            // Show drop zone indicator
+            // Show subtle drop hint line
             dropZoneIndicator.style.display = 'block';
+            dropZoneIndicator.style.left = '0';
+            dropZoneIndicator.style.width = '100%';
             
             if (isAbove) {
-                dropZoneIndicator.style.left = rect.left + 'px';
-                dropZoneIndicator.style.top = (rect.top - 110) + 'px';
+                dropZoneIndicator.style.top = (rect.top - targetWidget.parentElement.getBoundingClientRect().top - 2) + 'px';
             } else {
-                dropZoneIndicator.style.left = rect.left + 'px';
-                dropZoneIndicator.style.top = (rect.bottom + 10) + 'px';
+                dropZoneIndicator.style.top = (rect.bottom - targetWidget.parentElement.getBoundingClientRect().top + 12) + 'px';
             }
 
             // Add visual feedback to target
             targetWidget.classList.add('widget-drag-over');
         }
 
-        function hideDropZone() {
+        function hideDropHint() {
             dropZoneIndicator.style.display = 'none';
             document.querySelectorAll('.widget-drag-over').forEach(widget => {
                 widget.classList.remove('widget-drag-over');
@@ -1618,39 +1575,59 @@
         function performWidgetDrop(targetWidget, mouseX, mouseY) {
             const dashboard = document.getElementById('dashboard');
             
-            // Ensure both widgets are valid DOM elements
-            if (!draggedWidget || !targetWidget || !dashboard.contains(draggedWidget) || !dashboard.contains(targetWidget)) {
-                console.error('Invalid widget references for drop operation');
+            if (!draggedWidget || !targetWidget || draggedWidget === targetWidget) {
+                console.log('Invalid drop: same widget or missing widgets');
+                animateWidgetToPosition();
                 return;
             }
 
-            console.log('Dropping widget on target:', targetWidget.dataset.widgetId);
+            console.log('Dropping widget', draggedWidget.dataset.widgetId, 'on target:', targetWidget.dataset.widgetId);
+
+            // Get all current widgets in order
+            const allWidgets = Array.from(dashboard.querySelectorAll('.card[data-widget-id]'));
+            const draggedIndex = allWidgets.indexOf(draggedWidget);
+            const targetIndex = allWidgets.indexOf(targetWidget);
+
+            if (draggedIndex === -1 || targetIndex === -1) {
+                console.error('Widget not found in dashboard');
+                animateWidgetToPosition();
+                return;
+            }
 
             // Determine drop position based on mouse position
             const rect = targetWidget.getBoundingClientRect();
             const centerY = rect.top + rect.height / 2;
             const isAbove = mouseY < centerY;
 
+            let newIndex = isAbove ? targetIndex : targetIndex + 1;
+            
+            // Don't move if it's already in the right position
+            if (draggedIndex === newIndex || (draggedIndex === newIndex - 1 && !isAbove)) {
+                console.log('Widget already in correct position');
+                animateWidgetToPosition();
+                return;
+            }
+
             try {
-                // Simple approach: just swap positions based on drop location
-                if (isAbove) {
-                    // Insert before target widget
-                    dashboard.insertBefore(draggedWidget, targetWidget);
+                // Remove dragged widget temporarily
+                draggedWidget.remove();
+                
+                // Get updated widget list
+                const updatedWidgets = Array.from(dashboard.querySelectorAll('.card[data-widget-id]'));
+                
+                // Adjust target index if dragged widget was before target
+                if (draggedIndex < targetIndex) {
+                    newIndex--;
+                }
+                
+                // Insert at new position
+                if (newIndex >= updatedWidgets.length) {
+                    dashboard.appendChild(draggedWidget);
                 } else {
-                    // Insert after target widget
-                    const nextSibling = targetWidget.nextElementSibling;
-                    if (nextSibling && nextSibling !== draggedWidget) {
-                        dashboard.insertBefore(draggedWidget, nextSibling);
-                    } else {
-                        // If no next sibling or next sibling is the dragged widget, append to end
-                        dashboard.appendChild(draggedWidget);
-                    }
+                    dashboard.insertBefore(draggedWidget, updatedWidgets[newIndex]);
                 }
 
                 console.log('Widget successfully moved');
-
-                // Animate to new position
-                animateWidgetToPosition();
                 
                 // Save new order
                 saveWidgetOrder();
@@ -1660,8 +1637,9 @@
                 if (!dashboard.contains(draggedWidget)) {
                     dashboard.appendChild(draggedWidget);
                 }
-                animateWidgetToPosition();
             }
+
+            animateWidgetToPosition();
         }
 
         function animateWidgetBack() {
@@ -1726,7 +1704,7 @@
 
         function cleanup() {
             isDragging = false;
-            hideDropZone();
+            hideDropHint();
             
             // Remove global event listeners
             document.removeEventListener('mousemove', handleMouseMove);
