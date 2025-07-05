@@ -1508,8 +1508,15 @@
             draggedWidget.style.left = newLeft + 'px';
             draggedWidget.style.top = newTop + 'px';
 
-            // Find drop target
-            const targetWidget = findDropTarget(clientX, clientY);
+            // Hide the dragged widget from hit detection by temporarily setting pointer-events
+            draggedWidget.style.pointerEvents = 'none';
+            
+            // Find drop target using elementFromPoint for better accuracy
+            const elementUnder = document.elementFromPoint(clientX, clientY);
+            const targetWidget = elementUnder ? elementUnder.closest('.card[data-widget-id]:not(.widget-dragging)') : null;
+            
+            // Restore pointer events
+            draggedWidget.style.pointerEvents = '';
             
             if (targetWidget && targetWidget !== draggedWidget) {
                 showDropZone(targetWidget, clientX, clientY);
@@ -1522,15 +1529,25 @@
             const dashboard = document.getElementById('dashboard');
             const widgets = dashboard.querySelectorAll('.card[data-widget-id]:not(.widget-dragging)');
             
+            // First try exact hit detection
             for (let widget of widgets) {
                 const rect = widget.getBoundingClientRect();
-                // Add some padding to make drop zones more generous
-                const padding = 20;
+                if (x >= rect.left && x <= rect.right && 
+                    y >= rect.top && y <= rect.bottom) {
+                    return widget;
+                }
+            }
+            
+            // If no exact hit, try with padding
+            for (let widget of widgets) {
+                const rect = widget.getBoundingClientRect();
+                const padding = 50; // Increased padding for better detection
                 if (x >= rect.left - padding && x <= rect.right + padding && 
                     y >= rect.top - padding && y <= rect.bottom + padding) {
                     return widget;
                 }
             }
+            
             return null;
         }
 
@@ -1598,31 +1615,52 @@
 
         function performWidgetDrop(targetWidget, mouseX, mouseY) {
             const dashboard = document.getElementById('dashboard');
-            const rect = targetWidget.getBoundingClientRect();
-            const centerY = rect.top + rect.height / 2;
-            const isAbove = mouseY < centerY;
-
+            
             // Ensure both widgets are valid DOM elements
             if (!draggedWidget || !targetWidget || !dashboard.contains(draggedWidget) || !dashboard.contains(targetWidget)) {
                 console.error('Invalid widget references for drop operation');
                 return;
             }
 
-            // Insert at new position directly without placeholder
+            console.log('Dropping widget on target:', targetWidget.dataset.widgetId);
+
+            // Get current positions in DOM
+            const allWidgets = Array.from(dashboard.querySelectorAll('.card[data-widget-id]'));
+            const draggedIndex = allWidgets.indexOf(draggedWidget);
+            const targetIndex = allWidgets.indexOf(targetWidget);
+            
+            // Don't move if already in correct position
+            if (Math.abs(draggedIndex - targetIndex) <= 1) {
+                console.log('Widget already in correct position');
+                animateWidgetToPosition();
+                return;
+            }
+
+            // Determine drop position based on mouse position
+            const rect = targetWidget.getBoundingClientRect();
+            const centerY = rect.top + rect.height / 2;
+            const isAbove = mouseY < centerY;
+
             try {
+                // Remove dragged widget from DOM temporarily
+                const draggedParent = draggedWidget.parentNode;
+                draggedWidget.remove();
+
+                // Insert at new position
                 if (isAbove) {
                     // Insert before the target widget
                     dashboard.insertBefore(draggedWidget, targetWidget);
                 } else {
                     // Insert after the target widget
                     const nextSibling = targetWidget.nextElementSibling;
-                    if (nextSibling && nextSibling !== draggedWidget) {
+                    if (nextSibling) {
                         dashboard.insertBefore(draggedWidget, nextSibling);
-                    } else if (!nextSibling) {
+                    } else {
                         dashboard.appendChild(draggedWidget);
                     }
-                    // If nextSibling is draggedWidget, no movement needed
                 }
+
+                console.log('Widget successfully moved');
 
                 // Animate to new position
                 animateWidgetToPosition();
