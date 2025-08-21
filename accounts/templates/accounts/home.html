@@ -1639,9 +1639,9 @@
 
             // Parse current date/time from the display text
             // This is a simple parser - you might need to adjust based on your date format
-            const today = new Date();
-            dateInput.value = today.toISOString().split('T')[0];
-            timeInput.value = today.getHours().toString().padStart(2, '0') + ':' + today.getMinutes().toString().padStart(2, '0');
+            const editCurrentDate = new Date();
+            dateInput.value = editCurrentDate.toISOString().split('T')[0];
+            timeInput.value = editCurrentDate.getHours().toString().padStart(2, '0') + ':' + editCurrentDate.getMinutes().toString().padStart(2, '0');
 
             editContainer.appendChild(dateInput);
             editContainer.appendChild(timeInput);
@@ -2644,6 +2644,15 @@
                         this.textContent = '+';
                         this.title = 'Enable editing';
 
+                        // Hide add boxes explicitly
+                        const addTaskBox = widget.querySelector('.add-task-inline');
+                        const addEventBox = widget.querySelector('.add-event-inline');
+                        const addShortcutBox = widget.querySelector('.add-shortcut-inline');
+                        
+                        if (addTaskBox) addTaskBox.style.display = 'none';
+                        if (addEventBox) addEventBox.style.display = 'none';
+                        if (addShortcutBox) addShortcutBox.style.display = 'none';
+
                         // Disable dragging for items
                         widget.querySelectorAll('li').forEach(li => {
                             li.draggable = false;
@@ -2653,6 +2662,15 @@
                         widget.classList.add('edit-mode');
                         this.textContent = '−';
                         this.title = 'Disable editing';
+
+                        // Show add boxes explicitly
+                        const addTaskBox = widget.querySelector('.add-task-inline');
+                        const addEventBox = widget.querySelector('.add-event-inline');
+                        const addShortcutBox = widget.querySelector('.add-shortcut-inline');
+                        
+                        if (addTaskBox) addTaskBox.style.display = 'block';
+                        if (addEventBox) addEventBox.style.display = 'block';
+                        if (addShortcutBox) addShortcutBox.style.display = 'block';
 
                         // Enable dragging for items
                         widget.querySelectorAll('li').forEach(li => {
