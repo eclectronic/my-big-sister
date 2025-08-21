@@ -1046,13 +1046,11 @@
             newEventContainer.innerHTML = `
                 <div style="display: flex; gap: 8px; align-items: center;">
                     <input type="date" id="inlineEventDate" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
-                    <div style="display: flex; flex-direction: column; gap: 2px;">
-                        <label style="display: flex; align-items: center; gap: 4px; font-size: 12px; color: #666; cursor: pointer;">
-                            <input type="checkbox" id="inlineEventAllDay" checked style="margin: 0;">
-                            All day
-                        </label>
-                        <input type="time" id="inlineEventTime" style="display: none; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
-                    </div>
+                    <label style="display: flex; align-items: center; gap: 4px; font-size: 12px; color: #666; cursor: pointer; white-space: nowrap;">
+                        <input type="checkbox" id="inlineEventAllDay" checked style="margin: 0;">
+                        All day
+                    </label>
+                    <input type="time" id="inlineEventTime" style="display: none; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
                 </div>
                 <div style="display: flex; gap: 8px;">
                     <input type="text" placeholder="Add new event..." style="flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
@@ -1062,10 +1060,14 @@
 
             container.replaceChild(newEventContainer, placeholder);
 
+            // Set current date as default
+            const dateInput = newEventContainer.querySelector('#inlineEventDate');
+            const now = new Date();
+            dateInput.value = now.toISOString().split('T')[0];
+
             // Set up time input with clear button
             const timeInput = newEventContainer.querySelector('#inlineEventTime');
             const allDayCheckbox = newEventContainer.querySelector('#inlineEventAllDay');
-            const clearTimeButton = newEventContainer.querySelector('.clear-time'); // This button is not in the new HTML, but will be handled by timeInput.oninput
 
             allDayCheckbox.onchange = function() {
                 if (this.checked) {
