@@ -4,11 +4,11 @@ from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.forms import UserCreationForm
-from .models import Task, Event
+from .models import Task, Event, Shortcut
 import json
 from datetime import date, time
 from django.utils import timezone
-from .models import Task, Event
+from .models import Task, Event, Shortcut
 from django.urls import path
 from django.contrib import messages
 
@@ -44,6 +44,8 @@ def home(request):
     reset_recurring_tasks()
     tasks = Task.objects.filter(user=request.user)
     events = Event.objects.filter(user=request.user)
+    shortcuts = Shortcut.objects.filter(user=request.user).order_by('order')
+
 
     # Group events by timeframe
     today = date.today()
@@ -85,7 +87,7 @@ def home(request):
     # Sort past events in reverse chronological order (most recent first)
     event_groups['past'].sort(key=lambda e: (e.event_date, e.event_time or time.min), reverse=True)
 
-    return render(request, 'accounts/home.html', {'tasks': tasks, 'event_groups': event_groups})
+    return render(request, 'accounts/home.html', {'tasks': tasks, 'event_groups': event_groups, 'shortcuts': shortcuts})
 
 @login_required
 def add_task(request):
@@ -267,6 +269,59 @@ def update_task_order(request):
             # Update the order for each task
             for index, task_id in enumerate(task_ids):
                 Task.objects.filter(id=task_id, user=request.user).update(order=index)
+
+            return JsonResponse({'status': 'success'})
+        except Exception as e:
+            return JsonResponse({'error': str(e)}, status=400)
+    return JsonResponse({'error': 'Invalid request'}, status=400)
+
+
+@login_required
+def add_shortcut(request):
+    if request.method == 'POST':
+        title = request.POST.get('title')
+        url = request.POST.get('url')
+        shortcut = Shortcut.objects.create(
+            user=request.user,
+            title=title,
+            url=url
+        )
+        return JsonResponse({
+            'id': shortcut.id,
+            'title': shortcut.title,
+            'url': shortcut.url
+        })
+    return JsonResponse({'error': 'Invalid request'}, status=400)
+
+@login_required
+def delete_shortcut(request, shortcut_id):
+    try:
+        shortcut = Shortcut.objects.get(id=shortcut_id, user=request.user)
+        shortcut.delete()
+        return JsonResponse({'status': 'success'})
+    except Shortcut.DoesNotExist:
+        return JsonResponse({'error': 'Shortcut not found'}, status=404)
+
+@login_required
+def update_shortcut(request, shortcut_id):
+    if request.method == 'POST':
+        shortcut = get_object_or_404(Shortcut, id=shortcut_id, user=request.user)
+        shortcut.title = request.POST.get('title')
+        shortcut.url = request.POST.get('url')
+        shortcut.save()
+        return JsonResponse({'status': 'success'})
+    return JsonResponse({'error': 'Invalid request'}, status=400)
+
+@login_required
+def update_shortcut_order(request):
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            shortcut_ids = data.get('shortcut_ids', [])
+
+            # Update the order for each shortcut
+            for index, shortcut_id in enumerate(shortcut_ids):
+                Shortcut.objects.filter(id=shortcut_id, user=request.user).update(order=index)
 
             return JsonResponse({'status': 'success'})
         except Exception as e:
