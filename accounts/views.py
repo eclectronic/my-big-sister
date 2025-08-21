@@ -229,9 +229,9 @@ def update_event_datetime(request, event_id):
         if event_date:
             event.event_date = event_date
 
-        # Handle event_time - convert empty string to None
+        # Handle event_time - convert empty string or 'null' to None
         if 'event_time' in request.POST:
-            if event_time == '' or event_time is None:
+            if event_time == '' or event_time is None or event_time == 'null':
                 event.event_time = None
             else:
                 event.event_time = event_time

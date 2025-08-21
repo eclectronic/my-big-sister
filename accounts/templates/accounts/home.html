@@ -1024,7 +1024,7 @@
         function startAddingEvent() {
             const placeholder = document.querySelector('.event-placeholder');
             if (!placeholder) return;
-            
+
             const container = placeholder.parentNode;
             if (!container) return;
 
@@ -1109,7 +1109,7 @@
                 e.preventDefault();
                 saveNewEvent(this);
             };
-            
+
             saveButton.onkeydown = function(e) {
                 if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
@@ -1532,7 +1532,7 @@
             // Hide the delete button during edit mode
             const eventRow = element.closest('.event-row');
             if (!eventRow) return;
-            
+
             const deleteButton = eventRow.querySelector('.delete-event');
             if (deleteButton) {
                 deleteButton.style.display = 'none';
@@ -1541,7 +1541,7 @@
             // Hide the original title element and create editable one
             const titleElement = eventRow.querySelector('.event-title');
             if (!titleElement) return;
-            
+
             titleElement.style.display = 'none';
 
             const titleInput = document.createElement('input');
@@ -1622,40 +1622,10 @@
 
                 if (newTitleValue && newTitleValue !== titleElement.textContent) {
                     updateEventTitle(eventIdParam, newTitleValue);
-                    titleElement.textContent = newTitleValue;
                 }
 
-                // Restore original elements
-                element.style.display = '';
-                titleElement.style.display = '';
-                if (deleteButton) deleteButton.style.display = '';
-
-                if (editContainer.parentNode) {
-                    editContainer.remove();
-                }
-
-                // Update the time display without reloading the page
-                const parsedDateValue = new Date(newDateValue);
-                const parsedTimeValue = !isAllDay && newTimeValue ? new Date(`1970-01-01T${newTimeValue}`) : null;
-
-                // Format the new display text
-                const dayAbbr = parsedDateValue.toLocaleDateString('en-US', { weekday: 'short' });
-                const monthDay = `${parsedDateValue.getMonth() + 1}/${parsedDateValue.getDate()}`;
-
-                let newDisplayText = `${dayAbbr} ${monthDay}`;
-                if (parsedTimeValue) {
-                    const timeStr = parsedTimeValue.toLocaleTimeString('en-US', {
-                        hour: 'numeric',
-                        minute: '2-digit',
-                        hour12: true
-                    }).toLowerCase();
-                    newDisplayText += ` ${timeStr}`;
-                } else if (!isAllDay) {
-                    // Show a placeholder if it was a time but now cleared or all day
-                    newDisplayText += ` all day`;
-                }
-
-                element.textContent = newDisplayText;
+                // Since the date may have changed and events need to be regrouped, reload the page
+                location.reload();
             }
 
             function cancelEdit() {
@@ -2011,7 +1981,7 @@
                     <div class="event-title" style="color: #888; margin-left: 15px; font-style: italic;">Add a new event</div>
                 </div>
             `;
-            
+
             const placeholderElement = placeholder.firstElementChild;
             if (placeholderElement && container.contains(addingItem)) {
                 container.replaceChild(placeholderElement, addingItem);
