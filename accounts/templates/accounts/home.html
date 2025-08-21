@@ -52,7 +52,7 @@
 
             <div class="event-container">
                 {% for group_name, events in event_groups.items %}
-                    {% if events %}
+                    {% if events and group_name != 'past' %}
                         <div class="event-section-header">
                             {% if group_name == 'today' %}Today
                             {% elif group_name == 'soon' %}Soon
@@ -68,6 +68,22 @@
                         {% endfor %}
                     {% endif %}
                 {% endfor %}
+                
+                {% if event_groups.past %}
+                    <div class="event-section-header past-events-header" onclick="togglePastEvents()" style="cursor: pointer; user-select: none;">
+                        Past Events
+                        <span class="past-events-arrow" style="float: right; transition: transform 0.2s;">▼</span>
+                    </div>
+                    <div class="past-events-container" style="display: none;">
+                        {% for event in event_groups.past %}
+                        <div class="event-row past-event" data-event-id="{{ event.id }}">
+                            <div class="event-time" onclick="editEventDateTime(this, {{ event.id }})" tabindex="0">{{ event.relative_date }}</div>
+                            <div class="event-title" onclick="editEventTitle(this, {{ event.id }})" tabindex="0">{{ event.title }}</div>
+                            <button class="delete-event" onclick="deleteEvent({{ event.id }}, this)">×</button>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
             </div>
         </div>
     </div>
@@ -334,6 +350,32 @@
 
         .event-section-header:first-child {
             margin-top: 0;
+        }
+
+        .past-events-header {
+            opacity: 0.8;
+            position: relative;
+        }
+
+        .past-events-header:hover {
+            opacity: 1;
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .past-events-arrow {
+            transition: transform 0.2s ease;
+        }
+
+        .past-events-container.collapsed .past-events-arrow {
+            transform: rotate(-90deg);
+        }
+
+        .past-event {
+            opacity: 0.7;
+        }
+
+        .past-event:hover {
+            opacity: 1;
         }
 
 
@@ -1517,6 +1559,22 @@
             let value = `; ${document.cookie}`;
             let parts = value.split(`; ${name}=`);
             if (parts.length === 2) return parts.pop().split(';').shift();
+        }
+
+        function togglePastEvents() {
+            const container = document.querySelector('.past-events-container');
+            const arrow = document.querySelector('.past-events-arrow');
+            const header = document.querySelector('.past-events-header');
+            
+            if (container.style.display === 'none' || container.style.display === '') {
+                container.style.display = 'block';
+                arrow.style.transform = 'rotate(-90deg)';
+                header.classList.add('collapsed');
+            } else {
+                container.style.display = 'none';
+                arrow.style.transform = 'rotate(0deg)';
+                header.classList.remove('collapsed');
+            }
         }
 
         // iPhone-style widget drag and drop functionality

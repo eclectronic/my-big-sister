@@ -51,7 +51,8 @@ def home(request):
     event_groups = {
         'today': [],
         'soon': [],
-        'later': []
+        'later': [],
+        'past': []
     }
 
     # Add relative time display for events and categorize them
@@ -70,12 +71,17 @@ def home(request):
             event.relative_date = f"{day_abbr} {month_day}"
         
         # Categorize events
-        if event_date == today:
+        if event_date < today:
+            event_groups['past'].append(event)
+        elif event_date == today:
             event_groups['today'].append(event)
         elif tomorrow <= event_date <= week_away:
             event_groups['soon'].append(event)
         else:
             event_groups['later'].append(event)
+    
+    # Sort past events in reverse chronological order (most recent first)
+    event_groups['past'].sort(key=lambda e: (e.event_date, e.event_time or timezone.time.min), reverse=True)
 
     return render(request, 'accounts/home.html', {'tasks': tasks, 'event_groups': event_groups})
 
