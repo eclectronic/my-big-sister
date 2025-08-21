@@ -758,6 +758,48 @@
             box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
         }
 
+        /* Event editor responsive styles */
+        .event-edit-container {
+            max-width: 100% !important;
+            overflow: hidden;
+        }
+
+        .event-edit-container input {
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* Responsive adjustments for narrow containers */
+        @media (max-width: 400px) {
+            .event-edit-container {
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 6px !important;
+            }
+            
+            .event-edit-container input {
+                width: 100% !important;
+                min-width: auto !important;
+            }
+            
+            .event-edit-container button {
+                align-self: center !important;
+                margin-left: 0 !important;
+                margin-top: 4px !important;
+            }
+        }
+
+        /* Container adjustments for events widget */
+        .events .event-container {
+            overflow: hidden;
+        }
+
+        .events .event-row {
+            max-width: 100%;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+
         /* Modal styles */
         .modal-overlay {
             display: none;
@@ -1388,34 +1430,74 @@
             input.select();
         }
 
-        function editEventDateTime(element, eventId) {
+        function editEventDateTime(element, eventIdParam) {
             const currentText = element.textContent;
             const editContainer = document.createElement('div');
-            editContainer.style.display = 'flex';
-            editContainer.style.gap = '4px';
-            editContainer.style.alignItems = 'center';
+            editContainer.className = 'event-edit-container';
+            editContainer.style.cssText = `
+                display: flex;
+                flex-wrap: wrap;
+                gap: 4px;
+                align-items: center;
+                box-sizing: border-box;
+                max-width: 100%;
+                padding: 8px;
+                background: rgba(255, 255, 255, 0.95);
+                border: 2px solid #4CAF50;
+                border-radius: 8px;
+                margin: 4px 0;
+            `;
 
             const dateInput = document.createElement('input');
             dateInput.type = 'date';
-            dateInput.style.padding = '4px';
-            dateInput.style.border = '1px solid #4CAF50';
-            dateInput.style.borderRadius = '3px';
+            dateInput.style.cssText = `
+                padding: 4px;
+                border: 1px solid #4CAF50;
+                border-radius: 3px;
+                font-size: 12px;
+                min-width: 120px;
+                flex-shrink: 0;
+                box-sizing: border-box;
+            `;
 
             const timeContainer = document.createElement('div');
-            timeContainer.style.position = 'relative';
-            timeContainer.style.display = 'inline-block';
+            timeContainer.style.cssText = `
+                position: relative;
+                display: inline-block;
+                flex-shrink: 0;
+            `;
 
             const timeInput = document.createElement('input');
             timeInput.type = 'time';
             timeInput.placeholder = 'All day';
-            timeInput.style.padding = '4px';
-            timeInput.style.border = '1px solid #4CAF50';
-            timeInput.style.borderRadius = '3px';
+            timeInput.style.cssText = `
+                padding: 4px;
+                border: 1px solid #4CAF50;
+                border-radius: 3px;
+                font-size: 12px;
+                width: 90px;
+                box-sizing: border-box;
+            `;
 
             const clearTimeButton = document.createElement('button');
             clearTimeButton.type = 'button';
             clearTimeButton.innerHTML = '×';
-            clearTimeButton.style.cssText = 'position: absolute; right: 2px; top: 50%; transform: translateY(-50%); background: #ff4444; color: white; border: none; border-radius: 50%; width: 16px; height: 16px; font-size: 10px; cursor: pointer; line-height: 1; display: none;';
+            clearTimeButton.style.cssText = `
+                position: absolute;
+                right: 2px;
+                top: 50%;
+                transform: translateY(-50%);
+                background: #ff4444;
+                color: white;
+                border: none;
+                border-radius: 50%;
+                width: 16px;
+                height: 16px;
+                font-size: 10px;
+                cursor: pointer;
+                line-height: 1;
+                display: none;
+            `;
 
             timeContainer.appendChild(timeInput);
             timeContainer.appendChild(clearTimeButton);
@@ -1439,16 +1521,20 @@
             const titleInput = document.createElement('input');
             titleInput.type = 'text';
             titleInput.value = titleElement.textContent;
-            titleInput.style.background = 'white';
-            titleInput.style.border = '1px solid #ccc';
-            titleInput.style.padding = '2px 4px';
-            titleInput.style.borderRadius = '3px';
-            titleInput.style.flex = '1';
-            titleInput.style.marginLeft = '16px';
+            titleInput.style.cssText = `
+                background: white;
+                border: 1px solid #ccc;
+                padding: 4px 6px;
+                border-radius: 3px;
+                flex: 1;
+                min-width: 100px;
+                font-size: 12px;
+                box-sizing: border-box;
+            `;
             titleInput.placeholder = 'Event title';
 
             // Fetch the current event data to get the actual date
-            fetch(`/get-event/${eventId}/`)
+            fetch(`/get-event/${eventIdParam}/`)
                 .then(response => response.json())
                 .then(data => {
                     if (data.event_date) {
@@ -1492,17 +1578,17 @@
                 if (isSaving) return;
                 isSaving = true;
 
-                const newDate = dateInput.value;
-                const newTime = timeInput.value;
-                const newTitle = titleInput.value.trim();
+                const newDateValue = dateInput.value;
+                const newTimeValue = timeInput.value;
+                const newTitleValue = titleInput.value.trim();
 
-                if (newDate) {
-                    updateEventDateTime(eventId, newDate, newTime);
+                if (newDateValue) {
+                    updateEventDateTime(eventIdParam, newDateValue, newTimeValue);
                 }
 
-                if (newTitle && newTitle !== titleElement.textContent) {
-                    updateEventTitle(eventId, newTitle);
-                    titleElement.textContent = newTitle;
+                if (newTitleValue && newTitleValue !== titleElement.textContent) {
+                    updateEventTitle(eventIdParam, newTitleValue);
+                    titleElement.textContent = newTitleValue;
                 }
 
                 // Restore original elements
@@ -1515,16 +1601,16 @@
                 }
 
                 // Update the time display without reloading the page
-                const parsedDate = new Date(newDate);
-                const parsedTime = newTime ? new Date(`1970-01-01T${newTime}`) : null;
+                const parsedDateValue = new Date(newDateValue);
+                const parsedTimeValue = newTimeValue ? new Date(`1970-01-01T${newTimeValue}`) : null;
 
                 // Format the new display text
-                const dayAbbr = parsedDate.toLocaleDateString('en-US', { weekday: 'short' });
-                const monthDay = `${parsedDate.getMonth() + 1}/${parsedDate.getDate()}`;
+                const dayAbbr = parsedDateValue.toLocaleDateString('en-US', { weekday: 'short' });
+                const monthDay = `${parsedDateValue.getMonth() + 1}/${parsedDateValue.getDate()}`;
 
                 let newDisplayText = `${dayAbbr} ${monthDay}`;
-                if (parsedTime) {
-                    const timeStr = parsedTime.toLocaleTimeString('en-US', {
+                if (parsedTimeValue) {
+                    const timeStr = parsedTimeValue.toLocaleTimeString('en-US', {
                         hour: 'numeric',
                         minute: '2-digit',
                         hour12: true
@@ -1548,15 +1634,18 @@
             // Add confirmation button
             const confirmButton = document.createElement('button');
             confirmButton.innerHTML = '✓';
-            confirmButton.style.background = '#4CAF50';
-            confirmButton.style.color = 'white';
-            confirmButton.style.border = 'none';
-            confirmButton.style.borderRadius = '50%';
-            confirmButton.style.width = '24px';
-            confirmButton.style.height = '24px';
-            confirmButton.style.fontSize = '16px';
-            confirmButton.style.cursor = 'pointer';
-            confirmButton.style.marginLeft = '8px';
+            confirmButton.style.cssText = `
+                background: #4CAF50;
+                color: white;
+                border: none;
+                border-radius: 50%;
+                width: 24px;
+                height: 24px;
+                font-size: 16px;
+                cursor: pointer;
+                margin-left: 4px;
+                flex-shrink: 0;
+            `;
             confirmButton.title = 'Save changes';
             confirmButton.onclick = saveChanges;
 
