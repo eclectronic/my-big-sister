@@ -6,9 +6,8 @@ from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.forms import UserCreationForm
 from .models import Task, Event
 import json
-from datetime import date
+from datetime import date, time
 from django.utils import timezone
-from datetime import date
 from .models import Task, Event
 
 def reset_recurring_tasks():
@@ -81,7 +80,7 @@ def home(request):
             event_groups['later'].append(event)
     
     # Sort past events in reverse chronological order (most recent first)
-    event_groups['past'].sort(key=lambda e: (e.event_date, e.event_time or timezone.time.min), reverse=True)
+    event_groups['past'].sort(key=lambda e: (e.event_date, e.event_time or time.min), reverse=True)
 
     return render(request, 'accounts/home.html', {'tasks': tasks, 'event_groups': event_groups})
 
