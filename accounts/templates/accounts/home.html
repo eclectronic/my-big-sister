@@ -1043,9 +1043,13 @@
                 box-shadow: 0 2px 8px rgba(76, 175, 80, 0.2);
             `;
 
+            // Set current date first
+            const now = new Date();
+            const todayStr = now.toISOString().split('T')[0];
+            
             newEventContainer.innerHTML = `
                 <div style="display: flex; gap: 8px; align-items: center;">
-                    <input type="date" id="inlineEventDate" min="${now.toISOString().split('T')[0]}" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+                    <input type="date" id="inlineEventDate" min="${todayStr}" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
                     <label style="display: flex; align-items: center; gap: 4px; font-size: 12px; color: #666; cursor: pointer; white-space: nowrap;">
                         <input type="checkbox" id="inlineEventAllDay" checked style="margin: 0;">
                         All day
@@ -1062,8 +1066,7 @@
 
             // Set current date as default
             const dateInput = newEventContainer.querySelector('#inlineEventDate');
-            const now = new Date();
-            dateInput.value = now.toISOString().split('T')[0];
+            dateInput.value = todayStr;
 
             // Set up time input with clear button
             const timeInput = newEventContainer.querySelector('#inlineEventTime');
@@ -1478,6 +1481,7 @@
 
             const dateInput = document.createElement('input');
             dateInput.type = 'date';
+            const now = new Date();
             dateInput.min = now.toISOString().split('T')[0];
             dateInput.style.cssText = `
                 padding: 4px;
