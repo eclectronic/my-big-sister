@@ -1918,14 +1918,24 @@
 
         function saveNewEvent(button) {
             const container = button.closest('.event-edit-container');
+            if (!container) {
+                console.error('Container not found');
+                return;
+            }
+
             const dateInput = container.querySelector('input[type="date"]');
             const timeInput = container.querySelector('input[type="time"]');
             const titleInput = container.querySelector('input[type="text"]');
             const allDayCheckbox = container.querySelector('input[type="checkbox"]');
 
+            if (!dateInput || !titleInput || !allDayCheckbox) {
+                console.error('Required inputs not found');
+                return;
+            }
+
             const title = titleInput.value.trim();
             const eventDate = dateInput.value;
-            const eventTime = allDayCheckbox.checked ? null : timeInput.value;
+            const eventTime = allDayCheckbox.checked ? null : (timeInput ? timeInput.value : null);
 
             if (!title || !eventDate) {
                 if (!title) titleInput.focus();
@@ -1943,7 +1953,14 @@
             })
             .then(response => response.json())
             .then(data => {
-                location.reload();
+                if (data.status === 'success') {
+                    location.reload();
+                } else {
+                    console.error('Error adding event:', data);
+                }
+            })
+            .catch(error => {
+                console.error('Error adding event:', error);
             });
         }
 
@@ -1954,6 +1971,8 @@
             if (!addingItem) return;
 
             const container = addingItem.parentNode;
+            if (!container) return;
+
             const placeholder = document.createElement('div');
             placeholder.className = 'add-event-inline';
             placeholder.innerHTML = `
