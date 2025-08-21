@@ -23,5 +23,6 @@ urlpatterns = [
     path('update-event/<int:event_id>/', update_event, name='update_event'),
     path('update-event-datetime/<int:event_id>/', views.update_event_datetime, name='update_event_datetime'),
     path('get-event/<int:event_id>/', views.get_event, name='get_event'),
+    path('get-event/<int:event_id>/', views.get_event, name='get_event'),
     path('update-task-order/', views.update_task_order, name='update_task_order'),
 ]

@@ -1047,12 +1047,12 @@
                 if (isSaving) return;
                 isSaving = true;
 
-                const eventDate = dateInput.value;
-                const eventTime = timeInput.value;
+                const newEventDate = dateInput.value;
+                const newEventTime = timeInput.value;
                 const newTitle = titleInput.value.trim();
 
-                if (eventDate) {
-                    updateEventDateTime(eventId, eventDate, eventTime);
+                if (newEventDate) {
+                    updateEventDateTime(eventId, newEventDate, newEventTime);
                 }
 
                 if (newTitle && newTitle !== titleElement.textContent) {
@@ -1070,16 +1070,16 @@
                 }
 
                 // Update the time display without reloading the page
-                const eventDate = new Date(eventDate);
-                const eventTime = eventTime ? new Date(`1970-01-01T${eventTime}`) : null;
+                const parsedEventDate = new Date(newEventDate);
+                const parsedEventTime = newEventTime ? new Date(`1970-01-01T${newEventTime}`) : null;
                 
                 // Format the new display text
-                const dayAbbr = eventDate.toLocaleDateString('en-US', { weekday: 'short' });
-                const monthDay = `${eventDate.getMonth() + 1}/${eventDate.getDate()}`;
+                const dayAbbr = parsedEventDate.toLocaleDateString('en-US', { weekday: 'short' });
+                const monthDay = `${parsedEventDate.getMonth() + 1}/${parsedEventDate.getDate()}`;
                 
                 let newDisplayText = `${dayAbbr} ${monthDay}`;
-                if (eventTime) {
-                    const timeStr = eventTime.toLocaleTimeString('en-US', { 
+                if (parsedEventTime) {
+                    const timeStr = parsedEventTime.toLocaleTimeString('en-US', { 
                         hour: 'numeric', 
                         minute: '2-digit',
                         hour12: true 

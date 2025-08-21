@@ -9,6 +9,9 @@ import json
 from datetime import date, time
 from django.utils import timezone
 from .models import Task, Event
+from django.urls import path
+from django.contrib import messages
+
 
 def reset_recurring_tasks():
     today = date.today()
@@ -46,7 +49,7 @@ def home(request):
     today = date.today()
     tomorrow = today + timezone.timedelta(days=1)
     week_away = today + timezone.timedelta(days=7)
-    
+
     event_groups = {
         'today': [],
         'soon': [],
@@ -60,7 +63,7 @@ def home(request):
         # Format as "Mon 6/6" - day abbreviation and M/D format
         day_abbr = event_date.strftime("%a")  # Mon, Tue, etc.
         month_day = event_date.strftime("%-m/%-d")  # 6/6 format
-        
+
         if event.event_time:
             # Format time as 5:10pm
             time_str = event.event_time.strftime("%-I:%M%p").lower()
@@ -68,7 +71,7 @@ def home(request):
         else:
             # Show only date when no time is specified
             event.relative_date = f"{day_abbr} {month_day}"
-        
+
         # Categorize events
         if event_date < today:
             event_groups['past'].append(event)
@@ -78,7 +81,7 @@ def home(request):
             event_groups['soon'].append(event)
         else:
             event_groups['later'].append(event)
-    
+
     # Sort past events in reverse chronological order (most recent first)
     event_groups['past'].sort(key=lambda e: (e.event_date, e.event_time or time.min), reverse=True)
 
@@ -155,15 +158,13 @@ def profile(request):
 
 
 
-from django.contrib import messages
-
 @login_required
 def add_event(request):
     if request.method == 'POST':
         title = request.POST.get('title')
         event_date = request.POST.get('event_date')
         event_time = request.POST.get('event_time')
-        
+
         # Convert empty string to None
         if event_time == '':
             event_time = None
@@ -225,7 +226,7 @@ def update_event_datetime(request, event_id):
 
         if event_date:
             event.event_date = event_date
-        
+
         # Handle event_time - convert empty string to None
         if 'event_time' in request.POST:
             if event_time == '' or event_time is None:
@@ -234,7 +235,7 @@ def update_event_datetime(request, event_id):
                 event.event_time = event_time
 
         event.save()
-        
+
         # Return the updated event data for verification
         return JsonResponse({
             'status': 'success',
@@ -262,11 +263,11 @@ def update_task_order(request):
         try:
             data = json.loads(request.body)
             task_ids = data.get('task_ids', [])
-            
+
             # Update the order for each task
             for index, task_id in enumerate(task_ids):
                 Task.objects.filter(id=task_id, user=request.user).update(order=index)
-            
+
             return JsonResponse({'status': 'success'})
         except Exception as e:
             return JsonResponse({'error': str(e)}, status=400)
