@@ -2015,7 +2015,10 @@
                     <div class="task-title" style="opacity: 0;"></div>
                 </div>
             `;
-            container.replaceChild(placeholder.firstElementChild, addingItem);
+            const placeholderElement = placeholder.firstElementChild;
+            if (placeholderElement && container && container.contains(addingItem)) {
+                container.replaceChild(placeholderElement, addingItem);
+            }
         }
 
         function saveNewEvent(button) {
@@ -2102,7 +2105,7 @@
             `;
 
             const placeholderElement = placeholder.firstElementChild;
-            if (placeholderElement && container.contains(addingItem)) {
+            if (placeholderElement && container && container.contains(addingItem)) {
                 container.replaceChild(placeholderElement, addingItem);
             }
         }
@@ -2727,16 +2730,16 @@
                 btn.addEventListener('click', function(e) {
                     e.preventDefault();
                     e.stopPropagation();
-                    
+
                     const widget = this.closest('.card');
                     const isEditMode = widget.classList.contains('edit-mode');
-                    
+
                     if (isEditMode) {
                         // Switch to view mode
                         widget.classList.remove('edit-mode');
                         this.textContent = '+';
                         this.title = 'Enable editing';
-                        
+
                         // Disable dragging for items
                         widget.querySelectorAll('li').forEach(li => {
                             li.draggable = false;
@@ -2746,7 +2749,7 @@
                         widget.classList.add('edit-mode');
                         this.textContent = '−';
                         this.title = 'Disable editing';
-                        
+
                         // Enable dragging for items
                         widget.querySelectorAll('li').forEach(li => {
                             li.draggable = true;
