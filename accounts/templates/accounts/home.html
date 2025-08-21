@@ -107,9 +107,10 @@
             </div>
 
             <!-- Shortcuts list -->
-            <ul id="shortcutList" class="shortcut-list">
+            <ul id="shortcutList" class="shortcut-list sortable">
                 {% for shortcut in shortcuts %}
-                    <li class="shortcut-item" data-shortcut-id="{{ shortcut.id }}" tabindex="0">
+                    <li class="shortcut-item" data-shortcut-id="{{ shortcut.id }}" tabindex="0" draggable="true">
+                        <span class="drag-handle">⋮⋮</span>
                         <div class="shortcut-content">
                             <a href="{{ shortcut.url }}" target="_blank" class="shortcut-link">
                                 <div class="shortcut-title">
@@ -274,6 +275,23 @@
             .shortcut-actions button:hover {
                 background: linear-gradient(135deg, #DEB887, #D2B48C);
                 transform: scale(1.1);
+            }
+
+            .shortcut-item .drag-handle {
+                cursor: move;
+                padding: 0 8px;
+                color: #8B4513;
+                opacity: 0.3;
+                margin-right: 8px;
+            }
+
+            .shortcut-item:hover .drag-handle {
+                opacity: 1;
+            }
+
+            .shortcut-item.shortcut-dragging {
+                opacity: 0.5;
+                background: rgba(255, 255, 255, 0.7) !important;
             }
 
             .add-shortcut-inline {
@@ -933,6 +951,30 @@
             saveTaskOrder();
         });
 
+        // Drag and drop for shortcuts
+        const shortcutList = document.getElementById('shortcutList');
+        let draggingShortcut;
+
+        shortcutList.addEventListener('dragstart', e => {
+            draggingShortcut = e.target;
+            draggingShortcut.classList.add('shortcut-dragging');
+        });
+
+        shortcutList.addEventListener('dragover', e => {
+            e.preventDefault();
+            const afterElement = getDragAfterElement(shortcutList, e.clientY);
+            if (afterElement == null) {
+                shortcutList.appendChild(draggingShortcut);
+            } else {
+                shortcutList.insertBefore(draggingShortcut, afterElement);
+            }
+        });
+
+        shortcutList.addEventListener('dragend', e => {
+            draggingShortcut.classList.remove('shortcut-dragging');
+            saveShortcutOrder();
+        });
+
         function getDragAfterElement(container, y) {
             const draggableElements = [...container.querySelectorAll('li:not(.task-dragging)')];
             return draggableElements.reduce((closest, child) => {
@@ -957,6 +999,20 @@
                     'X-CSRFToken': getCookie('csrftoken')
                 },
                 body: JSON.stringify({ task_ids: taskIds })
+            });
+        }
+
+        function saveShortcutOrder() {
+            const shortcutItems = document.querySelectorAll('#shortcutList li');
+            const shortcutIds = Array.from(shortcutItems).map(item => item.dataset.shortcutId);
+
+            fetch('/update-shortcut-order/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({ shortcut_ids: shortcutIds })
             });
         }
 
@@ -2581,6 +2637,12 @@
         document.addEventListener('DOMContentLoaded', function() {
             // Make task items draggable
             document.querySelectorAll('#taskList li').forEach(li => {
+                li.draggable = true;
+                li.tabIndex = 0; // Make focusable
+            });
+
+            // Make shortcut items draggable
+            document.querySelectorAll('#shortcutList li').forEach(li => {
                 li.draggable = true;
                 li.tabIndex = 0; // Make focusable
             });
