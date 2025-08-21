@@ -7,7 +7,7 @@
             <div class="widget-title-bar" data-widget-title="Did I...">
                 <h2>Did I...</h2>
                 <div class="window-controls">
-                    <div class="minimize-btn">−</div>
+                    <div class="minimize-btn" title="Enable editing">+</div>
                 </div>
             </div>
 
@@ -38,7 +38,7 @@
             <div class="widget-title-bar" data-widget-title="When is...">
                 <h2>When is...</h2>
                 <div class="window-controls">
-                    <div class="minimize-btn">−</div>
+                    <div class="minimize-btn" title="Enable editing">+</div>
                 </div>
             </div>
 
@@ -94,7 +94,7 @@
             <div class="widget-title-bar" data-widget-title="Where is...">
                 <h2>Where is...</h2>
                 <div class="window-controls">
-                    <div class="minimize-btn">−</div>
+                    <div class="minimize-btn" title="Enable editing">+</div>
                 </div>
             </div>
 
@@ -1119,7 +1119,7 @@
             // Set current date first
             const currentTime = new Date();
             const todayStr = currentTime.toISOString().split('T')[0];
-            
+
             // Set current date as default and add min date restriction
             const dateInput = newEventContainer.querySelector('#inlineEventDate');
             dateInput.value = todayStr;
@@ -2764,7 +2764,7 @@
                     let focusedTask = null;
 
                     // Check if the focused element is a task or contains a task
-                    if (focusedElement.closest('#taskList')) {
+                    if (focusedElement.closest('.did-i')) {
                         focusedTask = focusedElement.matches('#taskList li') ? focusedElement : focusedElement.closest('#taskList li');
                     }
 
