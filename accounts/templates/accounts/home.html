@@ -15,7 +15,7 @@
             <div class="add-task-inline" id="addTaskInline">
                 <div class="task-placeholder" onclick="startAddingTask()" tabindex="0">
                     <div class="task-time" style="color: black; text-align: left; font-size: 24px; font-weight: bold;">+</div>
-                    <div class="task-title" style="opacity: 0;"></div>
+                    <div class="task-title" style="color: #888; margin-left: 15px; font-style: italic;">Add a new task</div>
                 </div>
             </div>
 
@@ -46,7 +46,7 @@
             <div class="add-event-inline" id="addEventInline">
                 <div class="event-placeholder" onclick="startAddingEvent()" tabindex="0">
                     <div class="event-time" style="color: black; text-align: left; font-size: 24px; font-weight: bold;">+</div>
-                    <div class="event-title" style="opacity: 0;"></div>
+                    <div class="event-title" style="color: #888; margin-left: 15px; font-style: italic;">Add a new event</div>
                 </div>
             </div>
 
@@ -2321,7 +2321,19 @@
         function animateWidgetToPosition() {
             // Simply animate back to the natural position
             const dashboard = document.getElementById('dashboard');
+            const widgets = Array.from(dashboard.querySelectorAll('.card[data-widget-id]'));
+            const currentIndex = widgets.indexOf(draggedWidget);
+
+            // Calculate where the widget should be
+            let targetTop = 0;
+            for (let i = 0; i < currentIndex; i++) {
+                if (widgets[i] !== draggedWidget) {
+                    targetTop += widgets[i].getBoundingClientRect().height + 24; // 24px gap
+                }
+            }
+
             const dashboardRect = dashboard.getBoundingClientRect();
+            const targetLeft = dashboardRect.left + 16; // 16px padding
 
             // Reset position to let CSS handle layout
             draggedWidget.style.transition = 'all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
