@@ -776,12 +776,12 @@
                 align-items: stretch !important;
                 gap: 6px !important;
             }
-            
+
             .event-edit-container input {
                 width: 100% !important;
                 min-width: auto !important;
             }
-            
+
             .event-edit-container button {
                 align-self: center !important;
                 margin-left: 0 !important;
@@ -1025,44 +1025,62 @@
             const placeholder = document.querySelector('.event-placeholder');
             const container = placeholder.parentNode;
 
-            // Create inline editing interface similar to editEventDateTime
+            // Create container with datetime inputs on first line and text input on second line
             const newEventContainer = document.createElement('div');
-            newEventContainer.className = 'adding-new-event';
-            newEventContainer.style.display = 'flex';
-            newEventContainer.style.alignItems = 'center';
-            newEventContainer.style.background = 'rgba(255, 255, 255, 0.9)';
-            newEventContainer.style.borderRadius = '8px';
-            newEventContainer.style.padding = '12px 16px';
-            newEventContainer.style.borderLeft = '4px solid #4CAF50';
-            newEventContainer.style.gap = '8px';
-
-            const today = new Date().toISOString().split('T')[0];
+            newEventContainer.className = 'event-edit-container';
+            newEventContainer.style.cssText = `
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+                background: rgba(255, 255, 255, 0.9);
+                border: 2px solid #4CAF50;
+                border-radius: 8px;
+                padding: 12px;
+                margin: 8px 0;
+                box-shadow: 0 2px 8px rgba(76, 175, 80, 0.2);
+            `;
 
             newEventContainer.innerHTML = `
-                <input type="date" value="${today}" style="padding: 4px; border: 1px solid #4CAF50; border-radius: 3px;">
-                <div style="position: relative; display: inline-block;">
-                    <input type="time" class="time-input" placeholder="All day" style="padding: 4px; border: 1px solid #4CAF50; border-radius: 3px;">
-                    <button type="button" class="clear-time" style="display: none; position: absolute; right: 2px; top: 50%; transform: translateY(-50%); background: #ff4444; color: white; border: none; border-radius: 50%; width: 16px; height: 16px; font-size: 10px; cursor: pointer; line-height: 1;">×</button>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <input type="date" id="inlineEventDate" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+                    <div style="display: flex; flex-direction: column; gap: 2px;">
+                        <label style="display: flex; align-items: center; gap: 4px; font-size: 12px; color: #666; cursor: pointer;">
+                            <input type="checkbox" id="inlineEventAllDay" checked style="margin: 0;">
+                            All day
+                        </label>
+                        <input type="time" id="inlineEventTime" style="display: none; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+                    </div>
                 </div>
-                <input type="text" placeholder="Event title..." style="flex: 1; padding: 4px; border: 1px solid #4CAF50; border-radius: 3px; margin-left: 8px;">
-                <button onclick="saveNewEvent(this)" style="background: #4CAF50; color: white; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer;">✓</button>
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" placeholder="Add new event..." style="flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+                    <button style="background: #4CAF50; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 14px; white-space: nowrap;">Add</button>
+                </div>
             `;
 
             container.replaceChild(newEventContainer, placeholder);
 
             // Set up time input with clear button
-            const timeInput = newEventContainer.querySelector('.time-input');
-            const clearTimeButton = newEventContainer.querySelector('.clear-time');
+            const timeInput = newEventContainer.querySelector('#inlineEventTime');
+            const allDayCheckbox = newEventContainer.querySelector('#inlineEventAllDay');
+            const clearTimeButton = newEventContainer.querySelector('.clear-time'); // This button is not in the new HTML, but will be handled by timeInput.oninput
 
-            timeInput.oninput = function() {
-                clearTimeButton.style.display = this.value ? 'block' : 'none';
+            allDayCheckbox.onchange = function() {
+                if (this.checked) {
+                    timeInput.style.display = 'none';
+                    timeInput.value = ''; // Clear time if all day is checked
+                } else {
+                    timeInput.style.display = 'block';
+                    if (!timeInput.value) { // Set default time if empty
+                        const now = new Date();
+                        const hours = now.getHours().toString().padStart(2, '0');
+                        const minutes = now.getMinutes().toString().padStart(2, '0');
+                        timeInput.value = `${hours}:${minutes}`;
+                    }
+                }
             };
 
-            clearTimeButton.onclick = function() {
-                timeInput.value = '';
-                this.style.display = 'none';
-                timeInput.focus();
-            };
+            // Trigger initial state based on checkbox
+            allDayCheckbox.dispatchEvent(new Event('change'));
 
             // Focus the title input
             const titleInput = newEventContainer.querySelector('input[type="text"]');
@@ -1462,14 +1480,29 @@
 
             const timeContainer = document.createElement('div');
             timeContainer.style.cssText = `
-                position: relative;
-                display: inline-block;
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
                 flex-shrink: 0;
             `;
 
+            const allDayLabel = document.createElement('label');
+            allDayLabel.style.cssText = `
+                display: flex;
+                align-items: center;
+                gap: 4px;
+                font-size: 12px;
+                color: #666;
+                cursor: pointer;
+            `;
+            allDayLabel.innerHTML = `
+                <input type="checkbox" id="inlineEventAllDay" style="margin: 0;">
+                All day
+            `;
+            const allDayCheckbox = allDayLabel.querySelector('input');
+
             const timeInput = document.createElement('input');
             timeInput.type = 'time';
-            timeInput.placeholder = 'All day';
             timeInput.style.cssText = `
                 padding: 4px;
                 border: 1px solid #4CAF50;
@@ -1479,28 +1512,8 @@
                 box-sizing: border-box;
             `;
 
-            const clearTimeButton = document.createElement('button');
-            clearTimeButton.type = 'button';
-            clearTimeButton.innerHTML = '×';
-            clearTimeButton.style.cssText = `
-                position: absolute;
-                right: 2px;
-                top: 50%;
-                transform: translateY(-50%);
-                background: #ff4444;
-                color: white;
-                border: none;
-                border-radius: 50%;
-                width: 16px;
-                height: 16px;
-                font-size: 10px;
-                cursor: pointer;
-                line-height: 1;
-                display: none;
-            `;
-
+            timeContainer.appendChild(allDayLabel);
             timeContainer.appendChild(timeInput);
-            timeContainer.appendChild(clearTimeButton);
 
             // Set default values - use current time but preserve existing date
             const now = new Date();
@@ -1545,11 +1558,13 @@
                     }
 
                     if (data.event_time) {
+                        allDayCheckbox.checked = false;
+                        timeInput.style.display = 'block';
                         timeInput.value = data.event_time;
-                        clearTimeButton.style.display = 'block';
                     } else {
+                        allDayCheckbox.checked = true;
+                        timeInput.style.display = 'none';
                         timeInput.value = '';
-                        clearTimeButton.style.display = 'none';
                     }
                 })
                 .catch(() => {
@@ -1562,14 +1577,19 @@
             editContainer.appendChild(titleInput);
 
             // Set up time input with clear button functionality
-            timeInput.oninput = function() {
-                clearTimeButton.style.display = this.value ? 'block' : 'none';
-            };
-
-            clearTimeButton.onclick = function() {
-                timeInput.value = '';
-                clearTimeButton.style.display = 'none';
-                timeInput.focus();
+            allDayCheckbox.onchange = function() {
+                if (this.checked) {
+                    timeInput.style.display = 'none';
+                    timeInput.value = '';
+                } else {
+                    timeInput.style.display = 'block';
+                    if (!timeInput.value) { // Set default time if empty
+                        const now = new Date();
+                        const hours = now.getHours().toString().padStart(2, '0');
+                        const minutes = now.getMinutes().toString().padStart(2, '0');
+                        timeInput.value = `${hours}:${minutes}`;
+                    }
+                }
             };
 
             let isSaving = false;
@@ -1581,9 +1601,10 @@
                 const newDateValue = dateInput.value;
                 const newTimeValue = timeInput.value;
                 const newTitleValue = titleInput.value.trim();
+                const isAllDay = allDayCheckbox.checked;
 
                 if (newDateValue) {
-                    updateEventDateTime(eventIdParam, newDateValue, newTimeValue);
+                    updateEventDateTime(eventIdParam, newDateValue, isAllDay ? null : newTimeValue);
                 }
 
                 if (newTitleValue && newTitleValue !== titleElement.textContent) {
@@ -1602,7 +1623,7 @@
 
                 // Update the time display without reloading the page
                 const parsedDateValue = new Date(newDateValue);
-                const parsedTimeValue = newTimeValue ? new Date(`1970-01-01T${newTimeValue}`) : null;
+                const parsedTimeValue = !isAllDay && newTimeValue ? new Date(`1970-01-01T${newTimeValue}`) : null;
 
                 // Format the new display text
                 const dayAbbr = parsedDateValue.toLocaleDateString('en-US', { weekday: 'short' });
@@ -1616,6 +1637,9 @@
                         hour12: true
                     }).toLowerCase();
                     newDisplayText += ` ${timeStr}`;
+                } else if (!isAllDay) {
+                    // Show a placeholder if it was a time but now cleared or all day
+                    newDisplayText += ` all day`;
                 }
 
                 element.textContent = newDisplayText;
@@ -1676,7 +1700,7 @@
             dateInput.onblur = timeInput.onblur = titleInput.onblur = function(e) {
                 if (isSaving) return;
                 setTimeout(() => {
-                    if (!isSaving && editContainer.parentNode && !editContainer.contains(document.activeElement) && document.activeElement !== confirmButton) {
+                    if (!isSaving && editContainer.parentNode && !editContainer.contains(document.activeElement) && document.activeElement !== confirmButton && document.activeElement !== allDayCheckbox && !allDayLabel.contains(document.activeElement)) {
                         saveChanges();
                     }
                 }, 100);
@@ -1894,13 +1918,15 @@
 
         function saveNewEvent(button) {
             const container = button.closest('.adding-new-event');
-            const dateInput = container.querySelector('input[type="date"]');
-            const timeInput = container.querySelector('input[type="time"]');
+            const dateInput = container.querySelector('#inlineEventDate');
+            const timeInput = container.querySelector('#inlineEventTime');
             const titleInput = container.querySelector('input[type="text"]');
+            const allDayCheckbox = container.querySelector('#inlineEventAllDay');
 
             const title = titleInput.value.trim();
             const eventDate = dateInput.value;
-            const eventTime = timeInput.value;
+            const eventTime = allDayCheckbox.checked ? null : timeInput.value;
+
 
             if (!title || !eventDate) {
                 if (!title) titleInput.focus();
