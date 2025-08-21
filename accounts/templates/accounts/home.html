@@ -768,7 +768,7 @@
 
         .modal-content.event-theme {
             border-color: #4CAF50;
-            background: linear-gradient(135deg, #f0fff0, #e8f5e8);
+            background: linear-gradient(135deg, #f0fff0, #e6f3ff);
         }
 
         .modal-content p {
@@ -1313,10 +1313,10 @@
 
                 let newDisplayText = `${dayAbbr} ${monthDay}`;
                 if (parsedEventTime) {
-                    const timeStr = parsedEventTime.toLocaleTimeString('en-US', { 
-                        hour: 'numeric', 
+                    const timeStr = parsedEventTime.toLocaleTimeString('en-US', {
+                        hour: 'numeric',
                         minute: '2-digit',
-                        hour12: true 
+                        hour12: true
                     }).toLowerCase();
                     newDisplayText += ` ${timeStr}`;
                 }
@@ -2356,6 +2356,11 @@
                     else if (focusedElement.closest('.events')) {
                         e.preventDefault();
                         startAddingEvent();
+                    }
+                    // Check if we're in the shortcuts widget
+                    else if (focusedElement.closest('.shortcuts-widget')) {
+                        e.preventDefault();
+                        startAddingShortcut();
                     }
                 }
             });
