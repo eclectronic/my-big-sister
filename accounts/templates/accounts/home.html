@@ -1023,7 +1023,10 @@
 
         function startAddingEvent() {
             const placeholder = document.querySelector('.event-placeholder');
+            if (!placeholder) return;
+            
             const container = placeholder.parentNode;
+            if (!container) return;
 
             // Create container with datetime inputs on first line and text input on second line
             const newEventContainer = document.createElement('div');
@@ -1522,13 +1525,18 @@
             timeInput.value = `${hours}:${minutes}`;
 
             // Hide the delete button during edit mode
-            const deleteButton = element.parentNode.querySelector('.delete-event');
+            const eventRow = element.closest('.event-row');
+            if (!eventRow) return;
+            
+            const deleteButton = eventRow.querySelector('.delete-event');
             if (deleteButton) {
                 deleteButton.style.display = 'none';
             }
 
             // Hide the original title element and create editable one
-            const titleElement = element.parentNode.querySelector('.event-title');
+            const titleElement = eventRow.querySelector('.event-title');
+            if (!titleElement) return;
+            
             titleElement.style.display = 'none';
 
             const titleInput = document.createElement('input');
@@ -1700,7 +1708,7 @@
             dateInput.onblur = timeInput.onblur = titleInput.onblur = function(e) {
                 if (isSaving) return;
                 setTimeout(() => {
-                    if (!isSaving && editContainer.parentNode && !editContainer.contains(document.activeElement) && document.activeElement !== confirmButton && document.activeElement !== allDayCheckbox && !allDayLabel.contains(document.activeElement)) {
+                    if (!isSaving && editContainer && editContainer.parentNode && !editContainer.contains(document.activeElement) && document.activeElement !== confirmButton && document.activeElement !== allDayCheckbox && allDayLabel && !allDayLabel.contains(document.activeElement)) {
                         saveChanges();
                     }
                 }, 100);
@@ -1981,7 +1989,11 @@
                     <div class="event-title" style="color: #888; margin-left: 15px; font-style: italic;">Add a new event</div>
                 </div>
             `;
-            container.replaceChild(placeholder.firstElementChild, addingItem);
+            
+            const placeholderElement = placeholder.firstElementChild;
+            if (placeholderElement && container.contains(addingItem)) {
+                container.replaceChild(placeholderElement, addingItem);
+            }
         }
 
         function updateTaskTitle(taskId, title) {
