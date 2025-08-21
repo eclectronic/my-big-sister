@@ -68,7 +68,7 @@
                         {% endfor %}
                     {% endif %}
                 {% endfor %}
-                
+
                 {% if event_groups.past %}
                     <div class="event-section-header past-events-header" onclick="togglePastEvents()" style="cursor: pointer; user-select: none;">
                         Past Events
@@ -650,7 +650,7 @@
             });
         }
 
-        
+
 
         function startAddingTask() {
             const placeholder = document.querySelector('.task-placeholder');
@@ -794,7 +794,7 @@
 
         function editTaskTitle(element, taskId) {
             if (!element || !element.parentNode) return;
-            
+
             const text = element.textContent;
             const input = document.createElement('input');
             input.type = 'text';
@@ -850,7 +850,7 @@
 
         function editEventTitle(element, eventId) {
             if (!element || !element.parentNode) return;
-            
+
             const text = element.textContent;
             const input = document.createElement('input');
             input.type = 'text';
@@ -936,9 +936,13 @@
             const container = document.createElement('div');
             container.style.display = 'flex';
             container.style.gap = '4px';
+            container.style.alignItems = 'center';
 
             const dateInput = document.createElement('input');
             dateInput.type = 'date';
+            dateInput.style.padding = '4px';
+            dateInput.style.border = '1px solid #4CAF50';
+            dateInput.style.borderRadius = '3px';
 
             const timeContainer = document.createElement('div');
             timeContainer.style.position = 'relative';
@@ -947,6 +951,9 @@
             const timeInput = document.createElement('input');
             timeInput.type = 'time';
             timeInput.placeholder = 'All day';
+            timeInput.style.padding = '4px';
+            timeInput.style.border = '1px solid #4CAF50';
+            timeInput.style.borderRadius = '3px';
 
             const clearTimeButton = document.createElement('button');
             clearTimeButton.type = 'button';
@@ -960,62 +967,42 @@
             const timePattern = /\d{1,2}:\d{2}(?:am|pm)?/i;
             const hasTime = timePattern.test(currentText);
 
-            // Set default date to today
-            const today = new Date();
-            dateInput.value = today.toISOString().split('T')[0];
+            // Set default values - use current time but preserve existing date
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            timeInput.value = `${hours}:${minutes}`;
 
-            // Parse and set the current date from the text
-            const currentDate = new Date();
-            const lowerText = currentText.toLowerCase();
+            // Get the existing event date from the server by parsing the event ID
+            const eventRow = element.closest('.event-row');
+            const eventId = eventRow.dataset.eventId;
 
-            if (lowerText.includes('today')) {
-                dateInput.value = currentDate.toISOString().split('T')[0];
-            } else if (lowerText.includes('tomorrow')) {
-                const tomorrow = new Date(currentDate);
-                tomorrow.setDate(tomorrow.getDate() + 1);
-                dateInput.value = tomorrow.toISOString().split('T')[0];
-            } else if (lowerText.includes('yesterday')) {
-                const yesterday = new Date(currentDate);
-                yesterday.setDate(yesterday.getDate() - 1);
-                dateInput.value = yesterday.toISOString().split('T')[0];
-            } else {
-                // Try to parse day names
-                const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-                const foundDay = dayNames.find(day => lowerText.includes(day));
-                if (foundDay) {
-                    const targetDayIndex = dayNames.indexOf(foundDay);
-                    const currentDayIndex = currentDate.getDay();
-                    let daysToAdd = targetDayIndex - currentDayIndex;
-
-                    // If the target day is in the past this week, assume next week
-                    if (daysToAdd < 0) {
-                        daysToAdd += 7;
+            // Fetch the current event data to get the actual date
+            fetch(`/get-event/${eventId}/`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.event_date) {
+                        dateInput.value = data.event_date;
+                    } else {
+                        // Fallback to current date if fetch fails or no date in data
+                        dateInput.value = now.toISOString().split('T')[0];
                     }
 
-                    const targetDate = new Date(currentDate);
-                    targetDate.setDate(targetDate.getDate() + daysToAdd);
-                    dateInput.value = targetDate.toISOString().split('T')[0];
-                }
-            }
-
-            // Parse and set time if present
-            if (hasTime) {
-                const timeMatch = currentText.match(/(\d{1,2}):(\d{2})(am|pm)?/i);
-                if (timeMatch) {
-                    let hours = parseInt(timeMatch[1]);
-                    const minutes = timeMatch[2];
-                    const ampm = timeMatch[3] ? timeMatch[3].toLowerCase() : '';
-
-                    // Convert to 24-hour format
-                    if (ampm === 'pm' && hours !== 12) {
-                        hours += 12;
-                    } else if (ampm === 'am' && hours === 12) {
-                        hours = 0;
+                    if (data.event_time) {
+                        timeInput.value = data.event_time;
+                        timeInput.style.display = 'block'; // Ensure time input is visible
+                        clearTimeButton.style.display = 'block'; // Show clear button
+                    } else {
+                        // If no time is set for the event, default to empty and hide time input/button
+                        timeInput.value = '';
+                        timeInput.style.display = 'none';
+                        clearTimeButton.style.display = 'none';
                     }
-
-                    timeInput.value = `${hours.toString().padStart(2, '0')}:${minutes}`;
-                }
-            }
+                })
+                .catch(() => {
+                    // Fallback to current date if fetch fails
+                    dateInput.value = now.toISOString().split('T')[0];
+                });
 
             container.appendChild(dateInput);
             container.appendChild(timeContainer);
@@ -1031,7 +1018,7 @@
                 timeInput.focus();
             };
 
-            // Show clear button initially if there's a time value
+            // Show clear button initially if there's a time value from fetch
             if (timeInput.value) {
                 clearTimeButton.style.display = 'block';
             }
@@ -1043,24 +1030,37 @@
                 isSaving = true;
 
                 const eventDate = dateInput.value;
-                const eventTime = timeInput.value;
+                const eventTime = timeInput.value; // Use time value directly - empty means all day
+                const newTitle = titleInput.value.trim();
 
                 if (eventDate) {
                     updateEventDateTime(eventId, eventDate, eventTime);
-                    // Reload page to update display
-                    setTimeout(() => location.reload(), 100);
                 }
 
+                if (newTitle && newTitle !== titleElement.textContent) {
+                    updateEventTitle(eventId, newTitle);
+                    titleElement.textContent = newTitle;
+                }
+
+                // Restore original elements
                 element.style.display = '';
-                if (container.parentNode) { // Check if container is still in DOM
+                titleElement.style.display = '';
+                if (deleteButton) deleteButton.style.display = '';
+
+                if (container.parentNode) {
                     container.remove();
                 }
+
+                // Reload page to update display
+                setTimeout(() => location.reload(), 100);
             }
 
             function cancelEdit() {
                 if (isSaving) return; // Don't cancel if already saving
                 element.style.display = '';
-                if (container.parentNode) { // Check if container is still in DOM
+                titleElement.style.display = '';
+                if (deleteButton) deleteButton.style.display = '';
+                if (container.parentNode) {
                     container.remove();
                 }
             }
@@ -1237,10 +1237,10 @@
         function saveNewTask(button) {
             const container = button.closest('.add-task-inline');
             if (!container) return;
-            
+
             const titleInput = container.querySelector('.task-title-input');
             if (!titleInput) return;
-            
+
             const title = titleInput.value.trim();
             const recurringIcon = container.querySelector('.task-icon');
             const isRecurring = recurringIcon ? recurringIcon.textContent === '🔄' : false;
@@ -1268,7 +1268,7 @@
                 }
                 newTaskItem.draggable = true;
                 newTaskItem.tabIndex = 0;
-                
+
                 newTaskItem.innerHTML = `
                     <span class="drag-handle">⋮⋮</span>
                     <input type="checkbox" onchange="toggleTask(${data.id}, this)">
@@ -1287,10 +1287,10 @@
                 titleInput.value = '';
                 recurringIcon.textContent = '①';
                 recurringIcon.title = 'Click to make recurring';
-                
+
                 // Focus back on the input for easy adding of another task
                 titleInput.focus();
-                
+
                 // Update task order in the backend to reflect new position
                 saveTaskOrder();
             })
@@ -1331,7 +1331,7 @@
                 }
                 newTaskItem.draggable = true;
                 newTaskItem.tabIndex = 0;
-                
+
                 newTaskItem.innerHTML = `
                     <span class="drag-handle">⋮⋮</span>
                     <input type="checkbox" onchange="toggleTask(${data.id}, this)">
@@ -1348,7 +1348,7 @@
 
                 // Reset the add interface
                 cancelAddTask();
-                
+
                 // Update task order in the backend
                 saveTaskOrder();
             })
@@ -1361,7 +1361,7 @@
         function cancelAddTask() {
             const addingItem = document.querySelector('.adding-new-task');
             if (!addingItem) return;
-            
+
             const container = addingItem.parentNode;
             const placeholder = document.createElement('div');
             placeholder.className = 'add-task-inline';
@@ -1404,7 +1404,7 @@
             });
         }
 
-        
+
 
         function cancelAddEvent() {
             const addingItem = document.querySelector('.adding-new-event');
@@ -1565,7 +1565,7 @@
             const container = document.querySelector('.past-events-container');
             const arrow = document.querySelector('.past-events-arrow');
             const header = document.querySelector('.past-events-header');
-            
+
             if (container.style.display === 'none' || container.style.display === '') {
                 container.style.display = 'block';
                 arrow.style.transform = 'rotate(-90deg)';
@@ -1605,7 +1605,7 @@
 
             // Mouse events for dragging - only on title area, not buttons
             titleBar.addEventListener('mousedown', handleMouseDown);
-            
+
             // Touch events for mobile
             titleBar.addEventListener('touchstart', handleTouchStart, { passive: false });
 
@@ -1638,10 +1638,10 @@
         function handleMinimizeClick(e) {
             e.stopPropagation();
             e.preventDefault();
-            
+
             const widget = e.target.closest('.card');
             const content = widget.querySelector('.card > :not(.widget-title-bar)');
-            
+
             if (widget.classList.contains('minimized')) {
                 // Restore
                 widget.classList.remove('minimized');
@@ -1667,7 +1667,7 @@
 
             isDragging = true;
             const rect = draggedWidget.getBoundingClientRect();
-            
+
             dragStartPos = { x: clientX, y: clientY };
             dragOffset = {
                 x: clientX - rect.left,
@@ -1711,14 +1711,14 @@
             // Update widget position
             const newLeft = clientX - dragOffset.x;
             const newTop = clientY - dragOffset.y;
-            
+
             draggedWidget.style.left = newLeft + 'px';
             draggedWidget.style.top = newTop + 'px';
 
             // Find drop target
             const dashboard = document.getElementById('dashboard');
             const targetWidget = findDropTarget(clientX, clientY);
-            
+
             if (targetWidget && targetWidget !== draggedWidget) {
                 showDropHint(targetWidget, clientX, clientY);
             } else {
@@ -1729,20 +1729,20 @@
         function findDropTarget(x, y) {
             const dashboard = document.getElementById('dashboard');
             const widgets = dashboard.querySelectorAll('.card[data-widget-id]:not(.widget-dragging)');
-            
+
             let closestWidget = null;
             let closestDistance = Infinity;
-            
+
             // Find the closest widget by calculating center-to-point distance
             for (let widget of widgets) {
                 const rect = widget.getBoundingClientRect();
                 const centerX = rect.left + rect.width / 2;
                 const centerY = rect.top + rect.height / 2;
                 const distance = Math.sqrt(Math.pow(x - centerX, 2) + Math.pow(y - centerY, 2));
-                
+
                 // Check if we're within a reasonable distance (widget bounds + padding)
                 const padding = 100;
-                if (x >= rect.left - padding && x <= rect.right + padding && 
+                if (x >= rect.left - padding && x <= rect.right + padding &&
                     y >= rect.top - padding && y <= rect.bottom + padding) {
                     if (distance < closestDistance) {
                         closestDistance = distance;
@@ -1750,7 +1750,7 @@
                     }
                 }
             }
-            
+
             return closestWidget;
         }
 
@@ -1763,7 +1763,7 @@
             dropZoneIndicator.style.display = 'block';
             dropZoneIndicator.style.left = '0';
             dropZoneIndicator.style.width = '100%';
-            
+
             if (isAbove) {
                 dropZoneIndicator.style.top = (rect.top - targetWidget.parentElement.getBoundingClientRect().top - 2) + 'px';
             } else {
@@ -1798,7 +1798,7 @@
             try {
                 // Find final drop target
                 const targetWidget = findDropTarget(clientX, clientY);
-                
+
                 if (targetWidget && targetWidget !== draggedWidget) {
                     // Perform the drop
                     performWidgetDrop(targetWidget, clientX, clientY);
@@ -1818,7 +1818,7 @@
 
         function performWidgetDrop(targetWidget, mouseX, mouseY) {
             const dashboard = document.getElementById('dashboard');
-            
+
             if (!draggedWidget || !targetWidget || draggedWidget === targetWidget) {
                 console.log('Invalid drop: same widget or missing widgets');
                 animateWidgetToPosition();
@@ -1844,7 +1844,7 @@
             const isAbove = mouseY < centerY;
 
             let newIndex = isAbove ? targetIndex : targetIndex + 1;
-            
+
             // Don't move if it's already in the right position
             if (draggedIndex === newIndex || (draggedIndex === newIndex - 1 && !isAbove)) {
                 console.log('Widget already in correct position');
@@ -1855,15 +1855,15 @@
             try {
                 // Remove dragged widget temporarily
                 draggedWidget.remove();
-                
+
                 // Get updated widget list
                 const updatedWidgets = Array.from(dashboard.querySelectorAll('.card[data-widget-id]'));
-                
+
                 // Adjust target index if dragged widget was before target
                 if (draggedIndex < targetIndex) {
                     newIndex--;
                 }
-                
+
                 // Insert at new position
                 if (newIndex >= updatedWidgets.length) {
                     dashboard.appendChild(draggedWidget);
@@ -1872,7 +1872,7 @@
                 }
 
                 console.log('Widget successfully moved');
-                
+
                 // Save new order
                 saveWidgetOrder();
             } catch (error) {
@@ -1890,7 +1890,7 @@
             const dashboard = document.getElementById('dashboard');
             const widgets = Array.from(dashboard.querySelectorAll('.card[data-widget-id]'));
             const currentIndex = widgets.indexOf(draggedWidget);
-            
+
             // Calculate where the widget should be
             let targetTop = 0;
             for (let i = 0; i < currentIndex; i++) {
@@ -1909,7 +1909,7 @@
             // Simply animate back to the natural position
             const dashboard = document.getElementById('dashboard');
             const dashboardRect = dashboard.getBoundingClientRect();
-            
+
             // Reset position to let CSS handle layout
             draggedWidget.style.transition = 'all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
             draggedWidget.style.left = '';
@@ -1934,7 +1934,7 @@
 
         function resetWidgetStyles() {
             if (!draggedWidget) return;
-            
+
             draggedWidget.style.position = '';
             draggedWidget.style.left = '';
             draggedWidget.style.top = '';
@@ -1949,16 +1949,16 @@
         function cleanup() {
             isDragging = false;
             hideDropHint();
-            
+
             // Remove global event listeners
             document.removeEventListener('mousemove', handleMouseMove);
             document.removeEventListener('mouseup', handleMouseUp);
             document.removeEventListener('touchmove', handleTouchMove);
             document.removeEventListener('touchend', handleTouchEnd);
-            
+
             // Restore text selection
             document.body.style.userSelect = '';
-            
+
             setTimeout(() => {
                 draggedWidget = null;
             }, 350);
@@ -1979,7 +1979,7 @@
             //         'Content-Type': 'application/json',
             //         'X-CSRFToken': getCookie('csrftoken')
             //     },
-            //     body: JSON.stringify({ widget_order: widgetOrder })
+            //     body: JSON.stringify({ widget_order: widget_order })
             // });
         }
 
@@ -2047,14 +2047,14 @@
                     let currentIndex = -1;
 
                     // Check if we're in the task list
-                    if (focusedElement.closest('#taskList')) {
+                    if (focusedElement.closest('.did-i')) {
                         currentList = document.getElementById('taskList');
                         items = Array.from(currentList.querySelectorAll('li'));
                         const focusedTask = focusedElement.matches('#taskList li') ? focusedElement : focusedElement.closest('#taskList li');
                         currentIndex = items.indexOf(focusedTask);
                     }
                     // Check if we're in the events container
-                    else if (focusedElement.closest('.event-container')) {
+                    else if (focusedElement.closest('.events')) {
                         const eventContainer = document.querySelector('.event-container');
                         items = Array.from(eventContainer.querySelectorAll('.event-row'));
                         const focusedEvent = focusedElement.matches('.event-row') ? focusedElement : focusedElement.closest('.event-row');

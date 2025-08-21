@@ -244,6 +244,19 @@ def update_event_datetime(request, event_id):
     return JsonResponse({'error': 'Invalid request'}, status=400)
 
 @login_required
+def get_event(request, event_id):
+    try:
+        event = Event.objects.get(id=event_id, user=request.user)
+        return JsonResponse({
+            'id': event.id,
+            'title': event.title,
+            'event_date': str(event.event_date),
+            'event_time': str(event.event_time) if event.event_time else None
+        })
+    except Event.DoesNotExist:
+        return JsonResponse({'error': 'Event not found'}, status=404)
+
+@login_required
 def update_task_order(request):
     if request.method == 'POST':
         try:

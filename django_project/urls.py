@@ -16,10 +16,12 @@ urlpatterns = [
     path('update-task/<int:task_id>/', update_task, name='update_task'),
     path('update-task-order/', update_task_order, name='update_task_order'),
     path('profile/', profile, name='profile'),
-    
+
     path('add-event/', add_event, name='add_event'),
     path('delete-event/<int:event_id>/', delete_event, name='delete_event'),
     path('delete-events/', views.delete_events, name='delete_events'),
     path('update-event/<int:event_id>/', update_event, name='update_event'),
-    path('update-event-datetime/<int:event_id>/', update_event_datetime, name='update_event_datetime'),
+    path('update-event-datetime/<int:event_id>/', views.update_event_datetime, name='update_event_datetime'),
+    path('get-event/<int:event_id>/', views.get_event, name='get_event'),
+    path('update-task-order/', views.update_task_order, name='update_task_order'),
 ]
