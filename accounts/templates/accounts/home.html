@@ -238,6 +238,11 @@
                 overflow: hidden;
                 text-overflow: ellipsis;
                 max-width: 200px;
+                display: none; /* Hide URL in view mode */
+            }
+
+            .shortcut-item.editing .shortcut-url {
+                display: block; /* Show URL only when editing */
             }
 
             .shortcut-actions {
@@ -313,6 +318,8 @@
                 border: 2px solid #DAA520;
                 border-radius: 8px;
                 margin: 8px 0;
+                box-sizing: border-box;
+                max-width: 100%;
             }
 
             .new-shortcut-container input {
@@ -324,6 +331,7 @@
                 margin-bottom: 8px;
                 background: rgba(255, 255, 255, 0.9);
                 color: #8B4513;
+                box-sizing: border-box;
             }
 
             .new-shortcut-container input:focus {
@@ -1172,18 +1180,19 @@
             const titleElement = shortcutItem.querySelector('.shortcut-title');
             const urlElement = shortcutItem.querySelector('.shortcut-url');
 
-            const currentTitle = titleElement.textContent;
-            const currentUrl = urlElement.textContent;
+            // Get clean text content, removing favicon and trimming whitespace
+            const currentTitle = titleElement.textContent.trim();
+            const currentUrl = urlElement.textContent.trim();
 
             // Create edit interface
             const editContainer = document.createElement('div');
             editContainer.className = 'new-shortcut-container';
             editContainer.innerHTML = `
-                <input type="text" value="${currentTitle}" class="shortcut-title-input">
-                <input type="url" value="${currentUrl}" class="shortcut-url-input">
+                <input type="text" value="${currentTitle.replace(/"/g, '&quot;')}" class="shortcut-title-input">
+                <input type="url" value="${currentUrl.replace(/"/g, '&quot;')}" class="shortcut-url-input">
                 <div style="display: flex; gap: 8px; margin-top: 8px;">
                     <button onclick="saveEditedShortcut(this, ${shortcutId})" style="flex: 1;">Save</button>
-                    <button onclick="cancelEditShortcut(this, '${currentTitle}', '${currentUrl}')" style="background: #ccc; color: #666;">Cancel</button>
+                    <button onclick="cancelEditShortcut(this, '${currentTitle.replace(/'/g, "\\'")}', '${currentUrl.replace(/'/g, "\\'")}')" style="background: #ccc; color: #666;">Cancel</button>
                 </div>
             `;
 
