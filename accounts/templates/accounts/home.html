@@ -1072,11 +1072,11 @@
 
 
         // Global functions for adding items
-        function startAddingEvent() {
+        window.startAddingEvent = function() {
             const widget = document.querySelector('.events');
             if (!widget || !widget.classList.contains('edit-mode')) return;
 
-            const container = widget.querySelector('.event-container'); // Corrected: Use .event-container
+            const container = widget.querySelector('.event-container');
             if (!container) return;
 
             // Check if already adding
@@ -1128,10 +1128,10 @@
             `;
 
             // Set default date to today and minimum date to today
-            const todayForEvent = new Date();
-            const todayStrForEvent = todayForEvent.toISOString().split('T')[0];
-            dateInput.value = todayStrForEvent;
-            dateInput.min = todayStrForEvent;
+            const eventToday = new Date();
+            const eventTodayStr = eventToday.toISOString().split('T')[0];
+            dateInput.value = eventTodayStr;
+            dateInput.min = eventTodayStr;
 
             // Time container for All Day checkbox and time input
             const timeContainer = document.createElement('div');
@@ -1173,10 +1173,10 @@
             timeContainer.appendChild(timeInput);
 
             // Set default values - use current time
-            const currentTimeForEvent = new Date();
-            const hoursForEvent = currentTimeForEvent.getHours().toString().padStart(2, '0');
-            const minutesForEvent = currentTimeForEvent.getMinutes().toString().padStart(2, '0');
-            timeInput.value = `${hoursForEvent}:${minutesForEvent}`;
+            const currentEventTime = new Date();
+            const eventHours = currentEventTime.getHours().toString().padStart(2, '0');
+            const eventMinutes = currentEventTime.getMinutes().toString().padStart(2, '0');
+            timeInput.value = `${eventHours}:${eventMinutes}`;
 
             // Toggle time input visibility based on All Day checkbox
             function toggleTimeInput() {
@@ -1238,7 +1238,7 @@
             titleInput.focus();
         }
 
-        function startAddingTask() {
+        window.startAddingTask = function() {
             const widget = document.querySelector('.did-i');
             if (!widget || !widget.classList.contains('edit-mode')) return;
 
@@ -1329,6 +1329,540 @@
 
             taskList.insertBefore(addTaskContainer, taskList.firstChild);
             titleInput.focus();
+        }
+
+        window.startAddingShortcut = function() {
+            const widget = document.querySelector('.shortcuts-widget');
+            if (!widget || !widget.classList.contains('edit-mode')) return;
+
+            const shortcutList = widget.querySelector('#shortcutList');
+            if (!shortcutList) return;
+
+            // Check if already adding
+            if (shortcutList.querySelector('.new-shortcut-container')) return;
+
+            const addShortcutContainer = document.createElement('li');
+            addShortcutContainer.className = 'new-shortcut-container';
+            addShortcutContainer.style.cssText = `
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+                padding: 12px 15px;
+                background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 248, 220, 0.9));
+                border: 2px solid #DAA520;
+                border-radius: 8px;
+                margin: 8px 0;
+                box-sizing: border-box;
+                max-width: 100%;
+            `;
+
+            const titleInput = document.createElement('input');
+            titleInput.type = 'text';
+            titleInput.placeholder = 'Shortcut title';
+            titleInput.style.cssText = `
+                width: 100%;
+                padding: 8px 12px;
+                border: 1px solid #CD853F;
+                border-radius: 4px;
+                font-size: 14px;
+                margin-bottom: 8px;
+                background: rgba(255, 255, 255, 0.9);
+                color: #8B4513;
+                box-sizing: border-box;
+            `;
+
+            const urlInput = document.createElement('input');
+            urlInput.type = 'url';
+            urlInput.placeholder = 'https://example.com';
+            urlInput.style.cssText = `
+                width: 100%;
+                padding: 8px 12px;
+                border: 1px solid #CD853F;
+                border-radius: 4px;
+                font-size: 14px;
+                margin-bottom: 8px;
+                background: rgba(255, 255, 255, 0.9);
+                color: #8B4513;
+                box-sizing: border-box;
+            `;
+
+            const buttonContainer = document.createElement('div');
+            buttonContainer.style.cssText = `
+                display: flex;
+                gap: 8px;
+                justify-content: flex-end;
+            `;
+
+            const saveButton = document.createElement('button');
+            saveButton.textContent = '✓';
+            saveButton.style.cssText = `
+                background: linear-gradient(135deg, #DAA520, #B8860B);
+                color: white;
+                border: none;
+                padding: 8px 16px;
+                border-radius: 4px;
+                cursor: pointer;
+                font-size: 14px;
+                font-weight: 600;
+                transition: all 0.2s ease;
+            `;
+            saveButton.onclick = function() { saveNewShortcut(this); };
+
+            const cancelButton = document.createElement('button');
+            cancelButton.textContent = '✗';
+            cancelButton.style.cssText = `
+                background: #f44336;
+                color: white;
+                border: none;
+                padding: 8px 16px;
+                border-radius: 4px;
+                cursor: pointer;
+                font-size: 14px;
+                font-weight: 600;
+                transition: all 0.2s ease;
+            `;
+            cancelButton.onclick = function() {
+                if (addShortcutContainer.parentNode) {
+                    addShortcutContainer.remove();
+                }
+            };
+
+            buttonContainer.appendChild(saveButton);
+            buttonContainer.appendChild(cancelButton);
+
+            addShortcutContainer.appendChild(titleInput);
+            addShortcutContainer.appendChild(urlInput);
+            addShortcutContainer.appendChild(buttonContainer);
+
+            shortcutList.insertBefore(addShortcutContainer, shortcutList.firstChild);
+            titleInput.focus();
+        }
+
+        window.saveNewShortcut = function(button) {
+            const container = button.closest('.new-shortcut-container');
+            const titleInput = container.querySelector('input[type="text"]');
+            const urlInput = container.querySelector('input[type="url"]');
+
+            const title = titleInput.value.trim();
+            const url = urlInput.value.trim();
+
+            if (!title || !url) {
+                if (!title) titleInput.focus();
+                else if (!url) urlInput.focus();
+                return;
+            }
+
+            // Disable the button to prevent multiple submissions
+            button.disabled = true;
+            button.textContent = 'Adding...';
+
+            fetch('/add-shortcut/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: `title=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.id) {
+                    location.reload();
+                } else {
+                    console.error('Error adding shortcut:', data);
+                    button.disabled = false;
+                    button.textContent = '✓';
+                }
+            })
+            .catch(error => {
+                console.error('Error adding shortcut:', error);
+                button.disabled = false;
+                button.textContent = '✓';
+            });
+        }
+
+        window.editTaskTitle = function(element, taskId) {
+            const widget = element.closest('.did-i');
+            if (!widget || !widget.classList.contains('edit-mode')) return;
+
+            const currentText = element.textContent;
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = currentText;
+            input.className = 'inline-edit';
+            input.style.cssText = `
+                background: transparent;
+                border: 1px solid #4CAF50;
+                border-radius: 3px;
+                padding: 2px 4px;
+                font-size: inherit;
+                font-family: inherit;
+                color: inherit;
+                width: 100%;
+                box-sizing: border-box;
+            `;
+
+            element.style.display = 'none';
+            element.parentNode.insertBefore(input, element);
+            input.focus();
+            input.select();
+
+            function saveEdit() {
+                const newText = input.value.trim();
+                if (newText && newText !== currentText) {
+                    updateTaskTitle(taskId, newText);
+                    element.textContent = newText;
+                }
+                input.remove();
+                element.style.display = '';
+            }
+
+            function cancelEdit() {
+                input.remove();
+                element.style.display = '';
+            }
+
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    saveEdit();
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    cancelEdit();
+                }
+            });
+
+            input.addEventListener('blur', saveEdit);
+        }
+
+        window.editEventTitle = function(element, eventId) {
+            const widget = element.closest('.events');
+            if (!widget || !widget.classList.contains('edit-mode')) return;
+
+            const currentText = element.textContent;
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = currentText;
+            input.className = 'inline-edit';
+            input.style.cssText = `
+                background: transparent;
+                border: 1px solid #4CAF50;
+                border-radius: 3px;
+                padding: 2px 4px;
+                font-size: inherit;
+                font-family: inherit;
+                color: inherit;
+                flex: 1;
+                box-sizing: border-box;
+            `;
+
+            element.style.display = 'none';
+            element.parentNode.insertBefore(input, element);
+            input.focus();
+            input.select();
+
+            function saveEdit() {
+                const newText = input.value.trim();
+                if (newText && newText !== currentText) {
+                    updateEventTitle(eventId, newText);
+                    element.textContent = newText;
+                }
+                input.remove();
+                element.style.display = '';
+            }
+
+            function cancelEdit() {
+                input.remove();
+                element.style.display = '';
+            }
+
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    saveEdit();
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    cancelEdit();
+                }
+            });
+
+            input.addEventListener('blur', saveEdit);
+        }
+
+        window.editEventDateTime = function(element, eventId) {
+            const widget = element.closest('.events');
+            if (!widget || !widget.classList.contains('edit-mode')) return;
+
+            const currentText = element.textContent;
+            const eventRow = element.closest('.event-row');
+            
+            // Create edit container
+            const editContainer = document.createElement('div');
+            editContainer.className = 'event-datetime-edit';
+            editContainer.style.cssText = `
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                flex-wrap: wrap;
+                min-width: 140px;
+            `;
+
+            // Date input
+            const dateInput = document.createElement('input');
+            dateInput.type = 'date';
+            dateInput.style.cssText = `
+                padding: 2px 4px;
+                border: 1px solid #4CAF50;
+                border-radius: 3px;
+                font-size: 12px;
+                background: transparent;
+                color: inherit;
+            `;
+
+            // Set minimum date to today
+            const editToday = new Date();
+            const editTodayStr = editToday.toISOString().split('T')[0];
+            dateInput.min = editTodayStr;
+
+            // Time input
+            const timeInput = document.createElement('input');
+            timeInput.type = 'time';
+            timeInput.style.cssText = `
+                padding: 2px 4px;
+                border: 1px solid #4CAF50;
+                border-radius: 3px;
+                font-size: 12px;
+                background: transparent;
+                color: inherit;
+                width: 80px;
+            `;
+
+            // Parse current date/time from the display text
+            // This is a simple parser - you might need to adjust based on your date format
+            const today = new Date();
+            dateInput.value = today.toISOString().split('T')[0];
+            timeInput.value = today.getHours().toString().padStart(2, '0') + ':' + today.getMinutes().toString().padStart(2, '0');
+
+            editContainer.appendChild(dateInput);
+            editContainer.appendChild(timeInput);
+
+            element.style.display = 'none';
+            element.parentNode.insertBefore(editContainer, element);
+            dateInput.focus();
+
+            function saveEdit() {
+                const newDate = dateInput.value;
+                const newTime = timeInput.value;
+                
+                if (newDate) {
+                    updateEventDateTime(eventId, newDate, newTime);
+                    // Reload to show updated relative date
+                    location.reload();
+                } else {
+                    cancelEdit();
+                }
+            }
+
+            function cancelEdit() {
+                editContainer.remove();
+                element.style.display = '';
+            }
+
+            [dateInput, timeInput].forEach(input => {
+                input.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        saveEdit();
+                    } else if (e.key === 'Escape') {
+                        e.preventDefault();
+                        cancelEdit();
+                    }
+                });
+
+                input.addEventListener('blur', function(e) {
+                    // Only save if we're not focusing another input in the same container
+                    setTimeout(() => {
+                        if (!editContainer.contains(document.activeElement)) {
+                            saveEdit();
+                        }
+                    }, 100);
+                });
+            });
+        }
+
+        window.editShortcut = function(button, shortcutId) {
+            const widget = button.closest('.shortcuts-widget');
+            if (!widget || !widget.classList.contains('edit-mode')) return;
+
+            const shortcutItem = button.closest('.shortcut-item');
+            const titleElement = shortcutItem.querySelector('.shortcut-title');
+            const urlElement = shortcutItem.querySelector('.shortcut-url');
+            
+            const currentTitle = titleElement.textContent.trim();
+            const currentUrl = urlElement.textContent.trim();
+
+            // Create edit form
+            const editForm = document.createElement('div');
+            editForm.className = 'shortcut-edit-form';
+            editForm.style.cssText = `
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+                padding: 8px;
+                background: rgba(255, 255, 255, 0.9);
+                border: 1px solid #DAA520;
+                border-radius: 4px;
+                width: 100%;
+                box-sizing: border-box;
+            `;
+
+            const titleInput = document.createElement('input');
+            titleInput.type = 'text';
+            titleInput.value = currentTitle;
+            titleInput.style.cssText = `
+                padding: 4px;
+                border: 1px solid #CD853F;
+                border-radius: 3px;
+                font-size: 12px;
+                width: 100%;
+                box-sizing: border-box;
+            `;
+
+            const urlInput = document.createElement('input');
+            urlInput.type = 'url';
+            urlInput.value = currentUrl;
+            urlInput.style.cssText = `
+                padding: 4px;
+                border: 1px solid #CD853F;
+                border-radius: 3px;
+                font-size: 12px;
+                width: 100%;
+                box-sizing: border-box;
+            `;
+
+            const buttonContainer = document.createElement('div');
+            buttonContainer.style.cssText = `
+                display: flex;
+                gap: 4px;
+                justify-content: flex-end;
+            `;
+
+            const saveBtn = document.createElement('button');
+            saveBtn.textContent = '✓';
+            saveBtn.style.cssText = `
+                background: #4CAF50;
+                color: white;
+                border: none;
+                padding: 4px 8px;
+                border-radius: 3px;
+                cursor: pointer;
+                font-size: 12px;
+            `;
+
+            const cancelBtn = document.createElement('button');
+            cancelBtn.textContent = '✗';
+            cancelBtn.style.cssText = `
+                background: #f44336;
+                color: white;
+                border: none;
+                padding: 4px 8px;
+                border-radius: 3px;
+                cursor: pointer;
+                font-size: 12px;
+            `;
+
+            buttonContainer.appendChild(saveBtn);
+            buttonContainer.appendChild(cancelBtn);
+
+            editForm.appendChild(titleInput);
+            editForm.appendChild(urlInput);
+            editForm.appendChild(buttonContainer);
+
+            const content = shortcutItem.querySelector('.shortcut-content');
+            content.style.display = 'none';
+            shortcutItem.insertBefore(editForm, content);
+
+            titleInput.focus();
+            titleInput.select();
+
+            saveBtn.onclick = function() {
+                const newTitle = titleInput.value.trim();
+                const newUrl = urlInput.value.trim();
+
+                if (newTitle && newUrl) {
+                    fetch(`/update-shortcut/${shortcutId}/`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'X-CSRFToken': getCookie('csrftoken')
+                        },
+                        body: `title=${encodeURIComponent(newTitle)}&url=${encodeURIComponent(newUrl)}`
+                    })
+                    .then(() => {
+                        location.reload();
+                    });
+                }
+            };
+
+            cancelBtn.onclick = function() {
+                editForm.remove();
+                content.style.display = '';
+            };
+        }
+
+        window.deleteShortcut = function(shortcutId) {
+            showConfirmDialog('Delete this shortcut?', 'event', () => {
+                fetch(`/delete-shortcut/${shortcutId}/`, {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': getCookie('csrftoken') }
+                })
+                .then(() => {
+                    location.reload();
+                });
+            });
+        }
+
+        window.toggleTask = function(taskId, checkbox) {
+            fetch(`/toggle-task/${taskId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: `completed=${checkbox.checked}`
+            })
+            .then(() => {
+                const taskText = checkbox.parentNode.querySelector('.task-text');
+                if (checkbox.checked) {
+                    taskText.classList.add('completed');
+                } else {
+                    taskText.classList.remove('completed');
+                }
+            });
+        }
+
+        window.toggleRecurring = function(taskId, icon) {
+            const isRecurring = icon.textContent === '🔄';
+            const newRecurring = !isRecurring;
+
+            fetch(`/toggle-recurring/${taskId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: `is_recurring=${newRecurring}`
+            })
+            .then(() => {
+                icon.textContent = newRecurring ? '🔄' : '①';
+                icon.title = newRecurring ? 'Recurring task' : 'One-time task';
+                const li = icon.closest('li');
+                if (newRecurring) {
+                    li.classList.add('recurring');
+                } else {
+                    li.classList.remove('recurring');
+                }
+            });
         }
 
         window.saveNewTask = function(button) {
@@ -1450,25 +1984,33 @@
 
 
 
-        function cancelAddEvent() {
-            const addingItem = document.querySelector('.event-edit-container');
-            if (!addingItem) return;
+        window.toggleEventSection = function(sectionId) {
+            const container = document.getElementById(sectionId + '-container');
+            const arrow = document.getElementById(sectionId + '-arrow');
+            
+            if (container && arrow) {
+                if (container.style.display === 'none') {
+                    container.style.display = 'block';
+                    arrow.textContent = '▼';
+                } else {
+                    container.style.display = 'none';
+                    arrow.textContent = '►';
+                }
+            }
+        }
 
-            const container = addingItem.parentNode;
-            if (!container) return;
-
-            const placeholder = document.createElement('div');
-            placeholder.className = 'add-event-inline';
-            placeholder.innerHTML = `
-                <div class="event-placeholder" onclick="startAddingEvent()" tabindex="0">
-                    <div class="event-time" style="color: black; text-align: left; font-size: 24px; font-weight: bold;">+</div>
-                    <div class="event-title" style="color: #888; margin-left: 15px; font-style: italic;">Add a new event</div>
-                </div>
-            `;
-
-            const placeholderElement = placeholder.firstElementChild;
-            if (placeholderElement && container && container.contains(addingItem)) {
-                container.replaceChild(placeholderElement, addingItem);
+        window.togglePastEvents = function() {
+            const container = document.querySelector('.past-events-container');
+            const arrow = document.querySelector('.past-events-arrow');
+            
+            if (container && arrow) {
+                if (container.style.display === 'none') {
+                    container.style.display = 'block';
+                    arrow.textContent = '▼';
+                } else {
+                    container.style.display = 'none';
+                    arrow.textContent = '►';
+                }
             }
         }
 
