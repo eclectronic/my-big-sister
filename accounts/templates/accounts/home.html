@@ -247,13 +247,17 @@
             }
 
             .shortcut-actions {
-                display: flex;
+                display: none;
                 gap: 8px;
                 opacity: 0;
                 transition: opacity 0.2s ease;
             }
 
-            .shortcut-item:hover .shortcut-actions {
+            .shortcuts-widget.edit-mode .shortcut-actions {
+                display: flex;
+            }
+
+            .shortcuts-widget.edit-mode .shortcut-item:hover .shortcut-actions {
                 opacity: 1;
             }
 
@@ -281,11 +285,17 @@
                 cursor: move;
                 padding: 0 8px;
                 color: #8B4513;
-                opacity: 0.3;
+                opacity: 0;
                 margin-right: 8px;
+                display: none;
             }
 
-            .shortcut-item:hover .drag-handle {
+            .shortcuts-widget.edit-mode .shortcut-item .drag-handle {
+                display: inline;
+                opacity: 0.3;
+            }
+
+            .shortcuts-widget.edit-mode .shortcut-item:hover .drag-handle {
                 opacity: 1;
             }
 
@@ -474,10 +484,23 @@
 
         .add-event-inline {
             margin-bottom: 16px;
+            display: none;
         }
 
         .add-task-inline {
             margin-bottom: 16px;
+            display: none;
+        }
+
+        .add-shortcut-inline {
+            margin: 15px 0;
+            display: none;
+        }
+
+        .did-i.edit-mode .add-task-inline,
+        .events.edit-mode .add-event-inline,
+        .shortcuts-widget.edit-mode .add-shortcut-inline {
+            display: block;
         }
 
         .event-placeholder, .task-placeholder {
@@ -526,10 +549,16 @@
             cursor: move;
             padding: 0 8px;
             color: #666;
+            opacity: 0;
+            display: none;
+        }
+
+        .did-i.edit-mode .drag-handle {
+            display: inline;
             opacity: 0.3;
         }
 
-        .checkbox-list li:hover .drag-handle {
+        .did-i.edit-mode .checkbox-list li:hover .drag-handle {
             opacity: 1;
         }
 
@@ -564,10 +593,18 @@
             opacity: 0;
             transition: all 0.2s ease;
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            display: none;
         }
 
-        li:hover .delete-task, .event-row:hover .delete-event,
-        li:focus .delete-task, .event-row:focus .delete-event {
+        .did-i.edit-mode .delete-task,
+        .events.edit-mode .delete-event {
+            display: block;
+        }
+
+        .did-i.edit-mode li:hover .delete-task, 
+        .did-i.edit-mode li:focus .delete-task,
+        .events.edit-mode .event-row:hover .delete-event,
+        .events.edit-mode .event-row:focus .delete-event {
             opacity: 1;
         }
 
@@ -927,16 +964,22 @@
     </style>
 
     <script>
-        // Drag and drop for tasks
+        // Drag and drop for tasks (only when in edit mode)
         const taskList = document.getElementById('taskList');
         let draggingElem;
 
         taskList.addEventListener('dragstart', e => {
+            const didIWidget = e.target.closest('.did-i');
+            if (!didIWidget.classList.contains('edit-mode')) {
+                e.preventDefault();
+                return;
+            }
             draggingElem = e.target;
             draggingElem.classList.add('task-dragging');
         });
 
         taskList.addEventListener('dragover', e => {
+            if (!draggingElem) return;
             e.preventDefault();
             const afterElement = getDragAfterElement(taskList, e.clientY);
             if (afterElement == null) {
@@ -947,20 +990,28 @@
         });
 
         taskList.addEventListener('dragend', e => {
-            draggingElem.classList.remove('task-dragging');
-            saveTaskOrder();
+            if (draggingElem) {
+                draggingElem.classList.remove('task-dragging');
+                saveTaskOrder();
+            }
         });
 
-        // Drag and drop for shortcuts
+        // Drag and drop for shortcuts (only when in edit mode)
         const shortcutList = document.getElementById('shortcutList');
         let draggingShortcut;
 
         shortcutList.addEventListener('dragstart', e => {
+            const shortcutsWidget = e.target.closest('.shortcuts-widget');
+            if (!shortcutsWidget.classList.contains('edit-mode')) {
+                e.preventDefault();
+                return;
+            }
             draggingShortcut = e.target;
             draggingShortcut.classList.add('shortcut-dragging');
         });
 
         shortcutList.addEventListener('dragover', e => {
+            if (!draggingShortcut) return;
             e.preventDefault();
             const afterElement = getDragAfterElement(shortcutList, e.clientY);
             if (afterElement == null) {
@@ -971,12 +1022,14 @@
         });
 
         shortcutList.addEventListener('dragend', e => {
-            draggingShortcut.classList.remove('shortcut-dragging');
-            saveShortcutOrder();
+            if (draggingShortcut) {
+                draggingShortcut.classList.remove('shortcut-dragging');
+                saveShortcutOrder();
+            }
         });
 
         function getDragAfterElement(container, y) {
-            const draggableElements = [...container.querySelectorAll('li:not(.task-dragging)')];
+            const draggableElements = [...container.querySelectorAll('li:not(.task-dragging):not(.shortcut-dragging)')];
             return draggableElements.reduce((closest, child) => {
                 const box = child.getBoundingClientRect();
                 const offset = y - box.top - box.height / 2;
@@ -1117,8 +1170,8 @@
             container.replaceChild(newEventContainer, placeholder);
 
             // Set current date first
-            const currentTime = new Date();
-            const todayStr = currentTime.toISOString().split('T')[0];
+            const currentDate = new Date();
+            const todayStr = currentDate.toISOString().split('T')[0];
 
             // Set current date as default and add min date restriction
             const dateInput = newEventContainer.querySelector('#inlineEventDate');
@@ -2635,15 +2688,15 @@
 
         // Initialize
         document.addEventListener('DOMContentLoaded', function() {
-            // Make task items draggable
+            // Make task items draggable only in edit mode
             document.querySelectorAll('#taskList li').forEach(li => {
-                li.draggable = true;
+                li.draggable = false; // Start as non-draggable
                 li.tabIndex = 0; // Make focusable
             });
 
-            // Make shortcut items draggable
+            // Make shortcut items draggable only in edit mode
             document.querySelectorAll('#shortcutList li').forEach(li => {
-                li.draggable = true;
+                li.draggable = false; // Start as non-draggable
                 li.tabIndex = 0; // Make focusable
             });
 
@@ -2668,6 +2721,39 @@
             // Initialize widget drag and drop
             initializeWidgetDragDrop();
             loadWidgetOrder();
+
+            // Initialize edit mode toggle buttons
+            document.querySelectorAll('.minimize-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    const widget = this.closest('.card');
+                    const isEditMode = widget.classList.contains('edit-mode');
+                    
+                    if (isEditMode) {
+                        // Switch to view mode
+                        widget.classList.remove('edit-mode');
+                        this.textContent = '+';
+                        this.title = 'Enable editing';
+                        
+                        // Disable dragging for items
+                        widget.querySelectorAll('li').forEach(li => {
+                            li.draggable = false;
+                        });
+                    } else {
+                        // Switch to edit mode
+                        widget.classList.add('edit-mode');
+                        this.textContent = '−';
+                        this.title = 'Disable editing';
+                        
+                        // Enable dragging for items
+                        widget.querySelectorAll('li').forEach(li => {
+                            li.draggable = true;
+                        });
+                    }
+                });
+            });
 
             // Add global keyboard handlers for Delete key, spacebar, and arrow keys
             document.addEventListener('keydown', function(e) {
