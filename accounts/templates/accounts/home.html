@@ -1131,11 +1131,11 @@
 
             if (container.style.display === 'none' || container.style.display === '') {
                 container.style.display = 'block';
-                arrow.style.transform = 'rotate(-90deg)';
+                arrow.style.transform = 'rotate(0deg)';
                 header.classList.add('collapsed');
             } else {
                 container.style.display = 'none';
-                arrow.style.transform = 'rotate(0deg)';
+                arrow.style.transform = 'rotate(-90deg)';
                 header.classList.remove('collapsed');
             }
         }
