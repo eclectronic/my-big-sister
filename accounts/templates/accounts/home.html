@@ -1069,8 +1069,25 @@
                     container.remove();
                 }
 
-                // Reload page to update display
-                setTimeout(() => location.reload(), 100);
+                // Update the time display without reloading the page
+                const eventDate = new Date(eventDate);
+                const eventTime = eventTime ? new Date(`1970-01-01T${eventTime}`) : null;
+                
+                // Format the new display text
+                const dayAbbr = eventDate.toLocaleDateString('en-US', { weekday: 'short' });
+                const monthDay = `${eventDate.getMonth() + 1}/${eventDate.getDate()}`;
+                
+                let newDisplayText = `${dayAbbr} ${monthDay}`;
+                if (eventTime) {
+                    const timeStr = eventTime.toLocaleTimeString('en-US', { 
+                        hour: 'numeric', 
+                        minute: '2-digit',
+                        hour12: true 
+                    }).toLowerCase();
+                    newDisplayText += ` ${timeStr}`;
+                }
+                
+                element.textContent = newDisplayText;
             }
 
             function cancelEdit() {
