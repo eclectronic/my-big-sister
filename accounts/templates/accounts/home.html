@@ -975,7 +975,6 @@
 
             // Get the existing event date from the server by parsing the event ID
             const eventRow = element.closest('.event-row');
-            const eventId = eventRow.dataset.eventId;
 
             // Fetch the current event data to get the actual date
             fetch(`/get-event/${eventId}/`)
@@ -1196,6 +1195,22 @@
             element.style.display = 'none';
             element.parentNode.insertBefore(container, element);
             dateInput.focus();
+        }
+
+        function togglePastEvents() {
+            const container = document.querySelector('.past-events-container');
+            const arrow = document.querySelector('.past-events-arrow');
+            const header = document.querySelector('.past-events-header');
+
+            if (container.style.display === 'none' || container.style.display === '') {
+                container.style.display = 'block';
+                arrow.style.transform = 'rotate(-90deg)';
+                header.classList.add('collapsed');
+            } else {
+                container.style.display = 'none';
+                arrow.style.transform = 'rotate(0deg)';
+                header.classList.remove('collapsed');
+            }
         }
 
         // API calls
@@ -1559,22 +1574,6 @@
             let value = `; ${document.cookie}`;
             let parts = value.split(`; ${name}=`);
             if (parts.length === 2) return parts.pop().split(';').shift();
-        }
-
-        function togglePastEvents() {
-            const container = document.querySelector('.past-events-container');
-            const arrow = document.querySelector('.past-events-arrow');
-            const header = document.querySelector('.past-events-header');
-
-            if (container.style.display === 'none' || container.style.display === '') {
-                container.style.display = 'block';
-                arrow.style.transform = 'rotate(-90deg)';
-                header.classList.add('collapsed');
-            } else {
-                container.style.display = 'none';
-                arrow.style.transform = 'rotate(0deg)';
-                header.classList.remove('collapsed');
-            }
         }
 
         // iPhone-style widget drag and drop functionality
