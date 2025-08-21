@@ -1076,7 +1076,7 @@
             const widget = document.querySelector('.events');
             if (!widget || !widget.classList.contains('edit-mode')) return;
 
-            const container = widget.querySelector('.event-list');
+            const container = widget.querySelector('.event-container'); // Corrected: Use .event-container
             if (!container) return;
 
             // Check if already adding
@@ -1329,6 +1329,58 @@
 
             taskList.insertBefore(addTaskContainer, taskList.firstChild);
             titleInput.focus();
+        }
+
+        window.saveNewTask = function(button) {
+            const container = button.closest('.add-task-inline');
+            const titleInput = container.querySelector('input[type="text"]');
+            const recurringIcon = container.querySelector('.recurring-icon');
+
+            const title = titleInput.value.trim();
+            const isRecurring = recurringIcon.textContent === '🔄';
+
+            if (!title) {
+                titleInput.focus();
+                return;
+            }
+
+            // Disable the button to prevent multiple submissions
+            button.disabled = true;
+            button.textContent = 'Adding...';
+
+            fetch('/add-task/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: `title=${encodeURIComponent(title)}&is_recurring=${isRecurring}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success' || data.id) {
+                    location.reload();
+                } else {
+                    console.error('Error adding task:', data);
+                    button.disabled = false;
+                    button.textContent = '✓';
+                }
+            })
+            .catch(error => {
+                console.error('Error adding task:', error);
+                button.disabled = false;
+                button.textContent = '✓';
+            });
+        }
+
+        window.toggleNewTaskRecurring = function(icon) {
+            if (icon.textContent === '①') {
+                icon.textContent = '🔄';
+                icon.title = 'Recurring task';
+            } else {
+                icon.textContent = '①';
+                icon.title = 'One-time task';
+            }
         }
 
         function saveNewEvent(button) {
