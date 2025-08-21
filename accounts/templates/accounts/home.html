@@ -1917,16 +1917,15 @@
         }
 
         function saveNewEvent(button) {
-            const container = button.closest('.adding-new-event');
-            const dateInput = container.querySelector('#inlineEventDate');
-            const timeInput = container.querySelector('#inlineEventTime');
+            const container = button.closest('.event-edit-container');
+            const dateInput = container.querySelector('input[type="date"]');
+            const timeInput = container.querySelector('input[type="time"]');
             const titleInput = container.querySelector('input[type="text"]');
-            const allDayCheckbox = container.querySelector('#inlineEventAllDay');
+            const allDayCheckbox = container.querySelector('input[type="checkbox"]');
 
             const title = titleInput.value.trim();
             const eventDate = dateInput.value;
             const eventTime = allDayCheckbox.checked ? null : timeInput.value;
-
 
             if (!title || !eventDate) {
                 if (!title) titleInput.focus();
@@ -1940,7 +1939,7 @@
                     'Content-Type': 'application/x-www-form-urlencoded',
                     'X-CSRFToken': getCookie('csrftoken')
                 },
-                body: `title=${encodeURIComponent(title)}&event_date=${eventDate}&event_time=${eventTime}`
+                body: `title=${encodeURIComponent(title)}&event_date=${eventDate}&event_time=${eventTime || ''}`
             })
             .then(response => response.json())
             .then(data => {
@@ -1951,14 +1950,16 @@
 
 
         function cancelAddEvent() {
-            const addingItem = document.querySelector('.adding-new-event');
+            const addingItem = document.querySelector('.event-edit-container');
+            if (!addingItem) return;
+
             const container = addingItem.parentNode;
             const placeholder = document.createElement('div');
             placeholder.className = 'add-event-inline';
             placeholder.innerHTML = `
                 <div class="event-placeholder" onclick="startAddingEvent()" tabindex="0">
                     <div class="event-time" style="color: black; text-align: left; font-size: 24px; font-weight: bold;">+</div>
-                    <div class="event-title" style="opacity: 0;"></div>
+                    <div class="event-title" style="color: #888; margin-left: 15px; font-style: italic;">Add a new event</div>
                 </div>
             `;
             container.replaceChild(placeholder.firstElementChild, addingItem);
