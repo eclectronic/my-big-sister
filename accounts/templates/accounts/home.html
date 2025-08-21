@@ -75,7 +75,7 @@
                 {% if event_groups.past %}
                     <div class="event-section-header past-events-header" onclick="togglePastEvents()" style="cursor: pointer; user-select: none;">
                         Past Events
-                        <span class="past-events-arrow" style="float: right; transition: transform 0.2s;">▼</span>
+                        <span class="past-events-arrow" style="float: right; transition: transform 0.2s;">►</span>
                     </div>
                     <div class="past-events-container" style="display: none;">
                         {% for event in event_groups.past %}
@@ -1694,12 +1694,12 @@
 
             if (container.style.display === 'none' || container.style.display === '') {
                 container.style.display = 'block';
-                arrow.style.transform = 'rotate(0deg)';
-                header.classList.add('collapsed');
+                arrow.textContent = '▼';
+                header.classList.remove('collapsed');
             } else {
                 container.style.display = 'none';
-                arrow.style.transform = 'rotate(-90deg)';
-                header.classList.remove('collapsed');
+                arrow.textContent = '►';
+                header.classList.add('collapsed');
             }
         }
 
