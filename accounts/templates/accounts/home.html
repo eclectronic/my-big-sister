@@ -1038,6 +1038,165 @@
             };
         }
 
+        function startAddingShortcut() {
+            const placeholder = document.querySelector('.shortcut-placeholder');
+            const container = placeholder.parentNode;
+
+            // Create inline editing interface
+            const newShortcutContainer = document.createElement('div');
+            newShortcutContainer.className = 'new-shortcut-container';
+
+            newShortcutContainer.innerHTML = `
+                <input type="text" placeholder="Shortcut title..." class="shortcut-title-input">
+                <input type="url" placeholder="https://..." class="shortcut-url-input">
+                <div style="display: flex; gap: 8px; margin-top: 8px;">
+                    <button onclick="saveNewShortcut(this)" style="flex: 1;">Save</button>
+                    <button onclick="cancelAddShortcut()" style="background: #ccc; color: #666;">Cancel</button>
+                </div>
+            `;
+
+            container.replaceChild(newShortcutContainer, placeholder);
+
+            // Focus the title input
+            const titleInput = newShortcutContainer.querySelector('.shortcut-title-input');
+            titleInput.focus();
+
+            // Handle keyboard events
+            const inputs = newShortcutContainer.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.onkeydown = function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        saveNewShortcut(newShortcutContainer.querySelector('button'));
+                    } else if (e.key === 'Escape') {
+                        e.preventDefault();
+                        cancelAddShortcut();
+                    }
+                };
+            });
+        }
+
+        function saveNewShortcut(button) {
+            const container = button.closest('.new-shortcut-container');
+            const titleInput = container.querySelector('.shortcut-title-input');
+            const urlInput = container.querySelector('.shortcut-url-input');
+
+            const title = titleInput.value.trim();
+            const url = urlInput.value.trim();
+
+            if (!title || !url) {
+                if (!title) titleInput.focus();
+                else if (!url) urlInput.focus();
+                return;
+            }
+
+            fetch('/add-shortcut/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: `title=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                location.reload();
+            })
+            .catch(error => {
+                console.error('Error saving shortcut:', error);
+                titleInput.focus();
+            });
+        }
+
+        function cancelAddShortcut() {
+            const addingItem = document.querySelector('.new-shortcut-container');
+            if (!addingItem) return;
+
+            const container = addingItem.parentNode;
+            const placeholder = document.createElement('div');
+            placeholder.className = 'add-shortcut-inline';
+            placeholder.innerHTML = `
+                <div class="shortcut-placeholder" onclick="startAddingShortcut()" tabindex="0">
+                    <div class="shortcut-plus" style="color: black; text-align: left; font-size: 24px; font-weight: bold;">+</div>
+                    <div class="shortcut-text" style="color: #888; margin-left: 15px;">Add a new shortcut</div>
+                </div>
+            `;
+            container.replaceChild(placeholder.firstElementChild, addingItem);
+        }
+
+        function editShortcut(button, shortcutId) {
+            const shortcutItem = button.closest('.shortcut-item');
+            const titleElement = shortcutItem.querySelector('.shortcut-title');
+            const urlElement = shortcutItem.querySelector('.shortcut-url');
+            
+            const currentTitle = titleElement.textContent;
+            const currentUrl = urlElement.textContent;
+
+            // Create edit interface
+            const editContainer = document.createElement('div');
+            editContainer.className = 'new-shortcut-container';
+            editContainer.innerHTML = `
+                <input type="text" value="${currentTitle}" class="shortcut-title-input">
+                <input type="url" value="${currentUrl}" class="shortcut-url-input">
+                <div style="display: flex; gap: 8px; margin-top: 8px;">
+                    <button onclick="saveEditedShortcut(this, ${shortcutId})" style="flex: 1;">Save</button>
+                    <button onclick="cancelEditShortcut(this, '${currentTitle}', '${currentUrl}')" style="background: #ccc; color: #666;">Cancel</button>
+                </div>
+            `;
+
+            shortcutItem.parentNode.replaceChild(editContainer, shortcutItem);
+            editContainer.querySelector('.shortcut-title-input').focus();
+        }
+
+        function saveEditedShortcut(button, shortcutId) {
+            const container = button.closest('.new-shortcut-container');
+            const titleInput = container.querySelector('.shortcut-title-input');
+            const urlInput = container.querySelector('.shortcut-url-input');
+
+            const title = titleInput.value.trim();
+            const url = urlInput.value.trim();
+
+            if (!title || !url) {
+                if (!title) titleInput.focus();
+                else if (!url) urlInput.focus();
+                return;
+            }
+
+            fetch(`/update-shortcut/${shortcutId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: `title=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                location.reload();
+            })
+            .catch(error => {
+                console.error('Error updating shortcut:', error);
+            });
+        }
+
+        function cancelEditShortcut(button, originalTitle, originalUrl) {
+            const container = button.closest('.new-shortcut-container');
+            // Restore original shortcut item
+            location.reload();
+        }
+
+        function deleteShortcut(shortcutId) {
+            showConfirmDialog('Delete this shortcut?', 'event', () => {
+                fetch(`/delete-shortcut/${shortcutId}/`, {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': getCookie('csrftoken') }
+                })
+                .then(() => {
+                    location.reload();
+                });
+            });
+        }
+
         function editTaskTitle(element, taskId) {
             if (!element || !element.parentNode) return;
 
@@ -1179,10 +1338,10 @@
 
         function editEventDateTime(element, eventId) {
             const currentText = element.textContent;
-            const container = document.createElement('div');
-            container.style.display = 'flex';
-            container.style.gap = '4px';
-            container.style.alignItems = 'center';
+            const editContainer = document.createElement('div');
+            editContainer.style.display = 'flex';
+            editContainer.style.gap = '4px';
+            editContainer.style.alignItems = 'center';
 
             const dateInput = document.createElement('input');
             dateInput.type = 'date';
@@ -1260,9 +1419,9 @@
                     dateInput.value = now.toISOString().split('T')[0];
                 });
 
-            container.appendChild(dateInput);
-            container.appendChild(timeContainer);
-            container.appendChild(titleInput);
+            editContainer.appendChild(dateInput);
+            editContainer.appendChild(timeContainer);
+            editContainer.appendChild(titleInput);
 
             // Set up time input with clear button functionality
             timeInput.oninput = function() {
@@ -1281,12 +1440,12 @@
                 if (isSaving) return;
                 isSaving = true;
 
-                const newEventDate = dateInput.value;
-                const newEventTime = timeInput.value;
+                const newDate = dateInput.value;
+                const newTime = timeInput.value;
                 const newTitle = titleInput.value.trim();
 
-                if (newEventDate) {
-                    updateEventDateTime(eventId, newEventDate, newEventTime);
+                if (newDate) {
+                    updateEventDateTime(eventId, newDate, newTime);
                 }
 
                 if (newTitle && newTitle !== titleElement.textContent) {
@@ -1299,21 +1458,21 @@
                 titleElement.style.display = '';
                 if (deleteButton) deleteButton.style.display = '';
 
-                if (container.parentNode) {
-                    container.remove();
+                if (editContainer.parentNode) {
+                    editContainer.remove();
                 }
 
                 // Update the time display without reloading the page
-                const parsedEventDate = new Date(newEventDate);
-                const parsedEventTime = newEventTime ? new Date(`1970-01-01T${newEventTime}`) : null;
+                const parsedDate = new Date(newDate);
+                const parsedTime = newTime ? new Date(`1970-01-01T${newTime}`) : null;
 
                 // Format the new display text
-                const dayAbbr = parsedEventDate.toLocaleDateString('en-US', { weekday: 'short' });
-                const monthDay = `${parsedEventDate.getMonth() + 1}/${parsedEventDate.getDate()}`;
+                const dayAbbr = parsedDate.toLocaleDateString('en-US', { weekday: 'short' });
+                const monthDay = `${parsedDate.getMonth() + 1}/${parsedDate.getDate()}`;
 
                 let newDisplayText = `${dayAbbr} ${monthDay}`;
-                if (parsedEventTime) {
-                    const timeStr = parsedEventTime.toLocaleTimeString('en-US', {
+                if (parsedTime) {
+                    const timeStr = parsedTime.toLocaleTimeString('en-US', {
                         hour: 'numeric',
                         minute: '2-digit',
                         hour12: true
@@ -1329,8 +1488,8 @@
                 element.style.display = '';
                 titleElement.style.display = '';
                 if (deleteButton) deleteButton.style.display = '';
-                if (container.parentNode) {
-                    container.remove();
+                if (editContainer.parentNode) {
+                    editContainer.remove();
                 }
             }
 
@@ -1349,7 +1508,7 @@
             confirmButton.title = 'Save changes';
             confirmButton.onclick = saveChanges;
 
-            container.appendChild(confirmButton);
+            editContainer.appendChild(confirmButton);
 
             // Enhanced keyboard handling for all input elements
             dateInput.onkeydown = timeInput.onkeydown = titleInput.onkeydown = function(e) {
@@ -1376,14 +1535,14 @@
             dateInput.onblur = timeInput.onblur = titleInput.onblur = function(e) {
                 if (isSaving) return;
                 setTimeout(() => {
-                    if (!isSaving && container.parentNode && !container.contains(document.activeElement) && document.activeElement !== confirmButton) {
+                    if (!isSaving && editContainer.parentNode && !editContainer.contains(document.activeElement) && document.activeElement !== confirmButton) {
                         saveChanges();
                     }
                 }, 100);
             };
 
             element.style.display = 'none';
-            element.parentNode.insertBefore(container, element);
+            element.parentNode.insertBefore(editContainer, element);
             dateInput.focus();
         }
 
