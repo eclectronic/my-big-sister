@@ -112,7 +112,12 @@
                     <li class="shortcut-item" data-shortcut-id="{{ shortcut.id }}" tabindex="0">
                         <div class="shortcut-content">
                             <a href="{{ shortcut.url }}" target="_blank" class="shortcut-link">
-                                <div class="shortcut-title">{{ shortcut.title }}</div>
+                                <div class="shortcut-title">
+                                    <img src="https://www.google.com/s2/favicons?domain={{ shortcut.url }}&sz=16" 
+                                         alt="" class="shortcut-favicon" 
+                                         onerror="this.style.display='none'">
+                                    {{ shortcut.title }}
+                                </div>
                                 <div class="shortcut-url">{{ shortcut.url }}</div>
                             </a>
                         </div>
@@ -214,6 +219,15 @@
                 color: #8B4513;
                 margin-bottom: 4px;
                 font-size: 14px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .shortcut-favicon {
+                width: 16px;
+                height: 16px;
+                vertical-align: middle;
             }
 
             .shortcut-url {
@@ -1100,7 +1114,36 @@
             })
             .then(response => response.json())
             .then(data => {
-                location.reload();
+                // Create new shortcut element with favicon
+                const newShortcutItem = document.createElement('li');
+                newShortcutItem.className = 'shortcut-item';
+                newShortcutItem.setAttribute('data-shortcut-id', data.id);
+                newShortcutItem.tabIndex = 0;
+
+                newShortcutItem.innerHTML = `
+                    <div class="shortcut-content">
+                        <a href="${url}" target="_blank" class="shortcut-link">
+                            <div class="shortcut-title">
+                                <img src="https://www.google.com/s2/favicons?domain=${url}&sz=16" 
+                                     alt="" class="shortcut-favicon" 
+                                     onerror="this.style.display='none'">
+                                ${title}
+                            </div>
+                            <div class="shortcut-url">${url}</div>
+                        </a>
+                    </div>
+                    <div class="shortcut-actions">
+                        <button onclick="editShortcut(this, ${data.id})" class="edit-btn">✎</button>
+                        <button onclick="deleteShortcut(${data.id})" class="delete-btn">×</button>
+                    </div>
+                `;
+
+                // Add to the shortcut list
+                const shortcutList = document.getElementById('shortcutList');
+                shortcutList.appendChild(newShortcutItem);
+
+                // Reset the add interface
+                cancelAddShortcut();
             })
             .catch(error => {
                 console.error('Error saving shortcut:', error);
@@ -1128,7 +1171,7 @@
             const shortcutItem = button.closest('.shortcut-item');
             const titleElement = shortcutItem.querySelector('.shortcut-title');
             const urlElement = shortcutItem.querySelector('.shortcut-url');
-            
+
             const currentTitle = titleElement.textContent;
             const currentUrl = urlElement.textContent;
 
@@ -2078,7 +2121,6 @@
             draggedWidget.style.top = newTop + 'px';
 
             // Find drop target
-            const dashboard = document.getElementById('dashboard');
             const targetWidget = findDropTarget(clientX, clientY);
 
             if (targetWidget && targetWidget !== draggedWidget) {
