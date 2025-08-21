@@ -1043,13 +1043,9 @@
                 box-shadow: 0 2px 8px rgba(76, 175, 80, 0.2);
             `;
 
-            // Set current date first
-            const now = new Date();
-            const todayStr = now.toISOString().split('T')[0];
-            
             newEventContainer.innerHTML = `
                 <div style="display: flex; gap: 8px; align-items: center;">
-                    <input type="date" id="inlineEventDate" min="${todayStr}" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+                    <input type="date" id="inlineEventDate" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
                     <label style="display: flex; align-items: center; gap: 4px; font-size: 12px; color: #666; cursor: pointer; white-space: nowrap;">
                         <input type="checkbox" id="inlineEventAllDay" checked style="margin: 0;">
                         All day
@@ -1064,9 +1060,14 @@
 
             container.replaceChild(newEventContainer, placeholder);
 
-            // Set current date as default
+            // Set current date first
+            const currentTime = new Date();
+            const todayStr = currentTime.toISOString().split('T')[0];
+            
+            // Set current date as default and add min date restriction
             const dateInput = newEventContainer.querySelector('#inlineEventDate');
             dateInput.value = todayStr;
+            dateInput.min = todayStr;
 
             // Set up time input with clear button
             const timeInput = newEventContainer.querySelector('#inlineEventTime');
@@ -1079,9 +1080,9 @@
                 } else {
                     timeInput.style.display = 'block';
                     if (!timeInput.value) { // Set default time if empty
-                        const now = new Date();
-                        const hours = now.getHours().toString().padStart(2, '0');
-                        const minutes = now.getMinutes().toString().padStart(2, '0');
+                        const defaultTime = new Date();
+                        const hours = defaultTime.getHours().toString().padStart(2, '0');
+                        const minutes = defaultTime.getMinutes().toString().padStart(2, '0');
                         timeInput.value = `${hours}:${minutes}`;
                     }
                 }
@@ -1481,8 +1482,8 @@
 
             const dateInput = document.createElement('input');
             dateInput.type = 'date';
-            const now = new Date();
-            dateInput.min = now.toISOString().split('T')[0];
+            const currentDate = new Date();
+            dateInput.min = currentDate.toISOString().split('T')[0];
             dateInput.style.cssText = `
                 padding: 4px;
                 border: 1px solid #4CAF50;
@@ -1574,7 +1575,8 @@
                         dateInput.value = data.event_date;
                     } else {
                         // Fallback to current date if fetch fails or no date in data
-                        dateInput.value = now.toISOString().split('T')[0];
+                        const fallbackDate = new Date();
+                        dateInput.value = fallbackDate.toISOString().split('T')[0];
                     }
 
                     if (data.event_time) {
@@ -1589,7 +1591,8 @@
                 })
                 .catch(() => {
                     // Fallback to current date if fetch fails
-                    dateInput.value = now.toISOString().split('T')[0];
+                    const fallbackDate = new Date();
+                    dateInput.value = fallbackDate.toISOString().split('T')[0];
                 });
 
             editContainer.appendChild(dateInput);
@@ -1604,9 +1607,9 @@
                 } else {
                     timeInput.style.display = 'block';
                     if (!timeInput.value) { // Set default time if empty
-                        const now = new Date();
-                        const hours = now.getHours().toString().padStart(2, '0');
-                        const minutes = now.getMinutes().toString().padStart(2, '0');
+                        const editTime = new Date();
+                        const hours = editTime.getHours().toString().padStart(2, '0');
+                        const minutes = editTime.getMinutes().toString().padStart(2, '0');
                         timeInput.value = `${hours}:${minutes}`;
                     }
                 }
