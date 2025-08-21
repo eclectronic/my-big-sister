@@ -53,19 +53,22 @@
             <div class="event-container">
                 {% for group_name, events in event_groups.items %}
                     {% if events and group_name != 'past' %}
-                        <div class="event-section-header">
+                        <div class="event-section-header collapsible-header" onclick="toggleEventSection('{{ group_name }}')" style="cursor: pointer; user-select: none;">
                             {% if group_name == 'today' %}Today
                             {% elif group_name == 'soon' %}Soon
                             {% else %}Later
                             {% endif %}
+                            <span class="section-arrow" id="{{ group_name }}-arrow" style="float: right; transition: transform 0.2s;">▼</span>
                         </div>
-                        {% for event in events %}
-                        <div class="event-row" data-event-id="{{ event.id }}">
-                            <div class="event-time" onclick="editEventDateTime(this, {{ event.id }})" tabindex="0">{{ event.relative_date }}</div>
-                            <div class="event-title" onclick="editEventTitle(this, {{ event.id }})" tabindex="0">{{ event.title }}</div>
-                            <button class="delete-event" onclick="deleteEvent({{ event.id }}, this)">×</button>
+                        <div class="section-container" id="{{ group_name }}-container" style="display: block;">
+                            {% for event in events %}
+                            <div class="event-row" data-event-id="{{ event.id }}">
+                                <div class="event-time" onclick="editEventDateTime(this, {{ event.id }})" tabindex="0">{{ event.relative_date }}</div>
+                                <div class="event-title" onclick="editEventTitle(this, {{ event.id }})" tabindex="0">{{ event.title }}</div>
+                                <button class="delete-event" onclick="deleteEvent({{ event.id }}, this)">×</button>
+                            </div>
+                            {% endfor %}
                         </div>
-                        {% endfor %}
                     {% endif %}
                 {% endfor %}
 
@@ -362,12 +365,21 @@
             background: rgba(255, 255, 255, 0.3);
         }
 
-        .past-events-arrow {
+        .past-events-arrow, .section-arrow {
             transition: transform 0.2s ease;
         }
 
         .past-events-container.collapsed .past-events-arrow {
             transform: rotate(-90deg);
+        }
+
+        .collapsible-header {
+            position: relative;
+        }
+
+        .collapsible-header:hover {
+            opacity: 1;
+            background: rgba(255, 255, 255, 0.3);
         }
 
         .past-event {
@@ -1137,6 +1149,19 @@
                 container.style.display = 'none';
                 arrow.style.transform = 'rotate(-90deg)';
                 header.classList.remove('collapsed');
+            }
+        }
+
+        function toggleEventSection(sectionName) {
+            const container = document.getElementById(sectionName + '-container');
+            const arrow = document.getElementById(sectionName + '-arrow');
+
+            if (container.style.display === 'none') {
+                container.style.display = 'block';
+                arrow.style.transform = 'rotate(0deg)';
+            } else {
+                container.style.display = 'none';
+                arrow.style.transform = 'rotate(-90deg)';
             }
         }
 
