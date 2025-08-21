@@ -1105,6 +1105,11 @@
 
             // Handle save button click
             const saveButton = newEventContainer.querySelector('button');
+            saveButton.onclick = function(e) {
+                e.preventDefault();
+                saveNewEvent(this);
+            };
+            
             saveButton.onkeydown = function(e) {
                 if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
@@ -1925,19 +1930,28 @@
         }
 
         function saveNewEvent(button) {
+            if (!button) {
+                console.error('Button not provided to saveNewEvent');
+                return;
+            }
+
             const container = button.closest('.event-edit-container');
             if (!container) {
                 console.error('Container not found');
                 return;
             }
 
-            const dateInput = container.querySelector('input[type="date"]');
-            const timeInput = container.querySelector('input[type="time"]');
+            const dateInput = container.querySelector('#inlineEventDate');
+            const timeInput = container.querySelector('#inlineEventTime');
             const titleInput = container.querySelector('input[type="text"]');
-            const allDayCheckbox = container.querySelector('input[type="checkbox"]');
+            const allDayCheckbox = container.querySelector('#inlineEventAllDay');
 
             if (!dateInput || !titleInput || !allDayCheckbox) {
-                console.error('Required inputs not found');
+                console.error('Required inputs not found', {
+                    dateInput: !!dateInput,
+                    titleInput: !!titleInput, 
+                    allDayCheckbox: !!allDayCheckbox
+                });
                 return;
             }
 
@@ -1951,6 +1965,10 @@
                 return;
             }
 
+            // Disable the button to prevent multiple submissions
+            button.disabled = true;
+            button.textContent = 'Adding...';
+
             fetch('/add-event/', {
                 method: 'POST',
                 headers: {
@@ -1961,14 +1979,18 @@
             })
             .then(response => response.json())
             .then(data => {
-                if (data.status === 'success') {
+                if (data.status === 'success' || data.id) {
                     location.reload();
                 } else {
                     console.error('Error adding event:', data);
+                    button.disabled = false;
+                    button.textContent = 'Add';
                 }
             })
             .catch(error => {
                 console.error('Error adding event:', error);
+                button.disabled = false;
+                button.textContent = 'Add';
             });
         }
 
