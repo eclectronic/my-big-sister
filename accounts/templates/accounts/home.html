@@ -1173,9 +1173,9 @@
             timeContainer.appendChild(timeInput);
 
             // Set default values - use current time
-            const currentEventTime = new Date();
-            const eventHours = currentEventTime.getHours().toString().padStart(2, '0');
-            const eventMinutes = currentEventTime.getMinutes().toString().padStart(2, '0');
+            const eventCurrentTime = new Date();
+            const eventHours = eventCurrentTime.getHours().toString().padStart(2, '0');
+            const eventMinutes = eventCurrentTime.getMinutes().toString().padStart(2, '0');
             timeInput.value = `${eventHours}:${eventMinutes}`;
 
             // Toggle time input visibility based on All Day checkbox
@@ -1595,7 +1595,7 @@
 
             const currentText = element.textContent;
             const eventRow = element.closest('.event-row');
-            
+
             // Create edit container
             const editContainer = document.createElement('div');
             editContainer.className = 'event-datetime-edit';
@@ -1653,7 +1653,7 @@
             function saveEdit() {
                 const newDate = dateInput.value;
                 const newTime = timeInput.value;
-                
+
                 if (newDate) {
                     updateEventDateTime(eventId, newDate, newTime);
                     // Reload to show updated relative date
@@ -1697,7 +1697,7 @@
             const shortcutItem = button.closest('.shortcut-item');
             const titleElement = shortcutItem.querySelector('.shortcut-title');
             const urlElement = shortcutItem.querySelector('.shortcut-url');
-            
+
             const currentTitle = titleElement.textContent.trim();
             const currentUrl = urlElement.textContent.trim();
 
@@ -1987,7 +1987,7 @@
         window.toggleEventSection = function(sectionId) {
             const container = document.getElementById(sectionId + '-container');
             const arrow = document.getElementById(sectionId + '-arrow');
-            
+
             if (container && arrow) {
                 if (container.style.display === 'none') {
                     container.style.display = 'block';
@@ -2002,7 +2002,7 @@
         window.togglePastEvents = function() {
             const container = document.querySelector('.past-events-container');
             const arrow = document.querySelector('.past-events-arrow');
-            
+
             if (container && arrow) {
                 if (container.style.display === 'none') {
                     container.style.display = 'block';
