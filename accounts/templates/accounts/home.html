@@ -963,18 +963,32 @@
             timeContainer.appendChild(timeInput);
             timeContainer.appendChild(clearTimeButton);
 
-            // Parse current date/time and set default values
-            const timePattern = /\d{1,2}:\d{2}(?:am|pm)?/i;
-            const hasTime = timePattern.test(currentText);
-
             // Set default values - use current time but preserve existing date
             const now = new Date();
             const hours = now.getHours().toString().padStart(2, '0');
             const minutes = now.getMinutes().toString().padStart(2, '0');
             timeInput.value = `${hours}:${minutes}`;
 
-            // Get the existing event date from the server by parsing the event ID
-            const eventRow = element.closest('.event-row');
+            // Hide the delete button during edit mode
+            const deleteButton = element.parentNode.querySelector('.delete-event');
+            if (deleteButton) {
+                deleteButton.style.display = 'none';
+            }
+
+            // Hide the original title element and create editable one
+            const titleElement = element.parentNode.querySelector('.event-title');
+            titleElement.style.display = 'none';
+
+            const titleInput = document.createElement('input');
+            titleInput.type = 'text';
+            titleInput.value = titleElement.textContent;
+            titleInput.style.background = 'white';
+            titleInput.style.border = '1px solid #ccc';
+            titleInput.style.padding = '2px 4px';
+            titleInput.style.borderRadius = '3px';
+            titleInput.style.flex = '1';
+            titleInput.style.marginLeft = '16px';
+            titleInput.placeholder = 'Event title';
 
             // Fetch the current event data to get the actual date
             fetch(`/get-event/${eventId}/`)
@@ -989,12 +1003,9 @@
 
                     if (data.event_time) {
                         timeInput.value = data.event_time;
-                        timeInput.style.display = 'block'; // Ensure time input is visible
-                        clearTimeButton.style.display = 'block'; // Show clear button
+                        clearTimeButton.style.display = 'block';
                     } else {
-                        // If no time is set for the event, default to empty and hide time input/button
                         timeInput.value = '';
-                        timeInput.style.display = 'none';
                         clearTimeButton.style.display = 'none';
                     }
                 })
@@ -1005,6 +1016,7 @@
 
             container.appendChild(dateInput);
             container.appendChild(timeContainer);
+            container.appendChild(titleInput);
 
             // Set up time input with clear button functionality
             timeInput.oninput = function() {
@@ -1017,19 +1029,14 @@
                 timeInput.focus();
             };
 
-            // Show clear button initially if there's a time value from fetch
-            if (timeInput.value) {
-                clearTimeButton.style.display = 'block';
-            }
-
-            let isSaving = false; // Prevent multiple saves
+            let isSaving = false;
 
             function saveChanges() {
-                if (isSaving) return; // Prevent duplicate saves
+                if (isSaving) return;
                 isSaving = true;
 
                 const eventDate = dateInput.value;
-                const eventTime = timeInput.value; // Use time value directly - empty means all day
+                const eventTime = timeInput.value;
                 const newTitle = titleInput.value.trim();
 
                 if (eventDate) {
@@ -1055,7 +1062,7 @@
             }
 
             function cancelEdit() {
-                if (isSaving) return; // Don't cancel if already saving
+                if (isSaving) return;
                 element.style.display = '';
                 titleElement.style.display = '';
                 if (deleteButton) deleteButton.style.display = '';
@@ -1064,34 +1071,7 @@
                 }
             }
 
-            // Hide the delete button during edit mode
-            const deleteButton = element.parentNode.querySelector('.delete-event');
-            if (deleteButton) {
-                deleteButton.style.display = 'none';
-            }
-
-            element.style.display = 'none';
-            element.parentNode.insertBefore(container, element);
-
-            // Create title input field that can be tabbed to
-            const titleInput = document.createElement('input');
-            titleInput.type = 'text';
-            titleInput.value = element.parentNode.querySelector('.event-title').textContent;
-            titleInput.style.background = 'white';
-            titleInput.style.border = '1px solid #ccc';
-            titleInput.style.padding = '2px 4px';
-            titleInput.style.borderRadius = '3px';
-            titleInput.style.flex = '1';
-            titleInput.style.marginLeft = '16px';
-            titleInput.placeholder = 'Event title';
-
-            // Hide the original title element
-            const titleElement = element.parentNode.querySelector('.event-title');
-            titleElement.style.display = 'none';
-
-            container.appendChild(titleInput);
-
-            // Add confirmation button (checkbox) in place of delete button
+            // Add confirmation button
             const confirmButton = document.createElement('button');
             confirmButton.innerHTML = '✓';
             confirmButton.style.background = '#4CAF50';
@@ -1103,15 +1083,8 @@
             confirmButton.style.fontSize = '16px';
             confirmButton.style.cursor = 'pointer';
             confirmButton.style.marginLeft = '8px';
-            confirmButton.style.position = 'absolute';
-            confirmButton.style.right = '16px';
-            confirmButton.title = 'Save changes (Enter/Space)';
-            confirmButton.tabIndex = 0;
+            confirmButton.title = 'Save changes';
             confirmButton.onclick = saveChanges;
-
-            // Position the container relatively so the button can be positioned absolutely
-            const eventRow = element.closest('.event-row');
-            eventRow.style.position = 'relative';
 
             container.appendChild(confirmButton);
 
@@ -1123,13 +1096,9 @@
                 } else if (e.key === 'Escape') {
                     e.preventDefault();
                     cancelEdit();
-                } else if (e.key === 'Tab') {
-                    // Let tab work naturally for navigation
-                    return;
                 }
             };
 
-            // Keyboard handling for confirm button
             confirmButton.onkeydown = function(e) {
                 if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
@@ -1142,54 +1111,12 @@
 
             // Only save on blur if clicking outside the entire container
             dateInput.onblur = timeInput.onblur = titleInput.onblur = function(e) {
-                if (isSaving) return; // Don't trigger if already saving
+                if (isSaving) return;
                 setTimeout(() => {
                     if (!isSaving && container.parentNode && !container.contains(document.activeElement) && document.activeElement !== confirmButton) {
                         saveChanges();
                     }
                 }, 100);
-            };
-
-            // Update saveChanges to handle title updates
-            saveChanges = function() {
-                if (isSaving) return;
-                isSaving = true;
-
-                const eventDate = dateInput.value;
-                const eventTime = timeInput.value; // Use time value directly - empty means all day
-                const newTitle = titleInput.value.trim();
-
-                if (eventDate) {
-                    updateEventDateTime(eventId, eventDate, eventTime);
-                }
-
-                if (newTitle && newTitle !== titleElement.textContent) {
-                    updateEventTitle(eventId, newTitle);
-                    titleElement.textContent = newTitle;
-                }
-
-                // Restore original elements
-                element.style.display = '';
-                titleElement.style.display = '';
-                if (deleteButton) deleteButton.style.display = '';
-
-                if (container.parentNode) {
-                    container.remove();
-                }
-
-                // Reload page to update display
-                setTimeout(() => location.reload(), 100);
-            };
-
-            // Update cancelEdit to restore title element
-            cancelEdit = function() {
-                if (isSaving) return;
-                element.style.display = '';
-                titleElement.style.display = '';
-                if (deleteButton) deleteButton.style.display = '';
-                if (container.parentNode) {
-                    container.remove();
-                }
             };
 
             element.style.display = 'none';
@@ -1603,10 +1530,11 @@
             if (!titleBar) return;
 
             // Mouse events for dragging - only on title area, not buttons
-            titleBar.addEventListener('mousedown', handleMouseDown);
-
-            // Touch events for mobile
-            titleBar.addEventListener('touchstart', handleTouchStart, { passive: false });
+            const titleText = titleBar.querySelector('h2');
+            if (titleText) {
+                titleText.addEventListener('mousedown', handleMouseDown);
+                titleText.addEventListener('touchstart', handleTouchStart, { passive: false });
+            }
 
             // Initialize minimize button
             const minimizeBtn = titleBar.querySelector('.minimize-btn');
