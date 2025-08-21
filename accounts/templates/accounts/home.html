@@ -1071,546 +1071,77 @@
 
 
 
-        function startAddingTask() {
-            const placeholder = document.querySelector('.task-placeholder');
-            const container = placeholder.parentNode;
-
-            // Create inline editing interface
-            const newTaskContainer = document.createElement('div');
-            newTaskContainer.className = 'adding-new-task';
-            newTaskContainer.style.display = 'flex';
-            newTaskContainer.style.alignItems = 'center';
-            newTaskContainer.style.background = 'rgba(255, 255, 255, 0.9)';
-            newTaskContainer.style.borderRadius = '8px';
-            newTaskContainer.style.padding = '12px 16px';
-            newTaskContainer.style.borderLeft = '4px solid #87ceeb';
-            newTaskContainer.style.gap = '8px';
-            newTaskContainer.style.marginBottom = '16px';
-
-            newTaskContainer.innerHTML = `
-                <input type="text" placeholder="Task title..." style="flex: 1; padding: 4px; border: 1px solid #87ceeb; border-radius: 3px;">
-                <span class="task-icon recurring-toggle" style="opacity: 0.7; cursor: pointer; padding: 0 8px; user-select: none;" onclick="toggleNewTaskRecurring(this)" title="Click to make recurring">①</span>
-                <button onclick="saveNewTaskFromPlaceholder(this)" style="background: #87ceeb; color: white; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer;">✓</button>
-            `;
-
-            container.replaceChild(newTaskContainer, placeholder);
-
-            // Focus the title input
-            const titleInput = newTaskContainer.querySelector('input[type="text"]');
-            titleInput.focus();
-
-            // Handle keyboard events
-            titleInput.onkeydown = function(e) {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    saveNewTaskFromPlaceholder(newTaskContainer.querySelector('button'));
-                } else if (e.key === 'Escape') {
-                    e.preventDefault();
-                    cancelAddTask();
-                }
-            };
-
-            // Handle save button click
-            const saveButton = newTaskContainer.querySelector('button');
-            saveButton.onkeydown = function(e) {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    saveNewTaskFromPlaceholder(this);
-                }
-            };
-
-            titleInput.onblur = function(e) {
-                if (!newTaskContainer.contains(e.relatedTarget)) {
-                    setTimeout(() => {
-                        if (!newTaskContainer.contains(document.activeElement)) {
-                            cancelAddTask();
-                        }
-                    }, 100);
-                }
-            };
-        }
-
+        // Global functions for adding items
         function startAddingEvent() {
-            const placeholder = document.querySelector('.event-placeholder');
-            if (!placeholder) return;
+            const widget = document.querySelector('.events');
+            if (!widget || !widget.classList.contains('edit-mode')) return;
 
-            const container = placeholder.parentNode;
+            const container = widget.querySelector('.event-list');
             if (!container) return;
 
-            // Create container with datetime inputs on first line and text input on second line
-            const newEventContainer = document.createElement('div');
-            newEventContainer.className = 'event-edit-container';
-            newEventContainer.style.cssText = `
-                display: flex;
-                flex-direction: column;
-                gap: 8px;
-                background: rgba(255, 255, 255, 0.9);
-                border: 2px solid #4CAF50;
-                border-radius: 8px;
-                padding: 12px;
-                margin: 8px 0;
-                box-shadow: 0 2px 8px rgba(76, 175, 80, 0.2);
-            `;
+            // Check if already adding
+            if (container.querySelector('.event-edit-container')) return;
 
-            newEventContainer.innerHTML = `
-                <div style="display: flex; gap: 8px; align-items: center;">
-                    <input type="date" id="inlineEventDate" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
-                    <label style="display: flex; align-items: center; gap: 4px; font-size: 12px; color: #666; cursor: pointer; white-space: nowrap;">
-                        <input type="checkbox" id="inlineEventAllDay" checked style="margin: 0;">
-                        All day
-                    </label>
-                    <input type="time" id="inlineEventTime" style="display: none; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
-                </div>
-                <div style="display: flex; gap: 8px;">
-                    <input type="text" placeholder="Add new event..." style="flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
-                    <button style="background: #4CAF50; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 14px; white-space: nowrap;">Add</button>
-                </div>
-            `;
-
-            container.replaceChild(newEventContainer, placeholder);
-
-            // Set current date first
-            const currentDate = new Date();
-            const todayStr = currentDate.toISOString().split('T')[0];
-
-            // Set current date as default and add min date restriction
-            const dateInput = newEventContainer.querySelector('#inlineEventDate');
-            dateInput.value = todayStr;
-            dateInput.min = todayStr;
-
-            // Set up time input with clear button
-            const timeInput = newEventContainer.querySelector('#inlineEventTime');
-            const allDayCheckbox = newEventContainer.querySelector('#inlineEventAllDay');
-
-            allDayCheckbox.onchange = function() {
-                if (this.checked) {
-                    timeInput.style.display = 'none';
-                    timeInput.value = ''; // Clear time if all day is checked
-                } else {
-                    timeInput.style.display = 'block';
-                    if (!timeInput.value) { // Set default time if empty
-                        const defaultTime = new Date();
-                        const hours = defaultTime.getHours().toString().padStart(2, '0');
-                        const minutes = defaultTime.getMinutes().toString().padStart(2, '0');
-                        timeInput.value = `${hours}:${minutes}`;
-                    }
-                }
-            };
-
-            // Trigger initial state based on checkbox
-            allDayCheckbox.dispatchEvent(new Event('change'));
-
-            // Focus the title input
-            const titleInput = newEventContainer.querySelector('input[type="text"]');
-            titleInput.focus();
-
-            // Handle keyboard events for all inputs
-            const inputs = newEventContainer.querySelectorAll('input');
-            inputs.forEach(input => {
-                input.onkeydown = function(e) {
-                    if (e.key === 'Enter') {
-                        e.preventDefault();
-                        saveNewEvent(newEventContainer.querySelector('button'));
-                    } else if (e.key === 'Escape') {
-                        e.preventDefault();
-                        cancelAddEvent();
-                    }
-                };
-            });
-
-            // Handle save button click
-            const saveButton = newEventContainer.querySelector('button');
-            saveButton.onclick = function(e) {
-                e.preventDefault();
-                saveNewEvent(this);
-            };
-
-            saveButton.onkeydown = function(e) {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    saveNewEvent(this);
-                }
-            };
-
-            titleInput.onblur = function(e) {
-                if (!newEventContainer.contains(e.relatedTarget)) {
-                    setTimeout(() => {
-                        if (!newEventContainer.contains(document.activeElement)) {
-                            cancelAddEvent();
-                        }
-                    }, 100);
-                }
-            };
-        }
-
-        function startAddingShortcut() {
-            const placeholder = document.querySelector('.shortcut-placeholder');
-            const container = placeholder.parentNode;
-
-            // Create inline editing interface
-            const newShortcutContainer = document.createElement('div');
-            newShortcutContainer.className = 'new-shortcut-container';
-
-            newShortcutContainer.innerHTML = `
-                <input type="text" placeholder="Shortcut title..." class="shortcut-title-input">
-                <input type="url" placeholder="https://..." class="shortcut-url-input">
-                <div style="display: flex; gap: 8px; margin-top: 8px;">
-                    <button onclick="saveNewShortcut(this)" style="flex: 1;">Save</button>
-                    <button onclick="cancelAddShortcut()" style="background: #ccc; color: #666;">Cancel</button>
-                </div>
-            `;
-
-            container.replaceChild(newShortcutContainer, placeholder);
-
-            // Focus the title input
-            const titleInput = newShortcutContainer.querySelector('.shortcut-title-input');
-            titleInput.focus();
-
-            // Handle keyboard events
-            const inputs = newShortcutContainer.querySelectorAll('input');
-            inputs.forEach(input => {
-                input.onkeydown = function(e) {
-                    if (e.key === 'Enter') {
-                        e.preventDefault();
-                        saveNewShortcut(newShortcutContainer.querySelector('button'));
-                    } else if (e.key === 'Escape') {
-                        e.preventDefault();
-                        cancelAddShortcut();
-                    }
-                };
-            });
-        }
-
-        function saveNewShortcut(button) {
-            const container = button.closest('.new-shortcut-container');
-            const titleInput = container.querySelector('.shortcut-title-input');
-            const urlInput = container.querySelector('.shortcut-url-input');
-
-            const title = titleInput.value.trim();
-            const url = urlInput.value.trim();
-
-            if (!title || !url) {
-                if (!title) titleInput.focus();
-                else if (!url) urlInput.focus();
-                return;
-            }
-
-            fetch('/add-shortcut/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-CSRFToken': getCookie('csrftoken')
-                },
-                body: `title=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`
-            })
-            .then(response => response.json())
-            .then(data => {
-                // Create new shortcut element with favicon
-                const newShortcutItem = document.createElement('li');
-                newShortcutItem.className = 'shortcut-item';
-                newShortcutItem.setAttribute('data-shortcut-id', data.id);
-                newShortcutItem.tabIndex = 0;
-
-                newShortcutItem.innerHTML = `
-                    <div class="shortcut-content">
-                        <a href="${url}" target="_blank" class="shortcut-link">
-                            <div class="shortcut-title">
-                                <img src="https://www.google.com/s2/favicons?domain=${url}&sz=16" 
-                                     alt="" class="shortcut-favicon" 
-                                     onerror="this.style.display='none'">
-                                ${title}
-                            </div>
-                            <div class="shortcut-url">${url}</div>
-                        </a>
-                    </div>
-                    <div class="shortcut-actions">
-                        <button onclick="editShortcut(this, ${data.id})" class="edit-btn">✎</button>
-                        <button onclick="deleteShortcut(${data.id})" class="delete-btn">×</button>
-                    </div>
-                `;
-
-                // Add to the shortcut list
-                const shortcutList = document.getElementById('shortcutList');
-                shortcutList.appendChild(newShortcutItem);
-
-                // Reset the add interface
-                cancelAddShortcut();
-            })
-            .catch(error => {
-                console.error('Error saving shortcut:', error);
-                titleInput.focus();
-            });
-        }
-
-        function cancelAddShortcut() {
-            const addingItem = document.querySelector('.new-shortcut-container');
-            if (!addingItem) return;
-
-            const container = addingItem.parentNode;
-            const placeholder = document.createElement('div');
-            placeholder.className = 'add-shortcut-inline';
-            placeholder.innerHTML = `
-                <div class="shortcut-placeholder" onclick="startAddingShortcut()" tabindex="0">
-                    <div class="shortcut-plus" style="color: black; text-align: left; font-size: 24px; font-weight: bold;">+</div>
-                    <div class="shortcut-text" style="color: #888; margin-left: 15px;">Add a new shortcut</div>
-                </div>
-            `;
-            container.replaceChild(placeholder.firstElementChild, addingItem);
-        }
-
-        function editShortcut(button, shortcutId) {
-            const shortcutItem = button.closest('.shortcut-item');
-            const titleElement = shortcutItem.querySelector('.shortcut-title');
-            const urlElement = shortcutItem.querySelector('.shortcut-url');
-
-            // Get clean text content, removing favicon and trimming whitespace
-            const currentTitle = titleElement.textContent.trim();
-            const currentUrl = urlElement.textContent.trim();
-
-            // Create edit interface
-            const editContainer = document.createElement('div');
-            editContainer.className = 'new-shortcut-container';
-            editContainer.innerHTML = `
-                <input type="text" value="${currentTitle.replace(/"/g, '&quot;')}" class="shortcut-title-input">
-                <input type="url" value="${currentUrl.replace(/"/g, '&quot;')}" class="shortcut-url-input">
-                <div style="display: flex; gap: 8px; margin-top: 8px;">
-                    <button onclick="saveEditedShortcut(this, ${shortcutId})" style="flex: 1;">Save</button>
-                    <button onclick="cancelEditShortcut(this, '${currentTitle.replace(/'/g, "\\'")}', '${currentUrl.replace(/'/g, "\\'")}')" style="background: #ccc; color: #666;">Cancel</button>
-                </div>
-            `;
-
-            shortcutItem.parentNode.replaceChild(editContainer, shortcutItem);
-            editContainer.querySelector('.shortcut-title-input').focus();
-        }
-
-        function saveEditedShortcut(button, shortcutId) {
-            const container = button.closest('.new-shortcut-container');
-            const titleInput = container.querySelector('.shortcut-title-input');
-            const urlInput = container.querySelector('.shortcut-url-input');
-
-            const title = titleInput.value.trim();
-            const url = urlInput.value.trim();
-
-            if (!title || !url) {
-                if (!title) titleInput.focus();
-                else if (!url) urlInput.focus();
-                return;
-            }
-
-            fetch(`/update-shortcut/${shortcutId}/`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-CSRFToken': getCookie('csrftoken')
-                },
-                body: `title=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`
-            })
-            .then(response => response.json())
-            .then(data => {
-                location.reload();
-            })
-            .catch(error => {
-                console.error('Error updating shortcut:', error);
-            });
-        }
-
-        function cancelEditShortcut(button, originalTitle, originalUrl) {
-            const container = button.closest('.new-shortcut-container');
-            // Restore original shortcut item
-            location.reload();
-        }
-
-        function deleteShortcut(shortcutId) {
-            showConfirmDialog('Delete this shortcut?', 'event', () => {
-                fetch(`/delete-shortcut/${shortcutId}/`, {
-                    method: 'POST',
-                    headers: { 'X-CSRFToken': getCookie('csrftoken') }
-                })
-                .then(() => {
-                    location.reload();
-                });
-            });
-        }
-
-        function editTaskTitle(element, taskId) {
-            if (!element || !element.parentNode) return;
-
-            const text = element.textContent;
-            const input = document.createElement('input');
-            input.type = 'text';
-            input.value = text;
-            input.className = 'inline-edit';
-            input.style.background = 'white';
-            input.style.border = '1px solid #ccc';
-            input.style.padding = '2px 4px';
-            input.style.borderRadius = '3px';
-            input.style.flex = '1';
-
-            function cleanup() {
-                if (input.parentNode) {
-                    input.remove();
-                }
-                element.style.display = '';
-            }
-
-            input.onblur = function(e) {
-                const newText = this.value.trim();
-                if (newText && newText !== text) {
-                    updateTaskTitle(taskId, newText);
-                    element.textContent = newText;
-                } else {
-                    element.textContent = text;
-                }
-                cleanup();
-            };
-
-            input.onkeydown = function(e) {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    const newText = this.value.trim();
-                    if (newText && newText !== text) {
-                        updateTaskTitle(taskId, newText);
-                        element.textContent = newText;
-                    } else {
-                        element.textContent = text;
-                    }
-                    cleanup();
-                } else if (e.key === 'Escape') {
-                    e.preventDefault();
-                    element.textContent = text;
-                    cleanup();
-                }
-            };
-
-            element.style.display = 'none';
-            element.parentNode.insertBefore(input, element);
-            input.focus();
-            input.select();
-        }
-
-        function editEventTitle(element, eventId) {
-            if (!element || !element.parentNode) return;
-
-            const text = element.textContent;
-            const input = document.createElement('input');
-            input.type = 'text';
-            input.value = text;
-            input.className = 'inline-edit';
-            input.style.background = 'white';
-            input.style.border = '1px solid #ccc';
-            input.style.padding = '2px 4px';
-            input.style.borderRadius = '3px';
-            input.style.width = '100%';
-
-            // Hide delete button and show check button
-            const deleteButton = element.parentNode.querySelector('.delete-event');
-            if (deleteButton) {
-                deleteButton.style.display = 'none';
-            }
-
-            // Create check button
-            const checkButton = document.createElement('button');
-            checkButton.innerHTML = '✓';
-            checkButton.className = 'check-event';
-            checkButton.style.background = '#4CAF50';
-            checkButton.style.color = 'white';
-            checkButton.style.border = 'none';
-            checkButton.style.borderRadius = '50%';
-            checkButton.style.width = '24px';
-            checkButton.style.height = '24px';
-            checkButton.style.fontSize = '16px';
-            checkButton.style.cursor = 'pointer';
-            checkButton.style.marginLeft = '8px';
-            checkButton.title = 'Save changes';
-
-            function saveAndCleanup() {
-                const newText = input.value.trim();
-                if (newText && newText !== text) {
-                    updateEventTitle(eventId, newText);
-                    element.textContent = newText;
-                } else {
-                    element.textContent = text;
-                }
-                element.style.display = '';
-                if (deleteButton) deleteButton.style.display = '';
-                if (input.parentNode) input.remove();
-                if (checkButton.parentNode) checkButton.remove();
-            }
-
-            function cancelAndCleanup() {
-                element.textContent = text;
-                element.style.display = '';
-                if (deleteButton) deleteButton.style.display = '';
-                if (input.parentNode) input.remove();
-                if (checkButton.parentNode) checkButton.remove();
-            }
-
-            checkButton.onclick = saveAndCleanup;
-
-            input.onblur = function(e) {
-                // Only save if not clicking the check button
-                if (e.relatedTarget !== checkButton) {
-                    setTimeout(saveAndCleanup, 100);
-                }
-            };
-
-            input.onkeydown = function(e) {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    saveAndCleanup();
-                } else if (e.key === 'Escape') {
-                    e.preventDefault();
-                    cancelAndCleanup();
-                }
-            };
-
-            element.style.display = 'none';
-            element.parentNode.insertBefore(input, element);
-            element.parentNode.appendChild(checkButton);
-            input.focus();
-            input.select();
-        }
-
-        function editEventDateTime(element, eventIdParam) {
-            const currentText = element.textContent;
             const editContainer = document.createElement('div');
             editContainer.className = 'event-edit-container';
             editContainer.style.cssText = `
                 display: flex;
-                flex-wrap: wrap;
-                gap: 4px;
-                align-items: center;
-                box-sizing: border-box;
-                max-width: 100%;
+                flex-direction: column;
+                gap: 8px;
                 padding: 8px;
-                background: rgba(255, 255, 255, 0.95);
                 border: 2px solid #4CAF50;
-                border-radius: 8px;
-                margin: 4px 0;
+                border-radius: 5px;
+                background: #f9f9f9;
+                margin-bottom: 8px;
             `;
 
+            // Title input
+            const titleInput = document.createElement('input');
+            titleInput.type = 'text';
+            titleInput.placeholder = 'Event title';
+            titleInput.style.cssText = `
+                padding: 8px;
+                border: 1px solid #4CAF50;
+                border-radius: 3px;
+                font-size: 14px;
+            `;
+
+            // Date and time container
+            const dateTimeContainer = document.createElement('div');
+            dateTimeContainer.style.cssText = `
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                flex-wrap: wrap;
+            `;
+
+            // Date input
             const dateInput = document.createElement('input');
             dateInput.type = 'date';
-            const currentDate = new Date();
-            dateInput.min = currentDate.toISOString().split('T')[0];
+            dateInput.id = 'inlineEventDate';
             dateInput.style.cssText = `
                 padding: 4px;
                 border: 1px solid #4CAF50;
                 border-radius: 3px;
                 font-size: 12px;
-                min-width: 120px;
-                flex-shrink: 0;
-                box-sizing: border-box;
+                min-width: 130px;
             `;
 
+            // Set default date to today and minimum date to today
+            const todayForEvent = new Date();
+            const todayStrForEvent = todayForEvent.toISOString().split('T')[0];
+            dateInput.value = todayStrForEvent;
+            dateInput.min = todayStrForEvent;
+
+            // Time container for All Day checkbox and time input
             const timeContainer = document.createElement('div');
             timeContainer.style.cssText = `
                 display: flex;
-                flex-direction: column;
-                gap: 2px;
-                flex-shrink: 0;
+                align-items: center;
+                gap: 8px;
             `;
 
+            // All Day checkbox
             const allDayLabel = document.createElement('label');
             allDayLabel.style.cssText = `
                 display: flex;
@@ -1628,6 +1159,7 @@
 
             const timeInput = document.createElement('input');
             timeInput.type = 'time';
+            timeInput.id = 'inlineEventTime';
             timeInput.style.cssText = `
                 padding: 4px;
                 border: 1px solid #4CAF50;
@@ -1640,385 +1172,163 @@
             timeContainer.appendChild(allDayLabel);
             timeContainer.appendChild(timeInput);
 
-            // Set default values - use current time but preserve existing date
-            const now = new Date();
-            const hours = now.getHours().toString().padStart(2, '0');
-            const minutes = now.getMinutes().toString().padStart(2, '0');
-            timeInput.value = `${hours}:${minutes}`;
+            // Set default values - use current time
+            const currentTimeForEvent = new Date();
+            const hoursForEvent = currentTimeForEvent.getHours().toString().padStart(2, '0');
+            const minutesForEvent = currentTimeForEvent.getMinutes().toString().padStart(2, '0');
+            timeInput.value = `${hoursForEvent}:${minutesForEvent}`;
 
-            // Hide the delete button during edit mode
-            const eventRow = element.closest('.event-row');
-            if (!eventRow) return;
-
-            const deleteButton = eventRow.querySelector('.delete-event');
-            if (deleteButton) {
-                deleteButton.style.display = 'none';
+            // Toggle time input visibility based on All Day checkbox
+            function toggleTimeInput() {
+                timeInput.style.display = allDayCheckbox.checked ? 'none' : 'block';
             }
 
-            // Hide the original title element and create editable one
-            const titleElement = eventRow.querySelector('.event-title');
-            if (!titleElement) return;
+            allDayCheckbox.addEventListener('change', toggleTimeInput);
+            toggleTimeInput(); // Set initial state
 
-            titleElement.style.display = 'none';
+            dateTimeContainer.appendChild(dateInput);
+            dateTimeContainer.appendChild(timeContainer);
 
-            const titleInput = document.createElement('input');
-            titleInput.type = 'text';
-            titleInput.value = titleElement.textContent;
-            titleInput.style.cssText = `
-                background: white;
-                border: 1px solid #ccc;
-                padding: 4px 6px;
-                border-radius: 3px;
-                flex: 1;
-                min-width: 100px;
-                font-size: 12px;
-                box-sizing: border-box;
+            // Button container
+            const buttonContainer = document.createElement('div');
+            buttonContainer.style.cssText = `
+                display: flex;
+                gap: 8px;
+                justify-content: flex-end;
             `;
-            titleInput.placeholder = 'Event title';
 
-            // Fetch the current event data to get the actual date
-            fetch(`/get-event/${eventIdParam}/`)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.event_date) {
-                        dateInput.value = data.event_date;
-                    } else {
-                        // Fallback to current date if fetch fails or no date in data
-                        const fallbackDate = new Date();
-                        dateInput.value = fallbackDate.toISOString().split('T')[0];
-                    }
-
-                    if (data.event_time) {
-                        allDayCheckbox.checked = false;
-                        timeInput.style.display = 'block';
-                        timeInput.value = data.event_time;
-                    } else {
-                        allDayCheckbox.checked = true;
-                        timeInput.style.display = 'none';
-                        timeInput.value = '';
-                    }
-                })
-                .catch(() => {
-                    // Fallback to current date if fetch fails
-                    const fallbackDate = new Date();
-                    dateInput.value = fallbackDate.toISOString().split('T')[0];
-                });
-
-            editContainer.appendChild(dateInput);
-            editContainer.appendChild(timeContainer);
-            editContainer.appendChild(titleInput);
-
-            // Set up time input with clear button functionality
-            allDayCheckbox.onchange = function() {
-                if (this.checked) {
-                    timeInput.style.display = 'none';
-                    timeInput.value = '';
-                } else {
-                    timeInput.style.display = 'block';
-                    if (!timeInput.value) { // Set default time if empty
-                        const editTime = new Date();
-                        const hours = editTime.getHours().toString().padStart(2, '0');
-                        const minutes = editTime.getMinutes().toString().padStart(2, '0');
-                        timeInput.value = `${hours}:${minutes}`;
-                    }
-                }
-            };
-
-            let isSaving = false;
-
-            function saveChanges() {
-                if (isSaving) return;
-                isSaving = true;
-
-                const newDateValue = dateInput.value;
-                const newTimeValue = timeInput.value;
-                const newTitleValue = titleInput.value.trim();
-                const isAllDay = allDayCheckbox.checked;
-
-                if (newDateValue) {
-                    updateEventDateTime(eventIdParam, newDateValue, isAllDay ? null : newTimeValue);
-                }
-
-                if (newTitleValue && newTitleValue !== titleElement.textContent) {
-                    updateEventTitle(eventIdParam, newTitleValue);
-                }
-
-                // Since the date may have changed and events need to be regrouped, reload the page
-                location.reload();
-            }
-
-            function cancelEdit() {
-                if (isSaving) return;
-                element.style.display = '';
-                titleElement.style.display = '';
-                if (deleteButton) deleteButton.style.display = '';
-                if (editContainer.parentNode) {
-                    editContainer.remove();
-                }
-            }
-
-            // Add confirmation button
-            const confirmButton = document.createElement('button');
-            confirmButton.innerHTML = '✓';
-            confirmButton.style.cssText = `
+            const saveButton = document.createElement('button');
+            saveButton.textContent = '✓';
+            saveButton.style.cssText = `
                 background: #4CAF50;
                 color: white;
                 border: none;
-                border-radius: 50%;
-                width: 24px;
-                height: 24px;
-                font-size: 16px;
+                padding: 6px 12px;
+                border-radius: 3px;
                 cursor: pointer;
-                margin-left: 4px;
-                flex-shrink: 0;
+                font-size: 14px;
             `;
-            confirmButton.title = 'Save changes';
-            confirmButton.onclick = saveChanges;
+            saveButton.onclick = function() { saveNewEvent(this); };
 
-            editContainer.appendChild(confirmButton);
-
-            // Enhanced keyboard handling for all input elements
-            dateInput.onkeydown = timeInput.onkeydown = titleInput.onkeydown = function(e) {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    saveChanges();
-                } else if (e.key === 'Escape') {
-                    e.preventDefault();
-                    cancelEdit();
-                }
-            };
-
-            confirmButton.onkeydown = function(e) {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    saveChanges();
-                } else if (e.key === 'Escape') {
-                    e.preventDefault();
-                    cancelEdit();
-                }
-            };
-
-            // Only save on blur if clicking outside the entire container
-            dateInput.onblur = timeInput.onblur = titleInput.onblur = function(e) {
-                if (isSaving) return;
-                setTimeout(() => {
-                    if (!isSaving && editContainer && editContainer.parentNode && !editContainer.contains(document.activeElement) && document.activeElement !== confirmButton && document.activeElement !== allDayCheckbox && allDayLabel && !allDayLabel.contains(document.activeElement)) {
-                        saveChanges();
-                    }
-                }, 100);
-            };
-
-            element.style.display = 'none';
-            element.parentNode.insertBefore(editContainer, element);
-            dateInput.focus();
-        }
-
-        function togglePastEvents() {
-            const container = document.querySelector('.past-events-container');
-            const arrow = document.querySelector('.past-events-arrow');
-            const header = document.querySelector('.past-events-header');
-
-            if (container.style.display === 'none' || container.style.display === '') {
-                container.style.display = 'block';
-                arrow.textContent = '▼';
-                header.classList.remove('collapsed');
-            } else {
-                container.style.display = 'none';
-                arrow.textContent = '►';
-                header.classList.add('collapsed');
-            }
-        }
-
-        function toggleEventSection(sectionName) {
-            const container = document.getElementById(sectionName + '-container');
-            const arrow = document.getElementById(sectionName + '-arrow');
-
-            if (container.style.display === 'none') {
-                container.style.display = 'block';
-                arrow.style.transform = 'rotate(0deg)';
-            } else {
-                container.style.display = 'none';
-                arrow.style.transform = 'rotate(-90deg)';
-            }
-        }
-
-        // API calls
-        function toggleTask(taskId, checkbox) {
-            fetch(`/toggle-task/${taskId}/`, {
-                method: 'POST',
-                headers: { 'X-CSRFToken': getCookie('csrftoken') }
-            })
-            .then(response => response.json())
-            .then(() => {
-                const taskText = checkbox.parentNode.querySelector('.task-text');
-                if (taskText) {
-                    taskText.classList.toggle('completed', checkbox.checked);
-                }
-            });
-        }
-
-        function toggleRecurring(taskId, icon) {
-            fetch(`/toggle-recurring/${taskId}/`, {
-                method: 'POST',
-                headers: { 'X-CSRFToken': getCookie('csrftoken') }
-            })
-            .then(response => response.json())
-            .then(data => {
-                const li = icon.closest('li');
-                li.classList.toggle('recurring', data.is_recurring);
-                icon.textContent = data.is_recurring ? '🔄' : '①';
-                icon.title = data.is_recurring ? 'Recurring task' : 'One-time task';
-            });
-        }
-
-        function toggleNewTaskRecurring(icon) {
-            if (!icon) return;
-            const isRecurring = icon.textContent === '①';
-            icon.textContent = isRecurring ? '🔄' : '①';
-            icon.title = isRecurring ? 'Recurring task' : 'One-time task';
-        }
-
-        function saveNewTask(button) {
-            const container = button.closest('.add-task-inline');
-            if (!container) return;
-
-            const titleInput = container.querySelector('.task-title-input');
-            if (!titleInput) return;
-
-            const title = titleInput.value.trim();
-            const recurringIcon = container.querySelector('.task-icon');
-            const isRecurring = recurringIcon ? recurringIcon.textContent === '🔄' : false;
-
-            if (!title) {
-                titleInput.focus();
-                return;
-            }
-
-            fetch('/add-task/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-CSRFToken': getCookie('csrftoken')
-                },
-                body: `title=${encodeURIComponent(title)}&is_recurring=${isRecurring}`
-            })
-            .then(response => response.json())
-            .then(data => {
-                // Create new task element and add it after the add control
-                const newTaskItem = document.createElement('li');
-                newTaskItem.setAttribute('data-task-id', data.id);
-                if (data.is_recurring) {
-                    newTaskItem.classList.add('recurring');
-                }
-                newTaskItem.draggable = true;
-                newTaskItem.tabIndex = 0;
-
-                newTaskItem.innerHTML = `
-                    <span class="drag-handle">⋮⋮</span>
-                    <input type="checkbox" onchange="toggleTask(${data.id}, this)">
-                    <span class="task-text" onclick="editTaskTitle(this, ${data.id})">${title}</span>
-                    <span class="task-icon" onclick="toggleRecurring(${data.id}, this)" title="${data.is_recurring ? 'Recurring task' : 'One-time task'}">
-                        ${data.is_recurring ? '🔄' : '①'}
-                    </span>
-                    <button class="delete-task" onclick="deleteTask(${data.id}, this)">×</button>
-                `;
-
-                // Insert the new task right after the add control
-                const addTaskControl = document.querySelector('.add-task-inline');
-                addTaskControl.parentNode.insertBefore(newTaskItem, addTaskControl.nextSibling);
-
-                // Clear the input and reset the recurring icon
-                titleInput.value = '';
-                recurringIcon.textContent = '①';
-                recurringIcon.title = 'Click to make recurring';
-
-                // Focus back on the input for easy adding of another task
-                titleInput.focus();
-
-                // Update task order in the backend to reflect new position
-                saveTaskOrder();
-            })
-            .catch(error => {
-                console.error('Error saving task:', error);
-                titleInput.focus();
-            });
-        }
-
-        function saveNewTaskFromPlaceholder(button) {
-            const container = button.closest('.adding-new-task');
-            const titleInput = container.querySelector('input[type="text"]');
-            const recurringIcon = container.querySelector('.task-icon');
-
-            const title = titleInput.value.trim();
-            const isRecurring = recurringIcon ? recurringIcon.textContent === '🔄' : false;
-
-            if (!title) {
-                titleInput.focus();
-                return;
-            }
-
-            fetch('/add-task/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-CSRFToken': getCookie('csrftoken')
-                },
-                body: `title=${encodeURIComponent(title)}&is_recurring=${isRecurring}`
-            })
-            .then(response => response.json())
-            .then(data => {
-                // Create new task element and add it to the task list
-                const newTaskItem = document.createElement('li');
-                newTaskItem.setAttribute('data-task-id', data.id);
-                if (data.is_recurring) {
-                    newTaskItem.classList.add('recurring');
-                }
-                newTaskItem.draggable = true;
-                newTaskItem.tabIndex = 0;
-
-                newTaskItem.innerHTML = `
-                    <span class="drag-handle">⋮⋮</span>
-                    <input type="checkbox" onchange="toggleTask(${data.id}, this)">
-                    <span class="task-text" onclick="editTaskTitle(this, ${data.id})">${title}</span>
-                    <span class="task-icon" onclick="toggleRecurring(${data.id}, this)" title="${data.is_recurring ? 'Recurring task' : 'One-time task'}">
-                        ${data.is_recurring ? '🔄' : '①'}
-                    </span>
-                    <button class="delete-task" onclick="deleteTask(${data.id}, this)">×</button>
-                `;
-
-                // Add to the task list
-                const taskList = document.getElementById('taskList');
-                taskList.appendChild(newTaskItem);
-
-                // Reset the add interface
-                cancelAddTask();
-
-                // Update task order in the backend
-                saveTaskOrder();
-            })
-            .catch(error => {
-                console.error('Error saving task:', error);
-                titleInput.focus();
-            });
-        }
-
-        function cancelAddTask() {
-            const addingItem = document.querySelector('.adding-new-task');
-            if (!addingItem) return;
-
-            const container = addingItem.parentNode;
-            const placeholder = document.createElement('div');
-            placeholder.className = 'add-task-inline';
-            placeholder.innerHTML = `
-                <div class="task-placeholder" onclick="startAddingTask()" tabindex="0">
-                    <div class="task-time" style="color: black; text-align: left; font-size: 24px; font-weight: bold;">+</div>
-                    <div class="task-title" style="opacity: 0;"></div>
-                </div>
+            const cancelButton = document.createElement('button');
+            cancelButton.textContent = '✗';
+            cancelButton.style.cssText = `
+                background: #f44336;
+                color: white;
+                border: none;
+                padding: 6px 12px;
+                border-radius: 3px;
+                cursor: pointer;
+                font-size: 14px;
             `;
-            const placeholderElement = placeholder.firstElementChild;
-            if (placeholderElement && container && container.contains(addingItem)) {
-                container.replaceChild(placeholderElement, addingItem);
-            }
+            cancelButton.onclick = function() {
+                if (editContainer.parentNode) {
+                    editContainer.remove();
+                }
+            };
+
+            buttonContainer.appendChild(saveButton);
+            buttonContainer.appendChild(cancelButton);
+
+            editContainer.appendChild(titleInput);
+            editContainer.appendChild(dateTimeContainer);
+            editContainer.appendChild(buttonContainer);
+
+            container.insertBefore(editContainer, container.firstChild);
+            titleInput.focus();
+        }
+
+        function startAddingTask() {
+            const widget = document.querySelector('.did-i');
+            if (!widget || !widget.classList.contains('edit-mode')) return;
+
+            const taskList = widget.querySelector('#taskList');
+            if (!taskList) return;
+
+            // Check if already adding
+            if (taskList.querySelector('.add-task-inline')) return;
+
+            const addTaskContainer = document.createElement('li');
+            addTaskContainer.className = 'add-task-inline';
+            addTaskContainer.style.cssText = `
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 8px;
+                border: 2px solid #4CAF50;
+                border-radius: 5px;
+                background: #f9f9f9;
+                margin-bottom: 8px;
+            `;
+
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.disabled = true;
+            checkbox.style.cssText = `
+                margin: 0;
+                opacity: 0.5;
+            `;
+
+            const recurringIcon = document.createElement('span');
+            recurringIcon.className = 'recurring-icon';
+            recurringIcon.textContent = '①';
+            recurringIcon.title = 'One-time task';
+            recurringIcon.style.cssText = `
+                cursor: pointer;
+                font-size: 16px;
+                margin-right: 4px;
+            `;
+            recurringIcon.onclick = function() { toggleNewTaskRecurring(this); };
+
+            const titleInput = document.createElement('input');
+            titleInput.type = 'text';
+            titleInput.placeholder = 'Task title';
+            titleInput.style.cssText = `
+                flex: 1;
+                padding: 4px;
+                border: 1px solid #4CAF50;
+                border-radius: 3px;
+                font-size: 14px;
+            `;
+
+            const saveButton = document.createElement('button');
+            saveButton.textContent = '✓';
+            saveButton.style.cssText = `
+                background: #4CAF50;
+                color: white;
+                border: none;
+                padding: 4px 8px;
+                border-radius: 3px;
+                cursor: pointer;
+                font-size: 12px;
+            `;
+            saveButton.onclick = function() { saveNewTask(this); };
+
+            const cancelButton = document.createElement('button');
+            cancelButton.textContent = '✗';
+            cancelButton.style.cssText = `
+                background: #f44336;
+                color: white;
+                border: none;
+                padding: 4px 8px;
+                border-radius: 3px;
+                cursor: pointer;
+                font-size: 12px;
+            `;
+            cancelButton.onclick = function() {
+                if (addTaskContainer.parentNode) {
+                    addTaskContainer.remove();
+                }
+            };
+
+            addTaskContainer.appendChild(checkbox);
+            addTaskContainer.appendChild(recurringIcon);
+            addTaskContainer.appendChild(titleInput);
+            addTaskContainer.appendChild(saveButton);
+            addTaskContainer.appendChild(cancelButton);
+
+            taskList.insertBefore(addTaskContainer, taskList.firstChild);
+            titleInput.focus();
         }
 
         function saveNewEvent(button) {
