@@ -176,6 +176,7 @@
                 background: linear-gradient(135deg, #FFD700, #FFA500, #FF8C00);
                 border: 2px solid #DAA520;
                 box-shadow: 0 8px 32px rgba(255, 215, 0, 0.3);
+                will-change: transform;
             }
 
             .shortcuts-widget .widget-title-bar {
@@ -793,11 +794,13 @@
 
         /* Widget hover effects */
         .card {
-            transition: all 0.3s ease;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            will-change: transform;
+            backface-visibility: hidden;
         }
 
         .card:hover {
-            transform: translateY(-2px);
+            transform: translateY(-2px) translateZ(0);
             box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
         }
 
@@ -993,6 +996,8 @@
     <script>
         // Drag and drop for tasks (only when in edit mode)
         const taskList = document.getElementById('taskList');
+        const shortcutList = document.getElementById('shortcutList');
+        const dashboard = document.getElementById('dashboard');
         let draggingElem;
 
         taskList.addEventListener('dragstart', e => {
@@ -2009,24 +2014,27 @@
             updateDragPosition(touch.clientX, touch.clientY);
         }
 
+        let dragUpdateTimeout;
         function updateDragPosition(clientX, clientY) {
             if (!draggedWidget) return;
 
-            // Update widget position
-            const newLeft = clientX - dragOffset.x;
-            const newTop = clientY - dragOffset.y;
+            // Update widget position immediately for smooth dragging
+            requestAnimationFrame(() => {
+                const newLeft = clientX - dragOffset.x;
+                const newTop = clientY - dragOffset.y;
+                draggedWidget.style.transform = `translate(${newLeft - parseInt(draggedWidget.style.left || 0)}px, ${newTop - parseInt(draggedWidget.style.top || 0)}px)`;
+            });
 
-            draggedWidget.style.left = newLeft + 'px';
-            draggedWidget.style.top = newTop + 'px';
-
-            // Find drop target
-            const targetWidget = findDropTarget(clientX, clientY);
-
-            if (targetWidget && targetWidget !== draggedWidget) {
-                showDropHint(targetWidget, clientX, clientY);
-            } else {
-                hideDropHint();
-            }
+            // Debounce expensive drop target calculations
+            clearTimeout(dragUpdateTimeout);
+            dragUpdateTimeout = setTimeout(() => {
+                const targetWidget = findDropTarget(clientX, clientY);
+                if (targetWidget && targetWidget !== draggedWidget) {
+                    showDropHint(targetWidget, clientX, clientY);
+                } else {
+                    hideDropHint();
+                }
+            }, 16); // ~60fps
         }
 
         function findDropTarget(x, y) {
