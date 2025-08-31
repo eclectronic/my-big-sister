@@ -1108,18 +1108,18 @@
             const eventDateInput = document.getElementById('inlineEventDate');
             const eventTimeInput = document.getElementById('inlineEventTime');
             const allDayCheckbox = document.getElementById('inlineEventAllDay');
-            
+
             if (eventDateInput && eventTimeInput && allDayCheckbox) {
                 // Set default date to today
                 const today = new Date();
                 eventDateInput.value = today.toISOString().split('T')[0];
                 eventDateInput.min = today.toISOString().split('T')[0];
-                
+
                 // Set default time to current time
                 const hours = today.getHours().toString().padStart(2, '0');
                 const minutes = today.getMinutes().toString().padStart(2, '0');
                 eventTimeInput.value = `${hours}:${minutes}`;
-                
+
                 // Toggle time input based on all day checkbox
                 allDayCheckbox.addEventListener('change', function() {
                     eventTimeInput.style.display = this.checked ? 'none' : 'block';
@@ -1132,7 +1132,7 @@
             const form = button.closest('.add-task-form');
             const titleInput = form.querySelector('input[type="text"]');
             const recurringIcon = form.querySelector('.recurring-icon');
-            
+
             titleInput.value = '';
             recurringIcon.textContent = '①';
             recurringIcon.title = 'One-time task';
@@ -1144,11 +1144,11 @@
             const dateInput = form.querySelector('#inlineEventDate');
             const timeInput = form.querySelector('#inlineEventTime');
             const allDayCheckbox = form.querySelector('#inlineEventAllDay');
-            
+
             titleInput.value = '';
             allDayCheckbox.checked = false;
             timeInput.style.display = 'block';
-            
+
             // Reset to current date/time
             const today = new Date();
             dateInput.value = today.toISOString().split('T')[0];
@@ -1161,12 +1161,12 @@
             const form = button.closest('.add-shortcut-form');
             const titleInput = form.querySelector('input[type="text"]');
             const urlInput = form.querySelector('input[type="url"]');
-            
+
             titleInput.value = '';
             urlInput.value = '';
         }
 
-        
+
 
         window.saveNewShortcut = function(button) {
             const form = button.closest('.add-shortcut-form');
@@ -2381,7 +2381,7 @@
                         const addTaskBox = widget.querySelector('.add-task-inline');
                         const addEventBox = widget.querySelector('.add-event-inline');
                         const addShortcutBox = widget.querySelector('.add-shortcut-inline');
-                        
+
                         if (addTaskBox) addTaskBox.style.display = 'none';
                         if (addEventBox) addEventBox.style.display = 'none';
                         if (addShortcutBox) addShortcutBox.style.display = 'none';
@@ -2400,7 +2400,7 @@
                         const addTaskBox = widget.querySelector('.add-task-inline');
                         const addEventBox = widget.querySelector('.add-event-inline');
                         const addShortcutBox = widget.querySelector('.add-shortcut-inline');
-                        
+
                         if (addTaskBox) addTaskBox.style.display = 'block';
                         if (addEventBox) addEventBox.style.display = 'block';
                         if (addShortcutBox) addShortcutBox.style.display = 'block';
