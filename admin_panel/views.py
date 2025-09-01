@@ -1,0 +1,62 @@
+
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib import messages
+from django.http import JsonResponse
+from .models import HomePageSection, WidgetCustomization
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
+import json
+
+def is_staff_user(user):
+    return user.is_staff
+
+@login_required
+@user_passes_test(is_staff_user)
+def admin_dashboard(request):
+    sections = HomePageSection.objects.filter(is_active=True)
+    widget_customizations = WidgetCustomization.objects.all()
+    
+    return render(request, 'admin_panel/dashboard.html', {
+        'sections': sections,
+        'widget_customizations': widget_customizations
+    })
+
+@login_required
+@user_passes_test(is_staff_user)
+def add_section(request):
+    if request.method == 'POST':
+        title = request.POST.get('title')
+        content = request.POST.get('content')
+        section_type = request.POST.get('section_type')
+        order = request.POST.get('order', 0)
+        
+        HomePageSection.objects.create(
+            title=title,
+            content=content,
+            section_type=section_type,
+            order=int(order),
+            created_by=request.user
+        )
+        
+        messages.success(request, 'Section added successfully!')
+        return redirect('admin_dashboard')
+    
+    return render(request, 'admin_panel/add_section.html')
+
+@login_required
+@user_passes_test(is_staff_user)
+def delete_section(request, section_id):
+    section = get_object_or_404(HomePageSection, id=section_id)
+    section.delete()
+    messages.success(request, 'Section deleted successfully!')
+    return redirect('admin_dashboard')
+
+@login_required
+@user_passes_test(is_staff_user)
+@require_POST
+def toggle_section(request, section_id):
+    section = get_object_or_404(HomePageSection, id=section_id)
+    section.is_active = not section.is_active
+    section.save()
+    return JsonResponse({'status': 'success', 'is_active': section.is_active})

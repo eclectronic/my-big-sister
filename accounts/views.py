@@ -41,10 +41,18 @@ def landing(request):
 
 @login_required
 def home(request):
+    from admin_panel.models import HomePageSection, WidgetCustomization
+    
     reset_recurring_tasks()
     tasks = Task.objects.filter(user=request.user)
     events = Event.objects.filter(user=request.user)
     shortcuts = Shortcut.objects.filter(user=request.user).order_by('order')
+    
+    # Get admin-managed content
+    admin_sections = HomePageSection.objects.filter(is_active=True)
+    widget_customizations = {
+        wc.widget_name: wc for wc in WidgetCustomization.objects.filter(is_enabled=True)
+    }
 
 
     # Group events by timeframe
@@ -87,7 +95,13 @@ def home(request):
     # Sort past events in reverse chronological order (most recent first)
     event_groups['past'].sort(key=lambda e: (e.event_date, e.event_time or time.min), reverse=True)
 
-    return render(request, 'accounts/home.html', {'tasks': tasks, 'event_groups': event_groups, 'shortcuts': shortcuts})
+    return render(request, 'accounts/home.html', {
+        'tasks': tasks, 
+        'event_groups': event_groups, 
+        'shortcuts': shortcuts,
+        'admin_sections': admin_sections,
+        'widget_customizations': widget_customizations
+    })
 
 @login_required
 def add_task(request):

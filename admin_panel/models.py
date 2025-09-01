@@ -1,0 +1,43 @@
+
+from django.db import models
+from django.contrib.auth.models import User
+
+class HomePageSection(models.Model):
+    SECTION_TYPES = [
+        ('announcement', 'Announcement'),
+        ('tip', 'Tip of the Day'),
+        ('quote', 'Quote'),
+        ('widget_note', 'Widget Note'),
+    ]
+    
+    title = models.CharField(max_length=200)
+    content = models.TextField()
+    section_type = models.CharField(max_length=20, choices=SECTION_TYPES, default='announcement')
+    is_active = models.BooleanField(default=True)
+    order = models.IntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    created_by = models.ForeignKey(User, on_delete=models.CASCADE)
+    
+    class Meta:
+        ordering = ['order', 'created_at']
+    
+    def __str__(self):
+        return f"{self.get_section_type_display()}: {self.title}"
+
+class WidgetCustomization(models.Model):
+    WIDGET_CHOICES = [
+        ('did-i', 'Did I...'),
+        ('when-is', 'When is...'),
+        ('where-is', 'Where is...'),
+    ]
+    
+    widget_name = models.CharField(max_length=20, choices=WIDGET_CHOICES)
+    custom_title = models.CharField(max_length=100, blank=True)
+    custom_description = models.TextField(blank=True)
+    is_enabled = models.BooleanField(default=True)
+    
+    class Meta:
+        unique_together = ['widget_name']
+    
+    def __str__(self):
+        return f"{self.get_widget_name_display()} customization"

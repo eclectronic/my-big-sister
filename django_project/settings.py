@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'corsheaders',
     'accounts',
+    'admin_panel',
     'widget_tweaks',
     'allauth',
     'allauth.account',

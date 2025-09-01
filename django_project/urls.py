@@ -4,6 +4,7 @@ from accounts import views as accounts_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('admin-panel/', include('admin_panel.urls')),
     path('accounts/', include('allauth.urls')),
     path('api/', include('accounts.api_urls')),
     path('', accounts_views.landing, name='landing'),
