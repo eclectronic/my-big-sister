@@ -9,7 +9,7 @@
             </a>
         {% endif %}
     </div>
-    
+
     <!-- Admin-managed content sections -->
     {% if admin_sections %}
     <div class="admin-content-sections" style="margin-bottom: 20px;">
@@ -27,7 +27,7 @@
         {% endfor %}
     </div>
     {% endif %}
-    
+
     <div class="dashboard" id="dashboard">
         <div class="card did-i" data-widget-id="did-i">
             <div class="widget-title-bar" data-widget-title="Did I...">
@@ -1098,7 +1098,7 @@
         });
 
         // Drag and drop for shortcuts (only when in edit mode)
-        const shortcutList = document.getElementById('shortcutList');
+        
         let draggingShortcut;
 
         shortcutList.addEventListener('dragstart', e => {
@@ -1622,7 +1622,7 @@
             });
         }
 
-        
+
 
         window.saveNewTask = function(button) {
             const form = button.closest('.add-task-form');
