@@ -994,9 +994,52 @@
     </style>
 
     <script>
+        // Global function assignments for onclick handlers
+        window.toggleTask = function(taskId, checkbox) {
+            fetch(`/toggle-task/${taskId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: `completed=${checkbox.checked}`
+            })
+            .then(() => {
+                const taskText = checkbox.parentNode.querySelector('.task-text');
+                if (checkbox.checked) {
+                    taskText.classList.add('completed');
+                } else {
+                    taskText.classList.remove('completed');
+                }
+            });
+        };
+
+        window.toggleRecurring = function(taskId, icon) {
+            const isRecurring = icon.textContent === '🔄';
+            const newRecurring = !isRecurring;
+
+            fetch(`/toggle-recurring/${taskId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: `is_recurring=${newRecurring}`
+            })
+            .then(() => {
+                icon.textContent = newRecurring ? '🔄' : '①';
+                icon.title = newRecurring ? 'Recurring task' : 'One-time task';
+                const li = icon.closest('li');
+                if (newRecurring) {
+                    li.classList.add('recurring');
+                } else {
+                    li.classList.remove('recurring');
+                }
+            });
+        };
+
         // Drag and drop for tasks (only when in edit mode)
         const taskList = document.getElementById('taskList');
-        const shortcutList = document.getElementById('shortcutList');
         const dashboard = document.getElementById('dashboard');
         let draggingElem;
 
@@ -1211,6 +1254,7 @@
             });
         }
 
+        // Make sure functions are available globally for onclick handlers
         window.editTaskTitle = function(element, taskId) {
             const widget = element.closest('.did-i');
             if (!widget || !widget.classList.contains('edit-mode')) return;
@@ -1552,48 +1596,7 @@
             });
         }
 
-        window.toggleTask = function(taskId, checkbox) {
-            fetch(`/toggle-task/${taskId}/`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-CSRFToken': getCookie('csrftoken')
-                },
-                body: `completed=${checkbox.checked}`
-            })
-            .then(() => {
-                const taskText = checkbox.parentNode.querySelector('.task-text');
-                if (checkbox.checked) {
-                    taskText.classList.add('completed');
-                } else {
-                    taskText.classList.remove('completed');
-                }
-            });
-        }
-
-        window.toggleRecurring = function(taskId, icon) {
-            const isRecurring = icon.textContent === '🔄';
-            const newRecurring = !isRecurring;
-
-            fetch(`/toggle-recurring/${taskId}/`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-CSRFToken': getCookie('csrftoken')
-                },
-                body: `is_recurring=${newRecurring}`
-            })
-            .then(() => {
-                icon.textContent = newRecurring ? '🔄' : '①';
-                icon.title = newRecurring ? 'Recurring task' : 'One-time task';
-                const li = icon.closest('li');
-                if (newRecurring) {
-                    li.classList.add('recurring');
-                } else {
-                    li.classList.remove('recurring');
-                }
-            });
-        }
+        
 
         window.saveNewTask = function(button) {
             const form = button.closest('.add-task-form');
