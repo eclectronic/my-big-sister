@@ -73,6 +73,9 @@
             <div class="section-type">{{ section.get_section_type_display }}</div>
             <h4>{{ section.title }}</h4>
             <p>{{ section.content|truncatewords:20 }}</p>
+            {% if section.section_type == 'youtube_video' and section.youtube_url %}
+                <p style="font-size: 0.9em; color: #007bff;"><strong>Video:</strong> {{ section.youtube_url|truncatechars:50 }}</p>
+            {% endif %}
             <small>Created: {{ section.created_at|date:"M d, Y" }} | Order: {{ section.order }}</small>
             
             <div class="content-actions">

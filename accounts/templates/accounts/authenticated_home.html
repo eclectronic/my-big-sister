@@ -28,17 +28,36 @@
         
         {% for section in available_sections %}
         <div class="content-section" style="
-            background: {% if section.section_type == 'announcement' %}#fff3cd{% elif section.section_type == 'tip' %}#d1ecf1{% elif section.section_type == 'quote' %}#f8d7da{% else %}#e2e3e5{% endif %};
-            border: 1px solid {% if section.section_type == 'announcement' %}#ffeaa7{% elif section.section_type == 'tip' %}#bee5eb{% elif section.section_type == 'quote' %}#f5c6cb{% else %}#d6d8db{% endif %};
+            background: {% if section.section_type == 'announcement' %}#fff3cd{% elif section.section_type == 'tip' %}#d1ecf1{% elif section.section_type == 'quote' %}#f8d7da{% elif section.section_type == 'youtube_video' %}#f0f8ff{% else %}#e2e3e5{% endif %};
+            border: 1px solid {% if section.section_type == 'announcement' %}#ffeaa7{% elif section.section_type == 'tip' %}#bee5eb{% elif section.section_type == 'quote' %}#f5c6cb{% elif section.section_type == 'youtube_video' %}#b0d4f1{% else %}#d6d8db{% endif %};
             padding: 15px;
             margin: 15px 0;
             border-radius: 8px;
+            {% if section.section_type == 'youtube_video' %}max-width: 600px; margin: 15px auto;{% endif %}
         ">
             <h4 style="margin: 0 0 8px 0; color: #495057;">
-                {% if section.section_type == 'announcement' %}📢{% elif section.section_type == 'tip' %}💡{% elif section.section_type == 'quote' %}💬{% else %}📝{% endif %}
+                {% if section.section_type == 'announcement' %}📢{% elif section.section_type == 'tip' %}💡{% elif section.section_type == 'quote' %}💬{% elif section.section_type == 'youtube_video' %}🎬{% else %}📝{% endif %}
                 {{ section.title }}
             </h4>
-            <p style="margin: 0; color: #6c757d;">{{ section.content }}</p>
+            
+            {% if section.section_type == 'youtube_video' and section.youtube_url %}
+                <p style="margin: 0 0 15px 0; color: #6c757d;">{{ section.content }}</p>
+                {% if section.get_youtube_video_id %}
+                <div style="position: relative; width: 100%; height: 0; padding-bottom: 56.25%; margin: 15px 0;">
+                    <iframe 
+                        src="https://www.youtube.com/embed/{{ section.get_youtube_video_id }}"
+                        style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 8px;"
+                        frameborder="0" 
+                        allowfullscreen>
+                    </iframe>
+                </div>
+                {% else %}
+                <p style="color: #dc3545; font-style: italic;">Invalid YouTube URL format</p>
+                {% endif %}
+            {% else %}
+                <p style="margin: 0; color: #6c757d;">{{ section.content }}</p>
+            {% endif %}
+            
             <small style="color: #6c757d; font-style: italic;">
                 {{ section.get_section_type_display }} • {{ section.created_at|date:"M d, Y" }}
             </small>

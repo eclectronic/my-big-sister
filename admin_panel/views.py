@@ -29,12 +29,14 @@ def add_section(request):
         title = request.POST.get('title')
         content = request.POST.get('content')
         section_type = request.POST.get('section_type')
+        youtube_url = request.POST.get('youtube_url')
         order = request.POST.get('order', 0)
         
         HomePageSection.objects.create(
             title=title,
             content=content,
             section_type=section_type,
+            youtube_url=youtube_url if section_type == 'youtube_video' else None,
             order=int(order),
             created_by=request.user
         )

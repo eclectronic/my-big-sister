@@ -8,11 +8,13 @@ class HomePageSection(models.Model):
         ('tip', 'Tip of the Day'),
         ('quote', 'Quote'),
         ('widget_note', 'Widget Note'),
+        ('youtube_video', 'YouTube Video'),
     ]
     
     title = models.CharField(max_length=200)
     content = models.TextField()
     section_type = models.CharField(max_length=20, choices=SECTION_TYPES, default='announcement')
+    youtube_url = models.URLField(blank=True, null=True, help_text="YouTube video URL (for YouTube Video section type only)")
     is_active = models.BooleanField(default=True)
     order = models.IntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -23,6 +25,20 @@ class HomePageSection(models.Model):
     
     def __str__(self):
         return f"{self.get_section_type_display()}: {self.title}"
+    
+    def get_youtube_video_id(self):
+        """Extract YouTube video ID from URL"""
+        if not self.youtube_url:
+            return None
+        
+        if 'youtube.com/watch?v=' in self.youtube_url:
+            return self.youtube_url.split('watch?v=')[1].split('&')[0]
+        elif 'youtu.be/' in self.youtube_url:
+            return self.youtube_url.split('youtu.be/')[1].split('?')[0]
+        elif 'youtube.com/embed/' in self.youtube_url:
+            return self.youtube_url.split('embed/')[1].split('?')[0]
+        
+        return None
 
 class WidgetCustomization(models.Model):
     WIDGET_CHOICES = [
