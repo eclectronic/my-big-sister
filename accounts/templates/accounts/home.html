@@ -1647,7 +1647,7 @@
             }
         }
 
-        function saveNewEvent(button) {
+        window.saveNewEvent = function(button) {
             if (!button) {
                 console.error('Button not provided to saveNewEvent');
                 return;
@@ -1777,7 +1777,7 @@
             });
         }
 
-        function deleteTask(taskId, button) {
+        window.deleteTask = function(taskId, button) {
             showConfirmDialog('Remove this task?', 'task', () => {
                 fetch(`/delete-task/${taskId}/`, {
                     method: 'POST',
@@ -1789,7 +1789,7 @@
             });
         }
 
-        function deleteEvent(eventId, button) {
+        window.deleteEvent = function(eventId, button) {
             showConfirmDialog('Delete this event?', 'event', () => {
                 fetch(`/delete-event/${eventId}/`, {
                     method: 'POST',
@@ -1806,7 +1806,6 @@
                 })
                 .then(data => {
                     if (data.status === 'success') {
-                        // Remove the event from the DOM
                         const eventRow = button.closest('.event-row');
                         if (eventRow) {
                             eventRow.remove();
