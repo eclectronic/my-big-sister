@@ -1,0 +1,139 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="header">
+    Welcome Home
+    {% if user.is_staff %}
+        <a href="/admin-panel/" style="float: right; color: white; text-decoration: none; font-size: 0.7em; background: rgba(255,255,255,0.2); padding: 5px 10px; border-radius: 5px;">
+            🛠️ Admin Panel
+        </a>
+    {% endif %}
+</div>
+
+<div class="dashboard">
+    <div class="card" style="grid-column: span 3; text-align: center;">
+        <h1>Your Personal Life Assistant</h1>
+        <p style="font-size: 1.2em; margin: 20px 0;">Manage your tasks, events, and shortcuts all in one place!</p>
+        
+        <div style="display: flex; gap: 20px; justify-content: center; margin: 30px 0;">
+            <a href="{% url 'dashboard' %}" style="background: #ff69b4; color: white; padding: 12px 30px; border-radius: 5px; text-decoration: none; font-weight: bold;">Go to Dashboard</a>
+        </div>
+    </div>
+
+    {% if available_sections %}
+    <div class="card" style="grid-column: span 3;">
+        <h2>Latest Updates & Content</h2>
+        <p>Here are the latest announcements and content from your administrators:</p>
+        
+        {% for section in available_sections %}
+        <div class="content-section" style="
+            background: {% if section.section_type == 'announcement' %}#fff3cd{% elif section.section_type == 'tip' %}#d1ecf1{% elif section.section_type == 'quote' %}#f8d7da{% else %}#e2e3e5{% endif %};
+            border: 1px solid {% if section.section_type == 'announcement' %}#ffeaa7{% elif section.section_type == 'tip' %}#bee5eb{% elif section.section_type == 'quote' %}#f5c6cb{% else %}#d6d8db{% endif %};
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+        ">
+            <h4 style="margin: 0 0 8px 0; color: #495057;">
+                {% if section.section_type == 'announcement' %}📢{% elif section.section_type == 'tip' %}💡{% elif section.section_type == 'quote' %}💬{% else %}📝{% endif %}
+                {{ section.title }}
+            </h4>
+            <p style="margin: 0; color: #6c757d;">{{ section.content }}</p>
+            <small style="color: #6c757d; font-style: italic;">
+                {{ section.get_section_type_display }} • {{ section.created_at|date:"M d, Y" }}
+            </small>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="card did-i">
+        <h2>Task Management</h2>
+        <p>Track your daily tasks and habits with our smart checklist system</p>
+        <ul class="checkbox-list">
+            <li>✓ Create recurring reminders</li>
+            <li>✓ Track one-time tasks</li>
+            <li>✓ Drag and drop to reorder</li>
+            <li>✓ Edit tasks inline</li>
+        </ul>
+        <a href="{% url 'dashboard' %}" style="display: inline-block; margin-top: 15px; padding: 8px 16px; background: #87ceeb; color: white; text-decoration: none; border-radius: 5px;">Manage Tasks</a>
+    </div>
+
+    <div class="card events" style="background: linear-gradient(135deg, #4CAF50, #45a049);">
+        <h2>Event Planning</h2>
+        <p>Keep track of important dates and appointments</p>
+        <ul class="checkbox-list">
+            <li>✓ Schedule upcoming events</li>
+            <li>✓ Set date and time reminders</li>
+            <li>✓ View events by timeframe</li>
+            <li>✓ Edit events inline</li>
+        </ul>
+        <a href="{% url 'dashboard' %}" style="display: inline-block; margin-top: 15px; padding: 8px 16px; background: rgba(255,255,255,0.9); color: #4CAF50; text-decoration: none; border-radius: 5px;">Manage Events</a>
+    </div>
+
+    <div class="card shortcuts-widget" style="background: linear-gradient(135deg, #FFD700, #FFA500, #FF8C00);">
+        <h2>Quick Access Links</h2>
+        <p>Store and organize important links in one place</p>
+        <ul class="link-list">
+            <li>✓ School and work resources</li>
+            <li>✓ Important documents</li>
+            <li>✓ Frequently used websites</li>
+            <li>✓ Drag and drop to reorder</li>
+        </ul>
+        <a href="{% url 'dashboard' %}" style="display: inline-block; margin-top: 15px; padding: 8px 16px; background: linear-gradient(135deg, #DAA520, #B8860B); color: white; text-decoration: none; border-radius: 5px;">Manage Links</a>
+    </div>
+</div>
+
+<style>
+.content-section {
+    transition: all 0.2s ease;
+}
+
+.content-section:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.card.did-i {
+    background: linear-gradient(135deg, #87ceeb, #4a90e2);
+    color: white;
+}
+
+.card.did-i .checkbox-list li {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.card.events .checkbox-list li {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.card.shortcuts-widget .link-list li {
+    color: rgba(139, 69, 19, 0.9);
+}
+
+.checkbox-list, .link-list {
+    list-style: none;
+    padding: 0;
+    margin: 15px 0;
+}
+
+.checkbox-list li, .link-list li {
+    padding: 8px 0;
+    font-size: 14px;
+}
+
+.checkbox-list li::before {
+    content: "";
+    margin-right: 8px;
+}
+</style>
+{% endblock %}

@@ -25,7 +25,19 @@ from django.contrib.auth import login, authenticate
 
 def landing(request):
     if request.user.is_authenticated:
-        return redirect('dashboard')
+        # Show home page with available content for authenticated users
+        from admin_panel.models import HomePageSection, WidgetCustomization
+        
+        # Get admin-managed content that users can add to their dashboard
+        available_sections = HomePageSection.objects.filter(is_active=True)
+        widget_customizations = {
+            wc.widget_name: wc for wc in WidgetCustomization.objects.filter(is_enabled=True)
+        }
+        
+        return render(request, 'accounts/authenticated_home.html', {
+            'available_sections': available_sections,
+            'widget_customizations': widget_customizations
+        })
 
     error_message = None
     if request.method == 'POST':
@@ -34,7 +46,7 @@ def landing(request):
         user = authenticate(request, username=username, password=password)
         if user:
             login(request, user)
-            return redirect('dashboard')
+            return redirect('home')  # Redirect to authenticated home page
         error_message = "Invalid username or password. Please try again."
 
     return render(request, 'accounts/landing.html', {'error_message': error_message})
