@@ -25,7 +25,7 @@ from django.contrib.auth import login, authenticate
 
 def landing(request):
     if request.user.is_authenticated:
-        return redirect('home')
+        return redirect('dashboard')
 
     error_message = None
     if request.method == 'POST':
@@ -34,7 +34,7 @@ def landing(request):
         user = authenticate(request, username=username, password=password)
         if user:
             login(request, user)
-            return redirect('home')
+            return redirect('dashboard')
         error_message = "Invalid username or password. Please try again."
 
     return render(request, 'accounts/landing.html', {'error_message': error_message})
@@ -168,7 +168,7 @@ def profile(request):
 
         user.save()
         messages.success(request, 'Profile updated successfully!')
-        return redirect('home')
+        return redirect('dashboard')
 
     return render(request, 'accounts/profile.html')
 

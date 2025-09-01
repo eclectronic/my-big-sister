@@ -103,6 +103,7 @@
     <div class="auth-controls">
         {% if user.is_authenticated %}
             <a href="{% url 'profile' %}" style="color: white; text-decoration: underline;">{{ user.email }}</a>
+            <a href="{% url 'dashboard' %}" style="color: white; text-decoration: none; margin-left: 15px;">Dashboard</a>
             <button onclick="openLogoutModal()" style="background: transparent; color: white; border: 1px solid white; padding: 5px 15px; border-radius: 5px; cursor: pointer;">Logout</button>
             
             <!-- Logout Modal -->
