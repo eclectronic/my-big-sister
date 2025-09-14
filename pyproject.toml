@@ -15,6 +15,7 @@ gunicorn = "^23.0.0"
 djangorestframework = "^3.16.0"
 django-cors-headers = "^4.7.0"
 selenium = "^4.34.0"
+sendgrid = "^6.12.4"
 [tool.poetry.dev-dependencies]
 
 [tool.pyright]

@@ -26,6 +26,7 @@ externalPort = 80
 
 [agent]
 expertMode = true
+integrations = ["python_sendgrid:1.0.0"]
 
 [workflows]
 runButton = "Project"
