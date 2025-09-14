@@ -24,10 +24,6 @@ externalPort = 80
 localPort = 5000
 externalPort = 80
 
-[[ports]]
-localPort = 36793
-externalPort = 3000
-
 [agent]
 expertMode = true
 integrations = ["python_sendgrid:1.0.0"]
