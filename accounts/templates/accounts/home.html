@@ -1,16 +1,7 @@
 {% extends 'base.html' %}
 
 {% block content %}
-    <div class="header">
-        My Dashboard
-        {% if user.is_staff %}
-            <a href="/admin-panel/" style="float: right; color: white; text-decoration: none; font-size: 0.7em; background: rgba(255,255,255,0.2); padding: 5px 10px; border-radius: 5px;">
-                🛠️ Admin Panel
-            </a>
-        {% endif %}
-    </div>
-
-
+    <div class="header">My Big Sister</div>
     <div class="dashboard" id="dashboard">
         <div class="card did-i" data-widget-id="did-i">
             <div class="widget-title-bar" data-widget-title="Did I...">
@@ -22,13 +13,9 @@
 
             <!-- Inline add task item -->
             <div class="add-task-inline" id="addTaskInline">
-                <div class="add-task-form" style="display: flex; align-items: center; gap: 8px; padding: 8px; border: 2px solid #4CAF50; border-radius: 5px; background: #f9f9f9; margin-bottom: 8px;">
-                    <span style="color: #4CAF50; font-size: 20px; font-weight: bold; margin-right: 4px;">+</span>
-                    <input type="checkbox" disabled style="margin: 0; opacity: 0.5;">
-                    <span class="recurring-icon" style="cursor: pointer; font-size: 16px; margin-right: 4px;" onclick="toggleNewTaskRecurring(this)" title="One-time task">①</span>
-                    <input type="text" placeholder="Add a new task" style="flex: 1; padding: 4px; border: 1px solid #4CAF50; border-radius: 3px; font-size: 14px;">
-                    <button onclick="saveNewTask(this)" style="background: #4CAF50; color: white; border: none; padding: 4px 8px; border-radius: 3px; cursor: pointer; font-size: 12px;">✓</button>
-                    <button onclick="cancelAddTask(this)" style="background: #f44336; color: white; border: none; padding: 4px 8px; border-radius: 3px; cursor: pointer; font-size: 12px;">✗</button>
+                <div class="task-placeholder" onclick="startAddingTask()" tabindex="0">
+                    <div class="task-time" style="color: black; text-align: left; font-size: 24px; font-weight: bold;">+</div>
+                    <div class="task-title" style="color: #888; margin-left: 15px; font-style: italic;">Add a new task</div>
                 </div>
             </div>
 
@@ -57,25 +44,9 @@
 
             <!-- Inline add event item -->
             <div class="add-event-inline" id="addEventInline">
-                <div class="add-event-form" style="display: flex; flex-direction: column; gap: 8px; padding: 8px; border: 2px solid #4CAF50; border-radius: 5px; background: #f9f9f9; margin-bottom: 8px;">
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <span style="color: #4CAF50; font-size: 20px; font-weight: bold;">+</span>
-                        <input type="text" placeholder="Add a new event" style="flex: 1; padding: 8px; border: 1px solid #4CAF50; border-radius: 3px; font-size: 14px;">
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                        <input type="date" id="inlineEventDate" style="padding: 4px; border: 1px solid #4CAF50; border-radius: 3px; font-size: 12px; min-width: 130px;">
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <label style="display: flex; align-items: center; gap: 4px; font-size: 12px; color: #666; cursor: pointer;">
-                                <input type="checkbox" id="inlineEventAllDay" style="margin: 0;">
-                                All day
-                            </label>
-                            <input type="time" id="inlineEventTime" style="padding: 4px; border: 1px solid #4CAF50; border-radius: 3px; font-size: 12px; width: 90px; box-sizing: border-box;">
-                        </div>
-                    </div>
-                    <div style="display: flex; gap: 8px; justify-content: flex-end;">
-                        <button onclick="saveNewEvent(this)" style="background: #4CAF50; color: white; border: none; padding: 6px 12px; border-radius: 3px; cursor: pointer; font-size: 14px;">✓</button>
-                        <button onclick="cancelAddEvent(this)" style="background: #f44336; color: white; border: none; padding: 6px 12px; border-radius: 3px; cursor: pointer; font-size: 14px;">✗</button>
-                    </div>
+                <div class="event-placeholder" onclick="startAddingEvent()" tabindex="0">
+                    <div class="event-time" style="color: black; text-align: left; font-size: 24px; font-weight: bold;">+</div>
+                    <div class="event-title" style="color: #888; margin-left: 15px; font-style: italic;">Add a new event</div>
                 </div>
             </div>
 
@@ -119,47 +90,6 @@
             </div>
         </div>
 
-        <!-- How do I... Video Widget -->
-        <div class="card how-do-i-widget" data-widget-id="how-do-i">
-            <div class="widget-title-bar" data-widget-title="How do I...">
-                <h2>How do I...</h2>
-            </div>
-            
-            {% if admin_sections %}
-            <div class="video-thumbnails-container">
-                {% for section in admin_sections %}
-                    {% if section.section_type == 'youtube_video' and section.youtube_url and section.get_youtube_video_id %}
-                    <div class="video-thumbnail-item" data-video-id="{{ section.get_youtube_video_id }}" onclick="playVideo('{{ section.get_youtube_video_id }}', this)">
-                        <div class="thumbnail-image-wrapper">
-                            <img src="https://img.youtube.com/vi/{{ section.get_youtube_video_id }}/mqdefault.jpg" 
-                                 alt="{{ section.title }}" 
-                                 class="thumbnail-image"
-                                 onerror="this.src='https://img.youtube.com/vi/{{ section.get_youtube_video_id }}/default.jpg'">
-                            <div class="play-button-overlay">
-                                <svg viewBox="0 0 68 48" class="play-icon">
-                                    <path d="M66.52,7.74c-0.78-2.93-2.49-5.41-5.42-6.19C55.79,.13,34,0,34,0S12.21,.13,6.9,1.55 C3.97,2.33,2.27,4.81,1.48,7.74C0.06,13.05,0,24,0,24s0.06,10.95,1.48,16.26c0.78,2.93,2.49,5.41,5.42,6.19 C12.21,47.87,34,48,34,48s21.79-0.13,27.1-1.55c2.93-0.78,4.64-3.26,5.42-6.19C67.94,34.95,68,24,68,24S67.94,13.05,66.52,7.74z" fill="#212121" fill-opacity="0.8"></path>
-                                    <path d="M 45,24 27,14 27,34" fill="#fff"></path>
-                                </svg>
-                            </div>
-                        </div>
-                        <div class="thumbnail-title">{{ section.title }}</div>
-                    </div>
-                    {% endif %}
-                {% endfor %}
-            </div>
-            {% else %}
-            <p style="text-align: center; color: #999; padding: 20px;">No videos available yet</p>
-            {% endif %}
-            
-            <!-- Video Player Modal (hidden by default) -->
-            <div id="videoPlayerModal" class="video-modal" style="display: none;">
-                <div class="video-modal-content">
-                    <span class="close-video" onclick="closeVideo()">&times;</span>
-                    <div id="videoPlayerContainer"></div>
-                </div>
-            </div>
-        </div>
-
         <div class="card shortcuts-widget" data-widget-id="shortcuts">
             <div class="widget-title-bar" data-widget-title="Where is...">
                 <h2>Where is...</h2>
@@ -170,16 +100,9 @@
 
             <!-- Inline add shortcut item -->
             <div class="add-shortcut-inline" id="addShortcutInline">
-                <div class="add-shortcut-form" style="display: flex; flex-direction: column; gap: 8px; padding: 12px 15px; background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 248, 220, 0.9)); border: 2px solid #DAA520; border-radius: 8px; margin: 8px 0; box-sizing: border-box; max-width: 100%;">
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <span style="color: #8B4513; font-size: 20px; font-weight: bold;">+</span>
-                        <input type="text" placeholder="Add a new shortcut" style="flex: 1; padding: 8px 12px; border: 1px solid #CD853F; border-radius: 4px; font-size: 14px; background: rgba(255, 255, 255, 0.9); color: #8B4513; box-sizing: border-box;">
-                    </div>
-                    <input type="url" placeholder="https://example.com" style="width: 100%; padding: 8px 12px; border: 1px solid #CD853F; border-radius: 4px; font-size: 14px; background: rgba(255, 255, 255, 0.9); color: #8B4513; box-sizing: border-box;">
-                    <div style="display: flex; gap: 8px; justify-content: flex-end;">
-                        <button onclick="saveNewShortcut(this)" style="background: linear-gradient(135deg, #DAA520, #B8860B); color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 600;">✓</button>
-                        <button onclick="cancelAddShortcut(this)" style="background: #f44336; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 600;">✗</button>
-                    </div>
+                <div class="shortcut-placeholder" onclick="startAddingShortcut()" tabindex="0">
+                    <div class="shortcut-plus" style="color: black; text-align: left; font-size: 24px; font-weight: bold;">+</div>
+                    <div class="shortcut-text" style="color: #888; margin-left: 15px;">Add a new shortcut</div>
                 </div>
             </div>
 
@@ -226,7 +149,6 @@
                 background: linear-gradient(135deg, #FFD700, #FFA500, #FF8C00);
                 border: 2px solid #DAA520;
                 box-shadow: 0 8px 32px rgba(255, 215, 0, 0.3);
-                will-change: transform;
             }
 
             .shortcuts-widget .widget-title-bar {
@@ -844,13 +766,11 @@
 
         /* Widget hover effects */
         .card {
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            will-change: transform;
-            backface-visibility: hidden;
+            transition: all 0.3s ease;
         }
 
         .card:hover {
-            transform: translateY(-2px) translateZ(0);
+            transform: translateY(-2px);
             box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
         }
 
@@ -1041,246 +961,11 @@
         .cancel-btn:focus {
             outline-color: #999;
         }
-
-        /* How do I... Video Widget - Purple Theme */
-        .how-do-i-widget {
-            background: linear-gradient(135deg, #9370DB, #8A2BE2, #7B68EE);
-            border: 2px solid #6A0DAD;
-            box-shadow: 0 8px 32px rgba(138, 43, 226, 0.3);
-        }
-
-        .how-do-i-widget .widget-title-bar {
-            background: linear-gradient(135deg, #6A0DAD, #8B008B);
-            border-bottom: 2px solid #4B0082;
-        }
-
-        .how-do-i-widget h2 {
-            color: white;
-            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
-        }
-
-        .video-thumbnails-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-            gap: 15px;
-            padding: 10px;
-        }
-
-        .video-thumbnail-item {
-            cursor: pointer;
-            transition: all 0.3s ease;
-            border-radius: 8px;
-            overflow: hidden;
-            background: rgba(255, 255, 255, 0.95);
-        }
-
-        .video-thumbnail-item:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 20px rgba(106, 13, 173, 0.4);
-        }
-
-        .thumbnail-image-wrapper {
-            position: relative;
-            width: 100%;
-            padding-bottom: 56.25%;
-            background: #000;
-            overflow: hidden;
-        }
-
-        .thumbnail-image {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .play-button-overlay {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 48px;
-            height: 48px;
-            opacity: 0.9;
-            transition: opacity 0.2s;
-        }
-
-        .video-thumbnail-item:hover .play-button-overlay {
-            opacity: 1;
-        }
-
-        .play-icon {
-            width: 100%;
-            height: 100%;
-        }
-
-        .thumbnail-title {
-            padding: 8px;
-            font-size: 12px;
-            font-weight: 600;
-            color: #4B0082;
-            text-align: center;
-            line-height: 1.3;
-            min-height: 36px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        /* Video Modal */
-        .video-modal {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.9);
-            z-index: 10000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .video-modal-content {
-            position: relative;
-            width: 90%;
-            max-width: 800px;
-        }
-
-        .close-video {
-            position: absolute;
-            top: -40px;
-            right: 0;
-            color: white;
-            font-size: 36px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: color 0.2s;
-        }
-
-        .close-video:hover {
-            color: #9370DB;
-        }
-
-        #videoPlayerContainer {
-            position: relative;
-            width: 100%;
-            padding-bottom: 56.25%;
-        }
-
-        #videoPlayerContainer iframe {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            border-radius: 8px;
-        }
-
-        @media (max-width: 768px) {
-            .video-thumbnails-container {
-                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-                gap: 10px;
-            }
-            
-            .thumbnail-title {
-                font-size: 11px;
-                padding: 6px;
-            }
-        }
     </style>
 
     <script>
-        // Video player functions
-        window.playVideo = function(videoId, element) {
-            const modal = document.getElementById('videoPlayerModal');
-            const container = document.getElementById('videoPlayerContainer');
-            
-            // Create iframe for video
-            container.innerHTML = `
-                <iframe 
-                    src="https://www.youtube.com/embed/${videoId}?autoplay=1" 
-                    frameborder="0" 
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                    allowfullscreen>
-                </iframe>
-            `;
-            
-            modal.style.display = 'flex';
-        };
-        
-        window.closeVideo = function() {
-            const modal = document.getElementById('videoPlayerModal');
-            const container = document.getElementById('videoPlayerContainer');
-            
-            // Clear the iframe to stop video playback
-            container.innerHTML = '';
-            modal.style.display = 'none';
-        };
-        
-        // Close modal on escape key
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') {
-                closeVideo();
-            }
-        });
-        
-        // Close modal on background click
-        document.getElementById('videoPlayerModal')?.addEventListener('click', function(e) {
-            if (e.target === this) {
-                closeVideo();
-            }
-        });
-
-        // Global function assignments for onclick handlers
-        window.toggleTask = function(taskId, checkbox) {
-            fetch(`/toggle-task/${taskId}/`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-CSRFToken': getCookie('csrftoken')
-                },
-                body: `completed=${checkbox.checked}`
-            })
-            .then(() => {
-                const taskText = checkbox.parentNode.querySelector('.task-text');
-                if (checkbox.checked) {
-                    taskText.classList.add('completed');
-                } else {
-                    taskText.classList.remove('completed');
-                }
-            });
-        };
-
-        window.toggleRecurring = function(taskId, icon) {
-            const isRecurring = icon.textContent === '🔄';
-            const newRecurring = !isRecurring;
-
-            fetch(`/toggle-recurring/${taskId}/`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-CSRFToken': getCookie('csrftoken')
-                },
-                body: `is_recurring=${newRecurring}`
-            })
-            .then(() => {
-                icon.textContent = newRecurring ? '🔄' : '①';
-                icon.title = newRecurring ? 'Recurring task' : 'One-time task';
-                const li = icon.closest('li');
-                if (newRecurring) {
-                    li.classList.add('recurring');
-                } else {
-                    li.classList.remove('recurring');
-                }
-            });
-        };
-
         // Drag and drop for tasks (only when in edit mode)
         const taskList = document.getElementById('taskList');
-        const dashboard = document.getElementById('dashboard');
         let draggingElem;
 
         taskList.addEventListener('dragstart', e => {
@@ -1386,384 +1071,229 @@
 
 
 
-        // Initialize default values for event form
-        document.addEventListener('DOMContentLoaded', function() {
-            const eventDateInput = document.getElementById('inlineEventDate');
-            const eventTimeInput = document.getElementById('inlineEventTime');
-            const allDayCheckbox = document.getElementById('inlineEventAllDay');
-
-            if (eventDateInput && eventTimeInput && allDayCheckbox) {
-                // Set default date to today
-                const today = new Date();
-                eventDateInput.value = today.toISOString().split('T')[0];
-                eventDateInput.min = today.toISOString().split('T')[0];
-
-                // Set default time to current time
-                const hours = today.getHours().toString().padStart(2, '0');
-                const minutes = today.getMinutes().toString().padStart(2, '0');
-                eventTimeInput.value = `${hours}:${minutes}`;
-
-                // Toggle time input based on all day checkbox
-                allDayCheckbox.addEventListener('change', function() {
-                    eventTimeInput.style.display = this.checked ? 'none' : 'block';
-                });
-            }
-        });
-
-        // Cancel functions
-        window.cancelAddTask = function(button) {
-            const form = button.closest('.add-task-form');
-            const titleInput = form.querySelector('input[type="text"]');
-            const recurringIcon = form.querySelector('.recurring-icon');
-
-            titleInput.value = '';
-            recurringIcon.textContent = '①';
-            recurringIcon.title = 'One-time task';
-        }
-
-        window.cancelAddEvent = function(button) {
-            const form = button.closest('.add-event-form');
-            const titleInput = form.querySelector('input[type="text"]');
-            const dateInput = form.querySelector('#inlineEventDate');
-            const timeInput = form.querySelector('#inlineEventTime');
-            const allDayCheckbox = form.querySelector('#inlineEventAllDay');
-
-            titleInput.value = '';
-            allDayCheckbox.checked = false;
-            timeInput.style.display = 'block';
-
-            // Reset to current date/time
-            const today = new Date();
-            dateInput.value = today.toISOString().split('T')[0];
-            const hours = today.getHours().toString().padStart(2, '0');
-            const minutes = today.getMinutes().toString().padStart(2, '0');
-            timeInput.value = `${hours}:${minutes}`;
-        }
-
-        window.cancelAddShortcut = function(button) {
-            const form = button.closest('.add-shortcut-form');
-            const titleInput = form.querySelector('input[type="text"]');
-            const urlInput = form.querySelector('input[type="url"]');
-
-            titleInput.value = '';
-            urlInput.value = '';
-        }
-
-
-
-        window.saveNewShortcut = function(button) {
-            const form = button.closest('.add-shortcut-form');
-            const titleInput = form.querySelector('input[type="text"]');
-            const urlInput = form.querySelector('input[type="url"]');
-
-            const title = titleInput.value.trim();
-            const url = urlInput.value.trim();
-
-            if (!title || !url) {
-                if (!title) titleInput.focus();
-                else if (!url) urlInput.focus();
-                return;
-            }
-
-            // Disable the button to prevent multiple submissions
-            button.disabled = true;
-            button.textContent = 'Adding...';
-
-            fetch('/add-shortcut/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-CSRFToken': getCookie('csrftoken')
-                },
-                body: `title=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.id) {
-                    location.reload();
-                } else {
-                    console.error('Error adding shortcut:', data);
-                    button.disabled = false;
-                    button.textContent = '✓';
-                }
-            })
-            .catch(error => {
-                console.error('Error adding shortcut:', error);
-                button.disabled = false;
-                button.textContent = '✓';
-            });
-        }
-
-        // Make sure functions are available globally for onclick handlers
-        window.editTaskTitle = function(element, taskId) {
-            const widget = element.closest('.did-i');
+        // Global functions for adding items
+        function startAddingEvent() {
+            const widget = document.querySelector('.events');
             if (!widget || !widget.classList.contains('edit-mode')) return;
 
-            const currentText = element.textContent;
-            const input = document.createElement('input');
-            input.type = 'text';
-            input.value = currentText;
-            input.className = 'inline-edit';
-            input.style.cssText = `
-                background: transparent;
-                border: 1px solid #4CAF50;
-                border-radius: 3px;
-                padding: 2px 4px;
-                font-size: inherit;
-                font-family: inherit;
-                color: inherit;
-                width: 100%;
-                box-sizing: border-box;
-            `;
+            const container = widget.querySelector('.event-container'); // Corrected: Use .event-container
+            if (!container) return;
 
-            element.style.display = 'none';
-            element.parentNode.insertBefore(input, element);
-            input.focus();
-            input.select();
+            // Check if already adding
+            if (container.querySelector('.event-edit-container')) return;
 
-            function saveEdit() {
-                const newText = input.value.trim();
-                if (newText && newText !== currentText) {
-                    updateTaskTitle(taskId, newText);
-                    element.textContent = newText;
-                }
-                input.remove();
-                element.style.display = '';
-            }
-
-            function cancelEdit() {
-                input.remove();
-                element.style.display = '';
-            }
-
-            input.addEventListener('keydown', function(e) {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    saveEdit();
-                } else if (e.key === 'Escape') {
-                    e.preventDefault();
-                    cancelEdit();
-                }
-            });
-
-            input.addEventListener('blur', saveEdit);
-        }
-
-        window.editEventTitle = function(element, eventId) {
-            const widget = element.closest('.events');
-            if (!widget || !widget.classList.contains('edit-mode')) return;
-
-            const currentText = element.textContent;
-            const input = document.createElement('input');
-            input.type = 'text';
-            input.value = currentText;
-            input.className = 'inline-edit';
-            input.style.cssText = `
-                background: transparent;
-                border: 1px solid #4CAF50;
-                border-radius: 3px;
-                padding: 2px 4px;
-                font-size: inherit;
-                font-family: inherit;
-                color: inherit;
-                flex: 1;
-                box-sizing: border-box;
-            `;
-
-            element.style.display = 'none';
-            element.parentNode.insertBefore(input, element);
-            input.focus();
-            input.select();
-
-            function saveEdit() {
-                const newText = input.value.trim();
-                if (newText && newText !== currentText) {
-                    updateEventTitle(eventId, newText);
-                    element.textContent = newText;
-                }
-                input.remove();
-                element.style.display = '';
-            }
-
-            function cancelEdit() {
-                input.remove();
-                element.style.display = '';
-            }
-
-            input.addEventListener('keydown', function(e) {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    saveEdit();
-                } else if (e.key === 'Escape') {
-                    e.preventDefault();
-                    cancelEdit();
-                }
-            });
-
-            input.addEventListener('blur', saveEdit);
-        }
-
-        window.editEventDateTime = function(element, eventId) {
-            const widget = element.closest('.events');
-            if (!widget || !widget.classList.contains('edit-mode')) return;
-
-            const currentText = element.textContent;
-            const eventRow = element.closest('.event-row');
-
-            // Create edit container
             const editContainer = document.createElement('div');
-            editContainer.className = 'event-datetime-edit';
+            editContainer.className = 'event-edit-container';
             editContainer.style.cssText = `
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+                padding: 8px;
+                border: 2px solid #4CAF50;
+                border-radius: 5px;
+                background: #f9f9f9;
+                margin-bottom: 8px;
+            `;
+
+            // Title input
+            const titleInput = document.createElement('input');
+            titleInput.type = 'text';
+            titleInput.placeholder = 'Event title';
+            titleInput.style.cssText = `
+                padding: 8px;
+                border: 1px solid #4CAF50;
+                border-radius: 3px;
+                font-size: 14px;
+            `;
+
+            // Date and time container
+            const dateTimeContainer = document.createElement('div');
+            dateTimeContainer.style.cssText = `
                 display: flex;
                 align-items: center;
                 gap: 8px;
                 flex-wrap: wrap;
-                min-width: 140px;
             `;
 
             // Date input
             const dateInput = document.createElement('input');
             dateInput.type = 'date';
+            dateInput.id = 'inlineEventDate';
             dateInput.style.cssText = `
-                padding: 2px 4px;
+                padding: 4px;
                 border: 1px solid #4CAF50;
                 border-radius: 3px;
                 font-size: 12px;
-                background: transparent;
-                color: inherit;
+                min-width: 130px;
             `;
 
-            // Set minimum date to today
-            const editToday = new Date();
-            const editTodayStr = editToday.toISOString().split('T')[0];
-            dateInput.min = editTodayStr;
+            // Set default date to today and minimum date to today
+            const todayForEvent = new Date();
+            const todayStrForEvent = todayForEvent.toISOString().split('T')[0];
+            dateInput.value = todayStrForEvent;
+            dateInput.min = todayStrForEvent;
 
-            // Time input
+            // Time container for All Day checkbox and time input
+            const timeContainer = document.createElement('div');
+            timeContainer.style.cssText = `
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            `;
+
+            // All Day checkbox
+            const allDayLabel = document.createElement('label');
+            allDayLabel.style.cssText = `
+                display: flex;
+                align-items: center;
+                gap: 4px;
+                font-size: 12px;
+                color: #666;
+                cursor: pointer;
+            `;
+            allDayLabel.innerHTML = `
+                <input type="checkbox" id="inlineEventAllDay" style="margin: 0;">
+                All day
+            `;
+            const allDayCheckbox = allDayLabel.querySelector('input');
+
             const timeInput = document.createElement('input');
             timeInput.type = 'time';
+            timeInput.id = 'inlineEventTime';
             timeInput.style.cssText = `
-                padding: 2px 4px;
+                padding: 4px;
                 border: 1px solid #4CAF50;
                 border-radius: 3px;
                 font-size: 12px;
-                background: transparent;
-                color: inherit;
-                width: 80px;
+                width: 90px;
+                box-sizing: border-box;
             `;
 
-            // Parse current date/time from the display text
-            // This is a simple parser - you might need to adjust based on your date format
-            const editCurrentDate = new Date();
-            dateInput.value = editCurrentDate.toISOString().split('T')[0];
-            timeInput.value = editCurrentDate.getHours().toString().padStart(2, '0') + ':' + editCurrentDate.getMinutes().toString().padStart(2, '0');
+            timeContainer.appendChild(allDayLabel);
+            timeContainer.appendChild(timeInput);
 
-            editContainer.appendChild(dateInput);
-            editContainer.appendChild(timeInput);
+            // Set default values - use current time
+            const currentTimeForEvent = new Date();
+            const hoursForEvent = currentTimeForEvent.getHours().toString().padStart(2, '0');
+            const minutesForEvent = currentTimeForEvent.getMinutes().toString().padStart(2, '0');
+            timeInput.value = `${hoursForEvent}:${minutesForEvent}`;
 
-            element.style.display = 'none';
-            element.parentNode.insertBefore(editContainer, element);
-            dateInput.focus();
-
-            function saveEdit() {
-                const newDate = dateInput.value;
-                const newTime = timeInput.value;
-
-                if (newDate) {
-                    updateEventDateTime(eventId, newDate, newTime);
-                    // Reload to show updated relative date
-                    location.reload();
-                } else {
-                    cancelEdit();
-                }
+            // Toggle time input visibility based on All Day checkbox
+            function toggleTimeInput() {
+                timeInput.style.display = allDayCheckbox.checked ? 'none' : 'block';
             }
 
-            function cancelEdit() {
-                editContainer.remove();
-                element.style.display = '';
-            }
+            allDayCheckbox.addEventListener('change', toggleTimeInput);
+            toggleTimeInput(); // Set initial state
 
-            [dateInput, timeInput].forEach(input => {
-                input.addEventListener('keydown', function(e) {
-                    if (e.key === 'Enter') {
-                        e.preventDefault();
-                        saveEdit();
-                    } else if (e.key === 'Escape') {
-                        e.preventDefault();
-                        cancelEdit();
-                    }
-                });
+            dateTimeContainer.appendChild(dateInput);
+            dateTimeContainer.appendChild(timeContainer);
 
-                input.addEventListener('blur', function(e) {
-                    // Only save if we're not focusing another input in the same container
-                    setTimeout(() => {
-                        if (!editContainer.contains(document.activeElement)) {
-                            saveEdit();
-                        }
-                    }, 100);
-                });
-            });
-        }
-
-        window.editShortcut = function(button, shortcutId) {
-            const widget = button.closest('.shortcuts-widget');
-            if (!widget || !widget.classList.contains('edit-mode')) return;
-
-            const shortcutItem = button.closest('.shortcut-item');
-            const titleElement = shortcutItem.querySelector('.shortcut-title');
-            const urlElement = shortcutItem.querySelector('.shortcut-url');
-
-            const currentTitle = titleElement.textContent.trim();
-            const currentUrl = urlElement.textContent.trim();
-
-            // Create edit form
-            const editForm = document.createElement('div');
-            editForm.className = 'shortcut-edit-form';
-            editForm.style.cssText = `
-                display: flex;
-                flex-direction: column;
-                gap: 8px;
-                padding: 8px;
-                background: rgba(255, 255, 255, 0.9);
-                border: 1px solid #DAA520;
-                border-radius: 4px;
-                width: 100%;
-                box-sizing: border-box;
-            `;
-
-            const titleInput = document.createElement('input');
-            titleInput.type = 'text';
-            titleInput.value = currentTitle;
-            titleInput.style.cssText = `
-                padding: 4px;
-                border: 1px solid #CD853F;
-                border-radius: 3px;
-                font-size: 12px;
-                width: 100%;
-                box-sizing: border-box;
-            `;
-
-            const urlInput = document.createElement('input');
-            urlInput.type = 'url';
-            urlInput.value = currentUrl;
-            urlInput.style.cssText = `
-                padding: 4px;
-                border: 1px solid #CD853F;
-                border-radius: 3px;
-                font-size: 12px;
-                width: 100%;
-                box-sizing: border-box;
-            `;
-
+            // Button container
             const buttonContainer = document.createElement('div');
             buttonContainer.style.cssText = `
                 display: flex;
-                gap: 4px;
+                gap: 8px;
                 justify-content: flex-end;
             `;
 
-            const saveBtn = document.createElement('button');
-            saveBtn.textContent = '✓';
-            saveBtn.style.cssText = `
+            const saveButton = document.createElement('button');
+            saveButton.textContent = '✓';
+            saveButton.style.cssText = `
+                background: #4CAF50;
+                color: white;
+                border: none;
+                padding: 6px 12px;
+                border-radius: 3px;
+                cursor: pointer;
+                font-size: 14px;
+            `;
+            saveButton.onclick = function() { saveNewEvent(this); };
+
+            const cancelButton = document.createElement('button');
+            cancelButton.textContent = '✗';
+            cancelButton.style.cssText = `
+                background: #f44336;
+                color: white;
+                border: none;
+                padding: 6px 12px;
+                border-radius: 3px;
+                cursor: pointer;
+                font-size: 14px;
+            `;
+            cancelButton.onclick = function() {
+                if (editContainer.parentNode) {
+                    editContainer.remove();
+                }
+            };
+
+            buttonContainer.appendChild(saveButton);
+            buttonContainer.appendChild(cancelButton);
+
+            editContainer.appendChild(titleInput);
+            editContainer.appendChild(dateTimeContainer);
+            editContainer.appendChild(buttonContainer);
+
+            container.insertBefore(editContainer, container.firstChild);
+            titleInput.focus();
+        }
+
+        function startAddingTask() {
+            const widget = document.querySelector('.did-i');
+            if (!widget || !widget.classList.contains('edit-mode')) return;
+
+            const taskList = widget.querySelector('#taskList');
+            if (!taskList) return;
+
+            // Check if already adding
+            if (taskList.querySelector('.add-task-inline')) return;
+
+            const addTaskContainer = document.createElement('li');
+            addTaskContainer.className = 'add-task-inline';
+            addTaskContainer.style.cssText = `
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 8px;
+                border: 2px solid #4CAF50;
+                border-radius: 5px;
+                background: #f9f9f9;
+                margin-bottom: 8px;
+            `;
+
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.disabled = true;
+            checkbox.style.cssText = `
+                margin: 0;
+                opacity: 0.5;
+            `;
+
+            const recurringIcon = document.createElement('span');
+            recurringIcon.className = 'recurring-icon';
+            recurringIcon.textContent = '①';
+            recurringIcon.title = 'One-time task';
+            recurringIcon.style.cssText = `
+                cursor: pointer;
+                font-size: 16px;
+                margin-right: 4px;
+            `;
+            recurringIcon.onclick = function() { toggleNewTaskRecurring(this); };
+
+            const titleInput = document.createElement('input');
+            titleInput.type = 'text';
+            titleInput.placeholder = 'Task title';
+            titleInput.style.cssText = `
+                flex: 1;
+                padding: 4px;
+                border: 1px solid #4CAF50;
+                border-radius: 3px;
+                font-size: 14px;
+            `;
+
+            const saveButton = document.createElement('button');
+            saveButton.textContent = '✓';
+            saveButton.style.cssText = `
                 background: #4CAF50;
                 color: white;
                 border: none;
@@ -1772,10 +1302,11 @@
                 cursor: pointer;
                 font-size: 12px;
             `;
+            saveButton.onclick = function() { saveNewTask(this); };
 
-            const cancelBtn = document.createElement('button');
-            cancelBtn.textContent = '✗';
-            cancelBtn.style.cssText = `
+            const cancelButton = document.createElement('button');
+            cancelButton.textContent = '✗';
+            cancelButton.style.cssText = `
                 background: #f44336;
                 color: white;
                 border: none;
@@ -1784,64 +1315,26 @@
                 cursor: pointer;
                 font-size: 12px;
             `;
-
-            buttonContainer.appendChild(saveBtn);
-            buttonContainer.appendChild(cancelBtn);
-
-            editForm.appendChild(titleInput);
-            editForm.appendChild(urlInput);
-            editForm.appendChild(buttonContainer);
-
-            const content = shortcutItem.querySelector('.shortcut-content');
-            content.style.display = 'none';
-            shortcutItem.insertBefore(editForm, content);
-
-            titleInput.focus();
-            titleInput.select();
-
-            saveBtn.onclick = function() {
-                const newTitle = titleInput.value.trim();
-                const newUrl = urlInput.value.trim();
-
-                if (newTitle && newUrl) {
-                    fetch(`/update-shortcut/${shortcutId}/`, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/x-www-form-urlencoded',
-                            'X-CSRFToken': getCookie('csrftoken')
-                        },
-                        body: `title=${encodeURIComponent(newTitle)}&url=${encodeURIComponent(newUrl)}`
-                    })
-                    .then(() => {
-                        location.reload();
-                    });
+            cancelButton.onclick = function() {
+                if (addTaskContainer.parentNode) {
+                    addTaskContainer.remove();
                 }
             };
 
-            cancelBtn.onclick = function() {
-                editForm.remove();
-                content.style.display = '';
-            };
+            addTaskContainer.appendChild(checkbox);
+            addTaskContainer.appendChild(recurringIcon);
+            addTaskContainer.appendChild(titleInput);
+            addTaskContainer.appendChild(saveButton);
+            addTaskContainer.appendChild(cancelButton);
+
+            taskList.insertBefore(addTaskContainer, taskList.firstChild);
+            titleInput.focus();
         }
-
-        window.deleteShortcut = function(shortcutId) {
-            showConfirmDialog('Delete this shortcut?', 'event', () => {
-                fetch(`/delete-shortcut/${shortcutId}/`, {
-                    method: 'POST',
-                    headers: { 'X-CSRFToken': getCookie('csrftoken') }
-                })
-                .then(() => {
-                    location.reload();
-                });
-            });
-        }
-
-
 
         window.saveNewTask = function(button) {
-            const form = button.closest('.add-task-form');
-            const titleInput = form.querySelector('input[type="text"]');
-            const recurringIcon = form.querySelector('.recurring-icon');
+            const container = button.closest('.add-task-inline');
+            const titleInput = container.querySelector('input[type="text"]');
+            const recurringIcon = container.querySelector('.recurring-icon');
 
             const title = titleInput.value.trim();
             const isRecurring = recurringIcon.textContent === '🔄';
@@ -1890,22 +1383,22 @@
             }
         }
 
-        window.saveNewEvent = function(button) {
+        function saveNewEvent(button) {
             if (!button) {
                 console.error('Button not provided to saveNewEvent');
                 return;
             }
 
-            const form = button.closest('.add-event-form');
-            if (!form) {
-                console.error('Form not found');
+            const container = button.closest('.event-edit-container');
+            if (!container) {
+                console.error('Container not found');
                 return;
             }
 
-            const dateInput = form.querySelector('#inlineEventDate');
-            const timeInput = form.querySelector('#inlineEventTime');
-            const titleInput = form.querySelector('input[type="text"]');
-            const allDayCheckbox = form.querySelector('#inlineEventAllDay');
+            const dateInput = container.querySelector('#inlineEventDate');
+            const timeInput = container.querySelector('#inlineEventTime');
+            const titleInput = container.querySelector('input[type="text"]');
+            const allDayCheckbox = container.querySelector('#inlineEventAllDay');
 
             if (!dateInput || !titleInput || !allDayCheckbox) {
                 console.error('Required inputs not found', {
@@ -1945,45 +1438,37 @@
                 } else {
                     console.error('Error adding event:', data);
                     button.disabled = false;
-                    button.textContent = '✓';
+                    button.textContent = 'Add';
                 }
             })
             .catch(error => {
                 console.error('Error adding event:', error);
                 button.disabled = false;
-                button.textContent = '✓';
+                button.textContent = 'Add';
             });
         }
 
 
 
-        window.toggleEventSection = function(sectionId) {
-            const container = document.getElementById(sectionId + '-container');
-            const arrow = document.getElementById(sectionId + '-arrow');
+        function cancelAddEvent() {
+            const addingItem = document.querySelector('.event-edit-container');
+            if (!addingItem) return;
 
-            if (container && arrow) {
-                if (container.style.display === 'none') {
-                    container.style.display = 'block';
-                    arrow.textContent = '▼';
-                } else {
-                    container.style.display = 'none';
-                    arrow.textContent = '►';
-                }
-            }
-        }
+            const container = addingItem.parentNode;
+            if (!container) return;
 
-        window.togglePastEvents = function() {
-            const container = document.querySelector('.past-events-container');
-            const arrow = document.querySelector('.past-events-arrow');
+            const placeholder = document.createElement('div');
+            placeholder.className = 'add-event-inline';
+            placeholder.innerHTML = `
+                <div class="event-placeholder" onclick="startAddingEvent()" tabindex="0">
+                    <div class="event-time" style="color: black; text-align: left; font-size: 24px; font-weight: bold;">+</div>
+                    <div class="event-title" style="color: #888; margin-left: 15px; font-style: italic;">Add a new event</div>
+                </div>
+            `;
 
-            if (container && arrow) {
-                if (container.style.display === 'none') {
-                    container.style.display = 'block';
-                    arrow.textContent = '▼';
-                } else {
-                    container.style.display = 'none';
-                    arrow.textContent = '►';
-                }
+            const placeholderElement = placeholder.firstElementChild;
+            if (placeholderElement && container && container.contains(addingItem)) {
+                container.replaceChild(placeholderElement, addingItem);
             }
         }
 
@@ -2020,7 +1505,7 @@
             });
         }
 
-        window.deleteTask = function(taskId, button) {
+        function deleteTask(taskId, button) {
             showConfirmDialog('Remove this task?', 'task', () => {
                 fetch(`/delete-task/${taskId}/`, {
                     method: 'POST',
@@ -2032,7 +1517,7 @@
             });
         }
 
-        window.deleteEvent = function(eventId, button) {
+        function deleteEvent(eventId, button) {
             showConfirmDialog('Delete this event?', 'event', () => {
                 fetch(`/delete-event/${eventId}/`, {
                     method: 'POST',
@@ -2049,6 +1534,7 @@
                 })
                 .then(data => {
                     if (data.status === 'success') {
+                        // Remove the event from the DOM
                         const eventRow = button.closest('.event-row');
                         if (eventRow) {
                             eventRow.remove();
@@ -2256,27 +1742,24 @@
             updateDragPosition(touch.clientX, touch.clientY);
         }
 
-        let dragUpdateTimeout;
         function updateDragPosition(clientX, clientY) {
             if (!draggedWidget) return;
 
-            // Update widget position immediately for smooth dragging
-            requestAnimationFrame(() => {
-                const newLeft = clientX - dragOffset.x;
-                const newTop = clientY - dragOffset.y;
-                draggedWidget.style.transform = `translate(${newLeft - parseInt(draggedWidget.style.left || 0)}px, ${newTop - parseInt(draggedWidget.style.top || 0)}px)`;
-            });
+            // Update widget position
+            const newLeft = clientX - dragOffset.x;
+            const newTop = clientY - dragOffset.y;
 
-            // Debounce expensive drop target calculations
-            clearTimeout(dragUpdateTimeout);
-            dragUpdateTimeout = setTimeout(() => {
-                const targetWidget = findDropTarget(clientX, clientY);
-                if (targetWidget && targetWidget !== draggedWidget) {
-                    showDropHint(targetWidget, clientX, clientY);
-                } else {
-                    hideDropHint();
-                }
-            }, 16); // ~60fps
+            draggedWidget.style.left = newLeft + 'px';
+            draggedWidget.style.top = newTop + 'px';
+
+            // Find drop target
+            const targetWidget = findDropTarget(clientX, clientY);
+
+            if (targetWidget && targetWidget !== draggedWidget) {
+                showDropHint(targetWidget, clientX, clientY);
+            } else {
+                hideDropHint();
+            }
         }
 
         function findDropTarget(x, y) {
@@ -2619,15 +2102,6 @@
                         this.textContent = '+';
                         this.title = 'Enable editing';
 
-                        // Hide add boxes explicitly
-                        const addTaskBox = widget.querySelector('.add-task-inline');
-                        const addEventBox = widget.querySelector('.add-event-inline');
-                        const addShortcutBox = widget.querySelector('.add-shortcut-inline');
-
-                        if (addTaskBox) addTaskBox.style.display = 'none';
-                        if (addEventBox) addEventBox.style.display = 'none';
-                        if (addShortcutBox) addShortcutBox.style.display = 'none';
-
                         // Disable dragging for items
                         widget.querySelectorAll('li').forEach(li => {
                             li.draggable = false;
@@ -2637,15 +2111,6 @@
                         widget.classList.add('edit-mode');
                         this.textContent = '−';
                         this.title = 'Disable editing';
-
-                        // Show add boxes explicitly
-                        const addTaskBox = widget.querySelector('.add-task-inline');
-                        const addEventBox = widget.querySelector('.add-event-inline');
-                        const addShortcutBox = widget.querySelector('.add-shortcut-inline');
-
-                        if (addTaskBox) addTaskBox.style.display = 'block';
-                        if (addEventBox) addEventBox.style.display = 'block';
-                        if (addShortcutBox) addShortcutBox.style.display = 'block';
 
                         // Enable dragging for items
                         widget.querySelectorAll('li').forEach(li => {
