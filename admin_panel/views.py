@@ -62,3 +62,21 @@ def toggle_section(request, section_id):
     section.is_active = not section.is_active
     section.save()
     return JsonResponse({'status': 'success', 'is_active': section.is_active})
+
+@login_required
+@user_passes_test(is_staff_user)
+def edit_section(request, section_id):
+    section = get_object_or_404(HomePageSection, id=section_id)
+    
+    if request.method == 'POST':
+        section.title = request.POST.get('title')
+        section.content = request.POST.get('content')
+        section.section_type = request.POST.get('section_type')
+        section.youtube_url = request.POST.get('youtube_url') if section.section_type == 'youtube_video' else None
+        section.order = int(request.POST.get('order', 0))
+        section.save()
+        
+        messages.success(request, 'Section updated successfully!')
+        return redirect('admin_panel:admin_dashboard')
+    
+    return render(request, 'admin_panel/edit_section.html', {'section': section})
