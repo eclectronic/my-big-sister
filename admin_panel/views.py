@@ -42,7 +42,7 @@ def add_section(request):
         )
         
         messages.success(request, 'Section added successfully!')
-        return redirect('admin_dashboard')
+        return redirect('admin_panel:admin_dashboard')
     
     return render(request, 'admin_panel/add_section.html')
 
@@ -52,7 +52,7 @@ def delete_section(request, section_id):
     section = get_object_or_404(HomePageSection, id=section_id)
     section.delete()
     messages.success(request, 'Section deleted successfully!')
-    return redirect('admin_dashboard')
+    return redirect('admin_panel:admin_dashboard')
 
 @login_required
 @user_passes_test(is_staff_user)
