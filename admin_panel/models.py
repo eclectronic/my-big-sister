@@ -27,14 +27,20 @@ class HomePageSection(models.Model):
         return f"{self.get_section_type_display()}: {self.title}"
     
     def get_youtube_video_id(self):
-        """Extract YouTube video ID from URL"""
+        """Extract YouTube video ID from URL (supports regular videos and Shorts)"""
         if not self.youtube_url:
             return None
         
+        # Regular YouTube video
         if 'youtube.com/watch?v=' in self.youtube_url:
             return self.youtube_url.split('watch?v=')[1].split('&')[0]
+        # YouTube Shorts
+        elif 'youtube.com/shorts/' in self.youtube_url:
+            return self.youtube_url.split('shorts/')[1].split('?')[0]
+        # Shortened YouTube URL
         elif 'youtu.be/' in self.youtube_url:
             return self.youtube_url.split('youtu.be/')[1].split('?')[0]
+        # Embed URL
         elif 'youtube.com/embed/' in self.youtube_url:
             return self.youtube_url.split('embed/')[1].split('?')[0]
         
