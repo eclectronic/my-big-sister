@@ -1,3 +1,4 @@
+
 {% extends 'base.html' %}
 
 {% block content %}
@@ -46,12 +47,26 @@
 
     .btn-primary { background: #667eea; color: white; }
     .btn-secondary { background: #6c757d; color: white; }
+    .btn-info { background: #17a2b8; color: white; }
+    
+    .youtube-preview {
+        margin-top: 10px;
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 5px;
+        display: none;
+    }
+    
+    .loading {
+        color: #6c757d;
+        font-style: italic;
+    }
 </style>
 
 <div class="admin-form">
     <h2>Add New Home Page Section</h2>
 
-    <form method="post">
+    <form method="post" id="sectionForm">
         {% csrf_token %}
 
         <div class="form-group">
@@ -77,9 +92,13 @@
         </div>
 
         <div class="form-group" id="youtube-field" style="display: none;">
-            <label for="youtube_url">YouTube URL:</label>
-            <input type="url" id="youtube_url" name="youtube_url" placeholder="https://www.youtube.com/watch?v=...">
-            <small class="form-text text-muted">Paste the full YouTube video URL here</small>
+            <label for="youtube_video_id">YouTube Video ID:</label>
+            <input type="text" id="youtube_video_id" name="youtube_video_id" placeholder="e.g. dQw4w9WgXcQ">
+            <button type="button" class="btn btn-info" onclick="fetchYouTubeInfo()" style="margin-top: 10px;">
+                Auto-Fill from YouTube
+            </button>
+            <small class="form-text text-muted">Enter just the video ID (the part after v= in the URL)</small>
+            <div id="youtube-preview" class="youtube-preview"></div>
         </div>
 
         <div class="form-group">
@@ -96,7 +115,7 @@
 function toggleYouTubeField() {
     const sectionType = document.querySelector('select[name="section_type"]').value;
     const youtubeField = document.getElementById('youtube-field');
-    const youtubeInput = document.querySelector('input[name="youtube_url"]');
+    const youtubeInput = document.querySelector('input[name="youtube_video_id"]');
 
     if (sectionType === 'youtube_video') {
         youtubeField.style.display = 'block';
@@ -105,6 +124,49 @@ function toggleYouTubeField() {
         youtubeField.style.display = 'none';
         youtubeInput.required = false;
         youtubeInput.value = '';
+        document.getElementById('youtube-preview').style.display = 'none';
+    }
+}
+
+async function fetchYouTubeInfo() {
+    const videoId = document.getElementById('youtube_video_id').value.trim();
+    const preview = document.getElementById('youtube-preview');
+    const titleInput = document.getElementById('title');
+    const contentInput = document.getElementById('content');
+    
+    if (!videoId) {
+        alert('Please enter a YouTube video ID first');
+        return;
+    }
+    
+    preview.style.display = 'block';
+    preview.innerHTML = '<div class="loading">Fetching video information...</div>';
+    
+    try {
+        const response = await fetch(`/admin-panel/fetch-youtube-info/${videoId}/`);
+        const data = await response.json();
+        
+        if (data.success) {
+            titleInput.value = data.title;
+            contentInput.value = `Video by ${data.channel_name}`;
+            
+            preview.innerHTML = `
+                <h5>Preview:</h5>
+                <strong>Title:</strong> ${data.title}<br>
+                <strong>Channel:</strong> ${data.channel_name}<br>
+                <div style="margin-top: 10px;">
+                    <iframe width="100%" height="200" 
+                            src="https://www.youtube.com/embed/${videoId}" 
+                            frameborder="0" allowfullscreen>
+                    </iframe>
+                </div>
+            `;
+        } else {
+            preview.innerHTML = `<div style="color: red;">Error: ${data.error}</div>`;
+        }
+    } catch (error) {
+        preview.innerHTML = `<div style="color: red;">Error fetching video information</div>`;
+        console.error('Error:', error);
     }
 }
 </script>

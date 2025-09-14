@@ -1,0 +1,190 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .admin-form {
+        max-width: 600px;
+        margin: 0 auto;
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        box-sizing: border-box;
+    }
+
+    .form-group textarea {
+        height: 120px;
+        resize: vertical;
+    }
+
+    .btn {
+        padding: 12px 24px;
+        margin: 10px 5px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-primary { background: #667eea; color: white; }
+    .btn-secondary { background: #6c757d; color: white; }
+    .btn-info { background: #17a2b8; color: white; }
+    
+    .youtube-preview {
+        margin-top: 10px;
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 5px;
+        display: none;
+    }
+    
+    .loading {
+        color: #6c757d;
+        font-style: italic;
+    }
+</style>
+
+<div class="admin-form">
+    <h2>Edit Home Page Section</h2>
+
+    <form method="post" id="sectionForm">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="title">Title:</label>
+            <input type="text" id="title" name="title" value="{{ section.title }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="section_type">Section Type:</label>
+            <select id="section_type" name="section_type" required onchange="toggleYouTubeField()">
+                <option value="">Select type...</option>
+                <option value="announcement" {% if section.section_type == 'announcement' %}selected{% endif %}>Announcement</option>
+                <option value="tip" {% if section.section_type == 'tip' %}selected{% endif %}>Tip of the Day</option>
+                <option value="quote" {% if section.section_type == 'quote' %}selected{% endif %}>Quote</option>
+                <option value="widget_note" {% if section.section_type == 'widget_note' %}selected{% endif %}>Widget Note</option>
+                <option value="youtube_video" {% if section.section_type == 'youtube_video' %}selected{% endif %}>YouTube Video</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="content">Content:</label>
+            <textarea id="content" name="content" required placeholder="Enter the content for this section...">{{ section.content }}</textarea>
+        </div>
+
+        <div class="form-group" id="youtube-field" {% if section.section_type != 'youtube_video' %}style="display: none;"{% endif %}>
+            <label for="youtube_video_id">YouTube Video ID:</label>
+            <input type="text" id="youtube_video_id" name="youtube_video_id" value="{{ section.youtube_video_id }}" placeholder="e.g. dQw4w9WgXcQ">
+            <button type="button" class="btn btn-info" onclick="fetchYouTubeInfo()" style="margin-top: 10px;">
+                Auto-Fill from YouTube
+            </button>
+            <small class="form-text text-muted">Enter just the video ID (the part after v= in the URL)</small>
+            <div id="youtube-preview" class="youtube-preview">
+                {% if section.section_type == 'youtube_video' and section.youtube_video_id %}
+                <h5>Current Video:</h5>
+                <iframe width="100%" height="200" 
+                        src="https://www.youtube.com/embed/{{ section.youtube_video_id }}" 
+                        frameborder="0" allowfullscreen>
+                </iframe>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="order">Display Order:</label>
+            <input type="number" id="order" name="order" value="{{ section.order }}" min="0">
+        </div>
+
+        <button type="submit" class="btn btn-primary">Update Section</button>
+        <a href="{% url 'admin_panel:admin_dashboard' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+
+<script>
+function toggleYouTubeField() {
+    const sectionType = document.querySelector('select[name="section_type"]').value;
+    const youtubeField = document.getElementById('youtube-field');
+    const youtubeInput = document.querySelector('input[name="youtube_video_id"]');
+
+    if (sectionType === 'youtube_video') {
+        youtubeField.style.display = 'block';
+        youtubeInput.required = true;
+    } else {
+        youtubeField.style.display = 'none';
+        youtubeInput.required = false;
+        youtubeInput.value = '';
+        document.getElementById('youtube-preview').style.display = 'none';
+    }
+}
+
+async function fetchYouTubeInfo() {
+    const videoId = document.getElementById('youtube_video_id').value.trim();
+    const preview = document.getElementById('youtube-preview');
+    const titleInput = document.getElementById('title');
+    const contentInput = document.getElementById('content');
+    
+    if (!videoId) {
+        alert('Please enter a YouTube video ID first');
+        return;
+    }
+    
+    preview.style.display = 'block';
+    preview.innerHTML = '<div class="loading">Fetching video information...</div>';
+    
+    try {
+        const response = await fetch(`/admin-panel/fetch-youtube-info/${videoId}/`);
+        const data = await response.json();
+        
+        if (data.success) {
+            titleInput.value = data.title;
+            contentInput.value = `Video by ${data.channel_name}`;
+            
+            preview.innerHTML = `
+                <h5>Preview:</h5>
+                <strong>Title:</strong> ${data.title}<br>
+                <strong>Channel:</strong> ${data.channel_name}<br>
+                <div style="margin-top: 10px;">
+                    <iframe width="100%" height="200" 
+                            src="https://www.youtube.com/embed/${videoId}" 
+                            frameborder="0" allowfullscreen>
+                    </iframe>
+                </div>
+            `;
+        } else {
+            preview.innerHTML = `<div style="color: red;">Error: ${data.error}</div>`;
+        }
+    } catch (error) {
+        preview.innerHTML = `<div style="color: red;">Error fetching video information</div>`;
+        console.error('Error:', error);
+    }
+}
+
+// Initialize the form state on load
+document.addEventListener('DOMContentLoaded', function() {
+    toggleYouTubeField();
+    {% if section.section_type == 'youtube_video' and section.youtube_video_id %}
+    document.getElementById('youtube-preview').style.display = 'block';
+    {% endif %}
+});
+</script>
+
+{% endblock %}
