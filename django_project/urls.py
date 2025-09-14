@@ -9,6 +9,7 @@ urlpatterns = [
     path('api/', include('accounts.api_urls')),
     path('', accounts_views.landing, name='home'),
     path('dashboard/', accounts_views.home, name='dashboard'),
+    path('home/', accounts_views.home, name='home_alt'),
     path('add-task/', accounts_views.add_task, name='add_task'),
     path('toggle-task/<int:task_id>/', accounts_views.toggle_task, name='toggle_task'),
     path('delete-task/<int:task_id>/', accounts_views.delete_task, name='delete_task'),
