@@ -8,7 +8,7 @@ class HomePageSectionAdmin(admin.ModelAdmin):
     list_filter = ('section_type', 'is_active', 'created_at')
     search_fields = ('title', 'content')
     list_editable = ('is_active', 'order')
-    fields = ('title', 'content', 'section_type', 'youtube_video_id', 'is_active', 'order')
+    fields = ('title', 'content', 'section_type', 'youtube_url', 'is_active', 'order')
     
     def save_model(self, request, obj, form, change):
         if not change:  # If creating new object

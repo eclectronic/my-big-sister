@@ -79,7 +79,6 @@
             <small>Created: {{ section.created_at|date:"M d, Y" }} | Order: {{ section.order }}</small>
             
             <div class="content-actions">
-                <a href="{% url 'admin_panel:edit_section' section.id %}" class="btn btn-primary">Edit</a>
                 <button onclick="toggleSection({{ section.id }})" class="btn btn-warning">
                     {% if section.is_active %}Deactivate{% else %}Activate{% endif %}
                 </button>

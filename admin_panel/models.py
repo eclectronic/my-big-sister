@@ -26,6 +26,19 @@ class HomePageSection(models.Model):
     def __str__(self):
         return f"{self.get_section_type_display()}: {self.title}"
     
+    def get_youtube_video_id(self):
+        """Extract YouTube video ID from URL"""
+        if not self.youtube_url:
+            return None
+        
+        if 'youtube.com/watch?v=' in self.youtube_url:
+            return self.youtube_url.split('watch?v=')[1].split('&')[0]
+        elif 'youtu.be/' in self.youtube_url:
+            return self.youtube_url.split('youtu.be/')[1].split('?')[0]
+        elif 'youtube.com/embed/' in self.youtube_url:
+            return self.youtube_url.split('embed/')[1].split('?')[0]
+        
+        return None
 
 class WidgetCustomization(models.Model):
     WIDGET_CHOICES = [

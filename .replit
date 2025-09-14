@@ -19,6 +19,3 @@ build = ["sh", "-c", "python manage.py collectstatic --noinput"]
 [[ports]]
 localPort = 3000
 externalPort = 80
-
-[agent]
-expertMode = true
