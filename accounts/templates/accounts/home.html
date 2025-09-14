@@ -10,23 +10,6 @@
         {% endif %}
     </div>
 
-    <!-- Admin-managed content sections -->
-    {% if admin_sections %}
-    <div class="admin-content-sections" style="margin-bottom: 20px;">
-        {% for section in admin_sections %}
-        <div class="admin-section-{{ section.section_type }}" style="
-            background: {% if section.section_type == 'announcement' %}#fff3cd{% elif section.section_type == 'tip' %}#d1ecf1{% elif section.section_type == 'quote' %}#f8d7da{% else %}#e2e3e5{% endif %};
-            border: 1px solid {% if section.section_type == 'announcement' %}#ffeaa7{% elif section.section_type == 'tip' %}#bee5eb{% elif section.section_type == 'quote' %}#f5c6cb{% else %}#d6d8db{% endif %};
-            padding: 15px;
-            margin: 10px 0;
-            border-radius: 8px;
-        ">
-            <h4 style="margin: 0 0 8px 0; color: #495057;">{{ section.title }}</h4>
-            <p style="margin: 0; color: #6c757d;">{{ section.content }}</p>
-        </div>
-        {% endfor %}
-    </div>
-    {% endif %}
 
     <div class="dashboard" id="dashboard">
         <div class="card did-i" data-widget-id="did-i">
@@ -133,6 +116,47 @@
                         {% endfor %}
                     </div>
                 {% endif %}
+            </div>
+        </div>
+
+        <!-- How do I... Video Widget -->
+        <div class="card how-do-i-widget" data-widget-id="how-do-i">
+            <div class="widget-title-bar" data-widget-title="How do I...">
+                <h2>How do I...</h2>
+            </div>
+            
+            {% if admin_sections %}
+            <div class="video-thumbnails-container">
+                {% for section in admin_sections %}
+                    {% if section.section_type == 'youtube_video' and section.youtube_url and section.get_youtube_video_id %}
+                    <div class="video-thumbnail-item" data-video-id="{{ section.get_youtube_video_id }}" onclick="playVideo('{{ section.get_youtube_video_id }}', this)">
+                        <div class="thumbnail-image-wrapper">
+                            <img src="https://img.youtube.com/vi/{{ section.get_youtube_video_id }}/mqdefault.jpg" 
+                                 alt="{{ section.title }}" 
+                                 class="thumbnail-image"
+                                 onerror="this.src='https://img.youtube.com/vi/{{ section.get_youtube_video_id }}/default.jpg'">
+                            <div class="play-button-overlay">
+                                <svg viewBox="0 0 68 48" class="play-icon">
+                                    <path d="M66.52,7.74c-0.78-2.93-2.49-5.41-5.42-6.19C55.79,.13,34,0,34,0S12.21,.13,6.9,1.55 C3.97,2.33,2.27,4.81,1.48,7.74C0.06,13.05,0,24,0,24s0.06,10.95,1.48,16.26c0.78,2.93,2.49,5.41,5.42,6.19 C12.21,47.87,34,48,34,48s21.79-0.13,27.1-1.55c2.93-0.78,4.64-3.26,5.42-6.19C67.94,34.95,68,24,68,24S67.94,13.05,66.52,7.74z" fill="#212121" fill-opacity="0.8"></path>
+                                    <path d="M 45,24 27,14 27,34" fill="#fff"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="thumbnail-title">{{ section.title }}</div>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            {% else %}
+            <p style="text-align: center; color: #999; padding: 20px;">No videos available yet</p>
+            {% endif %}
+            
+            <!-- Video Player Modal (hidden by default) -->
+            <div id="videoPlayerModal" class="video-modal" style="display: none;">
+                <div class="video-modal-content">
+                    <span class="close-video" onclick="closeVideo()">&times;</span>
+                    <div id="videoPlayerContainer"></div>
+                </div>
             </div>
         </div>
 
@@ -1017,9 +1041,199 @@
         .cancel-btn:focus {
             outline-color: #999;
         }
+
+        /* How do I... Video Widget - Purple Theme */
+        .how-do-i-widget {
+            background: linear-gradient(135deg, #9370DB, #8A2BE2, #7B68EE);
+            border: 2px solid #6A0DAD;
+            box-shadow: 0 8px 32px rgba(138, 43, 226, 0.3);
+        }
+
+        .how-do-i-widget .widget-title-bar {
+            background: linear-gradient(135deg, #6A0DAD, #8B008B);
+            border-bottom: 2px solid #4B0082;
+        }
+
+        .how-do-i-widget h2 {
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .video-thumbnails-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 15px;
+            padding: 10px;
+        }
+
+        .video-thumbnail-item {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .video-thumbnail-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(106, 13, 173, 0.4);
+        }
+
+        .thumbnail-image-wrapper {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+            background: #000;
+            overflow: hidden;
+        }
+
+        .thumbnail-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .play-button-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 48px;
+            height: 48px;
+            opacity: 0.9;
+            transition: opacity 0.2s;
+        }
+
+        .video-thumbnail-item:hover .play-button-overlay {
+            opacity: 1;
+        }
+
+        .play-icon {
+            width: 100%;
+            height: 100%;
+        }
+
+        .thumbnail-title {
+            padding: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #4B0082;
+            text-align: center;
+            line-height: 1.3;
+            min-height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Video Modal */
+        .video-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .video-modal-content {
+            position: relative;
+            width: 90%;
+            max-width: 800px;
+        }
+
+        .close-video {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            color: white;
+            font-size: 36px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .close-video:hover {
+            color: #9370DB;
+        }
+
+        #videoPlayerContainer {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+        }
+
+        #videoPlayerContainer iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .video-thumbnails-container {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+                gap: 10px;
+            }
+            
+            .thumbnail-title {
+                font-size: 11px;
+                padding: 6px;
+            }
+        }
     </style>
 
     <script>
+        // Video player functions
+        window.playVideo = function(videoId, element) {
+            const modal = document.getElementById('videoPlayerModal');
+            const container = document.getElementById('videoPlayerContainer');
+            
+            // Create iframe for video
+            container.innerHTML = `
+                <iframe 
+                    src="https://www.youtube.com/embed/${videoId}?autoplay=1" 
+                    frameborder="0" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                    allowfullscreen>
+                </iframe>
+            `;
+            
+            modal.style.display = 'flex';
+        };
+        
+        window.closeVideo = function() {
+            const modal = document.getElementById('videoPlayerModal');
+            const container = document.getElementById('videoPlayerContainer');
+            
+            // Clear the iframe to stop video playback
+            container.innerHTML = '';
+            modal.style.display = 'none';
+        };
+        
+        // Close modal on escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeVideo();
+            }
+        });
+        
+        // Close modal on background click
+        document.getElementById('videoPlayerModal')?.addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeVideo();
+            }
+        });
+
         // Global function assignments for onclick handlers
         window.toggleTask = function(taskId, checkbox) {
             fetch(`/toggle-task/${taskId}/`, {
