@@ -12,8 +12,8 @@ packages = ["geckodriver"]
 language = "python3"
 
 [deployment]
-run = ["sh", "-c", "gunicorn django_project.wsgi:application --bind 0.0.0.0:3000"]
-deploymentTarget = "cloudrun"
+run = ["gunicorn", "--bind=0.0.0.0:5000", "--reuse-port", "django_project.wsgi:application"]
+deploymentTarget = "autoscale"
 build = ["sh", "-c", "python manage.py collectstatic --noinput"]
 
 [[ports]]
