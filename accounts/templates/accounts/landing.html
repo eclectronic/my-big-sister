@@ -20,11 +20,11 @@
                         {% csrf_token %}
                         <div>
                             <label for="id_login">Email:</label>
-                            <input type="email" name="login" id="id_login" style="width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ddd; border-radius: 4px;">
+                            <input type="email" name="login" id="id_login" autocomplete="email" style="width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ddd; border-radius: 4px;">
                         </div>
                         <div style="margin-top: 15px;">
                             <label for="id_password">Password:</label>
-                            <input type="password" name="password" id="id_password" style="width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ddd; border-radius: 4px;">
+                            <input type="password" name="password" id="id_password" autocomplete="current-password" style="width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ddd; border-radius: 4px;">
                         </div>
                         <div id="loginError" style="color: #ff4444; margin: 15px 0; padding: 10px; background: #ffebee; border-radius: 4px; display: none;"></div>
                         {% if error_message %}
@@ -114,19 +114,19 @@
                         {% csrf_token %}
                         <div>
                             <label for="id_email">Email:</label>
-                            <input type="email" name="email" id="id_email" style="width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ddd; border-radius: 4px;">
+                            <input type="email" name="email" id="id_email" autocomplete="email" style="width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ddd; border-radius: 4px;">
                         </div>
                         <div>
                             <label for="id_username">Username:</label>
-                            <input type="text" name="username" id="id_username" style="width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ddd; border-radius: 4px;">
+                            <input type="text" name="username" id="id_username" autocomplete="username" style="width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ddd; border-radius: 4px;">
                         </div>
                         <div>
                             <label for="id_password1">Password:</label>
-                            <input type="password" name="password1" id="id_password1" style="width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ddd; border-radius: 4px;">
+                            <input type="password" name="password1" id="id_password1" autocomplete="new-password" style="width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ddd; border-radius: 4px;">
                         </div>
                         <div>
                             <label for="id_password2">Confirm Password:</label>
-                            <input type="password" name="password2" id="id_password2" style="width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ddd; border-radius: 4px;">
+                            <input type="password" name="password2" id="id_password2" autocomplete="new-password" style="width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ddd; border-radius: 4px;">
                         </div>
                         <button type="submit" style="background: #ff69b4; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer;">Create Account</button>
                     </form>

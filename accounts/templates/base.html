@@ -1,8 +1,10 @@
 
+{% load static %}
 <!DOCTYPE html>
 <html>
 <head>
     <title>{% block title %}My Big Sister{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{% static 'favicon.png' %}">
     <style>
         .auth-controls {
             position: absolute;
