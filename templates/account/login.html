@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="header">My Big Sister</div>
+<div class="dashboard">
+    <div class="card" style="grid-column: span 3; text-align: center;">
+        <h1>Welcome Back!</h1>
+        <p style="font-size: 1.2em; margin: 20px 0;">Log in to access your personal life assistant.</p>
+        
+        <div style="max-width: 500px; margin: 30px auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+            {% if form.non_field_errors %}
+            <div style="color: #ff4444; margin: 15px 0; padding: 10px; background: #ffebee; border-radius: 4px;">
+                {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+            
+            <form method="post">
+                {% csrf_token %}
+                {% for field in form %}
+                <div style="text-align: left; margin-bottom: 20px;">
+                    <label for="{{ field.id_for_label }}" style="display: block; margin-bottom: 8px; color: #333; font-weight: bold;">{{ field.label }}</label>
+                    {% if field.name == 'login' %}
+                        <input type="email" name="{{ field.name }}" id="{{ field.id_for_label }}" autocomplete="email" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;" value="{{ field.value|default:'' }}">
+                    {% elif 'password' in field.name %}
+                        <input type="password" name="{{ field.name }}" id="{{ field.id_for_label }}" autocomplete="current-password" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                    {% else %}
+                        <input type="text" name="{{ field.name }}" id="{{ field.id_for_label }}" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;" value="{{ field.value|default:'' }}">
+                    {% endif %}
+                    {% if field.errors %}
+                    <small style="color: #ff4444; display: block; margin-top: 5px;">{{ field.errors|join:", " }}</small>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                <button type="submit" style="background: #ff69b4; color: white; padding: 12px 30px; border-radius: 5px; border: none; font-weight: bold; cursor: pointer; width: 100%; font-size: 16px; margin-top: 10px;">Log In</button>
+                
+                <div style="margin-top: 15px; text-align: center;">
+                    <a href="{% url 'account_reset_password' %}" style="color: #4285f4; text-decoration: none;">Forgot Password?</a>
+                </div>
+            </form>
+
+            <!-- Social login options will be available once configured -->
+            
+            <div style="margin-top: 30px; text-align: center;">
+                <p style="color: #666;">Don't have an account? <a href="{% url 'account_signup' %}" style="color: #4285f4; text-decoration: none;">Sign up here</a></p>
+                <a href="/" style="color: #4285f4; text-decoration: none;">← Back to Home</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
