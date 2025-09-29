@@ -353,3 +353,12 @@ def update_shortcut_order(request):
         except Exception as e:
             return JsonResponse({'error': str(e)}, status=400)
     return JsonResponse({'error': 'Invalid request'}, status=400)
+
+@login_required
+def video_player(request, video_id):
+    """Video player page for YouTube videos"""
+    title = request.GET.get('title', 'Video')
+    return render(request, 'accounts/video_player.html', {
+        'video_id': video_id,
+        'title': title
+    })

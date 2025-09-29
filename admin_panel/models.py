@@ -8,7 +8,7 @@ class HomePageSection(models.Model):
         ('tip', 'Tip of the Day'),
         ('quote', 'Quote'),
         ('widget_note', 'Widget Note'),
-        ('youtube_video', 'YouTube Video'),
+        ('youtube_video', 'How do I...'),
     ]
     
     title = models.CharField(max_length=200)
@@ -44,6 +44,14 @@ class HomePageSection(models.Model):
         elif 'youtube.com/embed/' in self.youtube_url:
             return self.youtube_url.split('embed/')[1].split('?')[0]
         
+        return None
+    
+    def get_youtube_thumbnail_url(self):
+        """Get YouTube thumbnail URL with fallback"""
+        video_id = self.get_youtube_video_id()
+        if video_id:
+            # Try maxresdefault first, but hqdefault is more reliable fallback
+            return f"https://img.youtube.com/vi/{video_id}/hqdefault.jpg"
         return None
 
 class WidgetCustomization(models.Model):

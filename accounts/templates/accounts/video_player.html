@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} - My Big Sister</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #9C27B0, #673AB7);
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .header h1 {
+            color: #E1BEE7;
+            font-size: 24px;
+            margin: 0;
+        }
+        
+        .video-container {
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .video-header {
+            background: linear-gradient(135deg, #7B1FA2, #512DA8);
+            padding: 15px 20px;
+            border-bottom: 2px solid #4A148C;
+        }
+        
+        .video-header h2 {
+            margin: 0;
+            color: white;
+            font-size: 18px;
+        }
+        
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%; /* 16:9 aspect ratio */
+            height: 0;
+            overflow: hidden;
+        }
+        
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .close-button {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s ease;
+        }
+        
+        .close-button:hover {
+            background: rgba(0, 0, 0, 0.9);
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .video-container {
+                max-width: 100%;
+            }
+            
+            .header h1 {
+                font-size: 20px;
+            }
+            
+            .video-header h2 {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="close-button" onclick="window.close()" title="Close Video">×</button>
+    
+    <div class="header">
+        <h1>My Big Sister - How do I...</h1>
+    </div>
+    
+    <div class="video-container">
+        <div class="video-header">
+            <h2>{{ title }}</h2>
+        </div>
+        
+        <div class="video-wrapper">
+            <iframe 
+                src="https://www.youtube.com/embed/{{ video_id }}?autoplay=1" 
+                frameborder="0" 
+                allowfullscreen
+                allow="autoplay; encrypted-media"
+                title="{{ title }}">
+            </iframe>
+        </div>
+    </div>
+</body>
+</html>

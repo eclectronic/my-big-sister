@@ -30,4 +30,5 @@ urlpatterns = [
     path('delete-shortcut/<int:shortcut_id>/', accounts_views.delete_shortcut, name='delete_shortcut'),
     path('update-shortcut/<int:shortcut_id>/', accounts_views.update_shortcut, name='update_shortcut'),
     path('update-shortcut-order/', accounts_views.update_shortcut_order, name='update_shortcut_order'),
+    path('video-player/<str:video_id>/', accounts_views.video_player, name='video_player'),
 ]
