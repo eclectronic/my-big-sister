@@ -21,6 +21,10 @@
                     <label for="{{ field.id_for_label }}" style="display: block; margin-bottom: 8px; color: #333; font-weight: bold;">{{ field.label }}</label>
                     {% if field.name == 'email' %}
                         <input type="email" name="{{ field.name }}" id="{{ field.id_for_label }}" autocomplete="email" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;" value="{{ field.value|default:'' }}">
+                    {% elif field.name == 'first_name' %}
+                        <input type="text" name="{{ field.name }}" id="{{ field.id_for_label }}" autocomplete="given-name" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;" value="{{ field.value|default:'' }}">
+                    {% elif field.name == 'last_name' %}
+                        <input type="text" name="{{ field.name }}" id="{{ field.id_for_label }}" autocomplete="family-name" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;" value="{{ field.value|default:'' }}">
                     {% elif field.name == 'username' %}
                         <input type="text" name="{{ field.name }}" id="{{ field.id_for_label }}" autocomplete="username" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;" value="{{ field.value|default:'' }}">
                     {% elif 'password' in field.name %}
