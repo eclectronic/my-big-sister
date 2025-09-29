@@ -132,6 +132,42 @@
         </div>
     </div>
 
+    <!-- Admin Content Section -->
+    {% if admin_sections %}
+        {% for section in admin_sections %}
+            <div class="card admin-content" data-widget-id="admin-{{ section.id }}" style="background: linear-gradient(135deg, #9C27B0, #673AB7); color: white;">
+                <div class="widget-title-bar" style="background: linear-gradient(135deg, #7B1FA2, #512DA8); border-bottom: 2px solid #4A148C;">
+                    <h2 style="color: white;">{{ section.get_section_type_display }}</h2>
+                </div>
+                
+                <div class="admin-content-body" style="padding: 15px;">
+                    <h3 style="color: #E1BEE7; margin-bottom: 10px;">{{ section.title }}</h3>
+                    
+                    {% if section.section_type == 'youtube_video' and section.youtube_url %}
+                        <div class="youtube-container" style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 8px; margin-bottom: 10px;">
+                            <iframe 
+                                src="https://www.youtube.com/embed/{{ section.get_youtube_video_id }}" 
+                                frameborder="0" 
+                                allowfullscreen
+                                style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
+                            </iframe>
+                        </div>
+                    {% endif %}
+                    
+                    {% if section.content %}
+                        <div class="admin-content-text" style="background: rgba(255,255,255,0.1); padding: 12px; border-radius: 6px; line-height: 1.5;">
+                            {{ section.content|linebreaks }}
+                        </div>
+                    {% endif %}
+                    
+                    <div class="admin-content-meta" style="margin-top: 10px; font-size: 12px; color: #E1BEE7; opacity: 0.8;">
+                        Posted {{ section.created_at|timesince }} ago by {{ section.created_by.first_name|default:section.created_by.username }}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% endif %}
+
     <!-- Confirmation Modal -->
     <div id="confirmModal" class="modal-overlay">
         <div class="modal-content">
@@ -1072,9 +1108,25 @@
 
 
         // Global functions for adding items
+        // Missing function to toggle past events
+        function togglePastEvents() {
+            const container = document.querySelector('.past-events-container');
+            const arrow = document.querySelector('.past-events-arrow');
+            if (container && arrow) {
+                if (container.style.display === 'none') {
+                    container.style.display = 'block';
+                    arrow.textContent = '▼';
+                } else {
+                    container.style.display = 'none';
+                    arrow.textContent = '►';
+                }
+            }
+        }
+
         function startAddingEvent() {
             const widget = document.querySelector('.events');
-            if (!widget || !widget.classList.contains('edit-mode')) return;
+            // Allow adding without edit mode
+            if (!widget) return;
 
             const container = widget.querySelector('.event-container'); // Corrected: Use .event-container
             if (!container) return;
@@ -1240,7 +1292,8 @@
 
         function startAddingTask() {
             const widget = document.querySelector('.did-i');
-            if (!widget || !widget.classList.contains('edit-mode')) return;
+            // Allow adding without edit mode
+            if (!widget) return;
 
             const taskList = widget.querySelector('#taskList');
             if (!taskList) return;
