@@ -155,37 +155,43 @@ STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# Email configuration - uses environment variables for production
+# Email configuration - Microsoft 365 OAuth 2.0
 import os
 
-# Default to console for development, set EMAIL_BACKEND env var for production
-EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
+# Microsoft 365 OAuth 2.0 settings
+MICROSOFT_CLIENT_ID = os.getenv('MICROSOFT_CLIENT_ID', '')
+MICROSOFT_CLIENT_SECRET = os.getenv('MICROSOFT_CLIENT_SECRET', '')
+MICROSOFT_TENANT_ID = os.getenv('MICROSOFT_TENANT_ID', '')
 
-# Microsoft 365 (via GoDaddy) SMTP settings (configured via environment variables)
+# Email backend configuration
+# Use OAuth backend if all OAuth credentials are provided, otherwise fall back to console
+if all([MICROSOFT_CLIENT_ID, MICROSOFT_CLIENT_SECRET, MICROSOFT_TENANT_ID]):
+    EMAIL_BACKEND = 'accounts.oauth_email_backend.OAuth2EmailBackend'
+else:
+    EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
+
+# Email settings
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'admin@mybigsister.org')
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+EMAIL_TIMEOUT = 30  # Timeout in seconds
+
+# Legacy SMTP settings (kept for fallback compatibility)
 EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.office365.com')
 EMAIL_PORT = int(os.getenv('EMAIL_PORT', 587))
+EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'true').lower() == 'true'
+EMAIL_USE_SSL = os.getenv('EMAIL_USE_SSL', 'false').lower() == 'true'
 
-# Clean credentials to remove non-ASCII characters (like non-breaking spaces)
+# Clean credentials function (kept for backward compatibility)
 def clean_email_credential(value):
     """Remove non-breaking spaces and other problematic characters from email credentials"""
     if not value:
         return value
-    # Replace non-breaking space with regular space, then strip
     value = value.replace('\u00A0', ' ').strip()
-    # Remove any other common invisible characters
-    value = value.replace('\u200b', '')  # Zero-width space
-    value = value.replace('\u200c', '')  # Zero-width non-joiner
-    value = value.replace('\u200d', '')  # Zero-width joiner
-    value = value.replace('\ufeff', '')  # Zero-width no-break space
+    value = value.replace('\u200b', '').replace('\u200c', '').replace('\u200d', '').replace('\ufeff', '')
     return value
 
-EMAIL_HOST_USER = clean_email_credential(os.getenv('EMAIL_HOST_USER', ''))  # Your Microsoft 365 email
-EMAIL_HOST_PASSWORD = clean_email_credential(os.getenv('EMAIL_HOST_PASSWORD', ''))  # Your password or app password
-EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'true').lower() == 'true'  # For port 587
-EMAIL_USE_SSL = os.getenv('EMAIL_USE_SSL', 'false').lower() == 'true'  # For port 465
-DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER)
-SERVER_EMAIL = DEFAULT_FROM_EMAIL
-EMAIL_TIMEOUT = 30  # Timeout in seconds
+EMAIL_HOST_USER = clean_email_credential(os.getenv('EMAIL_HOST_USER', ''))
+EMAIL_HOST_PASSWORD = clean_email_credential(os.getenv('EMAIL_HOST_PASSWORD', ''))
 
 # Django REST Framework configuration
 REST_FRAMEWORK = {
