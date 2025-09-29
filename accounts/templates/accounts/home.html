@@ -1558,6 +1558,216 @@
             });
         }
 
+        // Missing core functions for task management
+        function toggleTask(taskId, checkbox) {
+            fetch(`/toggle-task/${taskId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            }).then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const taskSpan = checkbox.nextElementSibling;
+                    if (checkbox.checked) {
+                        taskSpan.classList.add('completed');
+                    } else {
+                        taskSpan.classList.remove('completed');
+                    }
+                }
+            });
+        }
+
+        function toggleRecurring(taskId, icon) {
+            fetch(`/toggle-recurring/${taskId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            }).then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    icon.textContent = data.is_recurring ? '🔄' : '①';
+                    icon.title = data.is_recurring ? 'Recurring task' : 'One-time task';
+                    const taskItem = icon.closest('li');
+                    if (data.is_recurring) {
+                        taskItem.classList.add('recurring');
+                    } else {
+                        taskItem.classList.remove('recurring');
+                    }
+                }
+            });
+        }
+
+        function editTaskTitle(span, taskId) {
+            const currentText = span.textContent;
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = currentText;
+            input.style.cssText = span.style.cssText;
+            
+            span.replaceWith(input);
+            input.focus();
+            input.select();
+            
+            function saveEdit() {
+                const newText = input.value.trim();
+                if (newText && newText !== currentText) {
+                    fetch(`/update-task/${taskId}/`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': getCookie('csrftoken')
+                        },
+                        body: JSON.stringify({ title: newText })
+                    }).then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            span.textContent = newText;
+                        } else {
+                            span.textContent = currentText;
+                        }
+                        input.replaceWith(span);
+                    });
+                } else {
+                    span.textContent = currentText;
+                    input.replaceWith(span);
+                }
+            }
+            
+            input.addEventListener('blur', saveEdit);
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    saveEdit();
+                }
+                if (e.key === 'Escape') {
+                    span.textContent = currentText;
+                    input.replaceWith(span);
+                }
+            });
+        }
+
+        function startAddingShortcut() {
+            const widget = document.querySelector('.shortcuts-widget');
+            if (!widget) return;
+
+            const shortcutList = widget.querySelector('#shortcutList');
+            if (!shortcutList) return;
+
+            // Check if already adding
+            if (shortcutList.querySelector('.add-shortcut-inline')) return;
+
+            const addShortcutContainer = document.createElement('li');
+            addShortcutContainer.className = 'add-shortcut-inline';
+            addShortcutContainer.style.cssText = `
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+                padding: 8px;
+                border: 2px solid #DAA520;
+                border-radius: 5px;
+                background: #f9f9f9;
+                margin-bottom: 8px;
+            `;
+
+            const titleInput = document.createElement('input');
+            titleInput.type = 'text';
+            titleInput.placeholder = 'Shortcut title';
+            titleInput.style.cssText = `
+                padding: 4px;
+                border: 1px solid #DAA520;
+                border-radius: 3px;
+                font-size: 14px;
+            `;
+
+            const urlInput = document.createElement('input');
+            urlInput.type = 'url';
+            urlInput.placeholder = 'https://example.com';
+            urlInput.style.cssText = `
+                padding: 4px;
+                border: 1px solid #DAA520;
+                border-radius: 3px;
+                font-size: 14px;
+            `;
+
+            const buttonContainer = document.createElement('div');
+            buttonContainer.style.cssText = `
+                display: flex;
+                gap: 8px;
+                justify-content: flex-end;
+            `;
+
+            const saveButton = document.createElement('button');
+            saveButton.textContent = '✓';
+            saveButton.style.cssText = `
+                background: #DAA520;
+                color: white;
+                border: none;
+                padding: 4px 8px;
+                border-radius: 3px;
+                cursor: pointer;
+                font-size: 12px;
+            `;
+            saveButton.onclick = function() { saveNewShortcut(this); };
+
+            const cancelButton = document.createElement('button');
+            cancelButton.textContent = '✗';
+            cancelButton.style.cssText = `
+                background: #f44336;
+                color: white;
+                border: none;
+                padding: 4px 8px;
+                border-radius: 3px;
+                cursor: pointer;
+                font-size: 12px;
+            `;
+            cancelButton.onclick = function() {
+                if (addShortcutContainer.parentNode) {
+                    addShortcutContainer.remove();
+                }
+            };
+
+            buttonContainer.appendChild(saveButton);
+            buttonContainer.appendChild(cancelButton);
+
+            addShortcutContainer.appendChild(titleInput);
+            addShortcutContainer.appendChild(urlInput);
+            addShortcutContainer.appendChild(buttonContainer);
+
+            shortcutList.insertBefore(addShortcutContainer, shortcutList.firstChild);
+            titleInput.focus();
+        }
+
+        function saveNewShortcut(button) {
+            const container = button.closest('.add-shortcut-inline');
+            const titleInput = container.querySelector('input[type="text"]');
+            const urlInput = container.querySelector('input[type="url"]');
+            
+            const title = titleInput.value.trim();
+            const url = urlInput.value.trim();
+            
+            if (!title || !url) {
+                alert('Please enter both title and URL');
+                return;
+            }
+            
+            fetch('/add-shortcut/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({ title: title, url: url })
+            }).then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload(); // Reload to show new shortcut
+                } else {
+                    alert('Error adding shortcut: ' + (data.error || 'Unknown error'));
+                }
+            });
+        }
+
         function deleteTask(taskId, button) {
             showConfirmDialog('Remove this task?', 'task', () => {
                 fetch(`/delete-task/${taskId}/`, {
