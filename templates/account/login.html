@@ -23,6 +23,8 @@
                         <input type="email" name="{{ field.name }}" id="{{ field.id_for_label }}" autocomplete="email" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;" value="{{ field.value|default:'' }}">
                     {% elif 'password' in field.name %}
                         <input type="password" name="{{ field.name }}" id="{{ field.id_for_label }}" autocomplete="current-password" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                    {% elif field.name == 'remember' %}
+                        <input type="checkbox" name="{{ field.name }}" id="{{ field.id_for_label }}" style="margin-right: 8px; transform: scale(1.2);" {% if field.value %}checked{% endif %}>
                     {% else %}
                         <input type="text" name="{{ field.name }}" id="{{ field.id_for_label }}" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;" value="{{ field.value|default:'' }}">
                     {% endif %}
