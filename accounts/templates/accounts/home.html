@@ -132,45 +132,6 @@
         </div>
     </div>
 
-    <!-- Admin Content Section -->
-    {% if admin_sections %}
-        {% for section in admin_sections %}
-            <div class="card admin-content" data-widget-id="admin-{{ section.id }}" style="background: linear-gradient(135deg, #9C27B0, #673AB7); color: white;">
-                <div class="widget-title-bar" style="background: linear-gradient(135deg, #7B1FA2, #512DA8); border-bottom: 2px solid #4A148C;">
-                    <h2 style="color: white;">{{ section.get_section_type_display }}</h2>
-                </div>
-                
-                <div class="admin-content-body" style="padding: 15px;">
-                    <h3 style="color: #E1BEE7; margin-bottom: 10px;">{{ section.title }}</h3>
-                    
-                    {% if section.section_type == 'youtube_video' and section.youtube_url %}
-                        <div class="youtube-thumbnail-container" style="position: relative; cursor: pointer; border-radius: 8px; margin-bottom: 10px; overflow: hidden;">
-                            <img 
-                                src="{{ section.get_youtube_thumbnail_url }}" 
-                                alt="{{ section.title }}"
-                                style="width: 100%; height: auto; display: block; border-radius: 8px;"
-                                onclick="openVideoPlayer('{{ section.get_youtube_video_id }}', '{{ section.title|escapejs }}')"
-                            >
-                            <div class="play-button-overlay" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.8); border-radius: 50%; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; pointer-events: none;">
-                                ▶
-                            </div>
-                        </div>
-                    {% endif %}
-                    
-                    {% if section.content %}
-                        <div class="admin-content-text" style="background: rgba(255,255,255,0.1); padding: 12px; border-radius: 6px; line-height: 1.5;">
-                            {{ section.content|linebreaks }}
-                        </div>
-                    {% endif %}
-                    
-                    <div class="admin-content-meta" style="margin-top: 10px; font-size: 12px; color: #E1BEE7; opacity: 0.8;">
-                        Posted {{ section.created_at|timesince }} ago by {{ section.created_by.first_name|default:section.created_by.username }}
-                    </div>
-                </div>
-            </div>
-        {% endfor %}
-    {% endif %}
-
     <!-- Confirmation Modal -->
     <div id="confirmModal" class="modal-overlay">
         <div class="modal-content">
@@ -533,12 +494,12 @@
 
         .add-shortcut-inline {
             margin: 15px 0;
-            display: block;
+            display: none;
         }
 
-        .add-task-inline,
-        .add-event-inline,
-        .add-shortcut-inline {
+        .did-i.edit-mode .add-task-inline,
+        .events.edit-mode .add-event-inline,
+        .shortcuts-widget.edit-mode .add-shortcut-inline {
             display: block;
         }
 
@@ -1003,21 +964,6 @@
     </style>
 
     <script>
-        // YouTube video player function
-        function openVideoPlayer(videoId, title) {
-            window.open(`/video-player/${videoId}/?title=${encodeURIComponent(title)}`, '_blank', 'width=800,height=600,scrollbars=yes,resizable=yes');
-        }
-
-        // Utility to ensure widget is in edit mode
-        function ensureEditMode(widget) {
-            if (!widget.classList.contains('edit-mode')) {
-                const minimizeBtn = widget.querySelector('.minimize-btn');
-                if (minimizeBtn) {
-                    minimizeBtn.click(); // Trigger the edit mode
-                }
-            }
-        }
-
         // Drag and drop for tasks (only when in edit mode)
         const taskList = document.getElementById('taskList');
         let draggingElem;
@@ -1126,27 +1072,9 @@
 
 
         // Global functions for adding items
-        // Missing function to toggle past events
-        function togglePastEvents() {
-            const container = document.querySelector('.past-events-container');
-            const arrow = document.querySelector('.past-events-arrow');
-            if (container && arrow) {
-                if (container.style.display === 'none') {
-                    container.style.display = 'block';
-                    arrow.textContent = '▼';
-                } else {
-                    container.style.display = 'none';
-                    arrow.textContent = '►';
-                }
-            }
-        }
-
         function startAddingEvent() {
             const widget = document.querySelector('.events');
-            if (!widget) return;
-            
-            // Ensure widget is in edit mode
-            ensureEditMode(widget);
+            if (!widget || !widget.classList.contains('edit-mode')) return;
 
             const container = widget.querySelector('.event-container'); // Corrected: Use .event-container
             if (!container) return;
@@ -1312,10 +1240,7 @@
 
         function startAddingTask() {
             const widget = document.querySelector('.did-i');
-            if (!widget) return;
-            
-            // Ensure widget is in edit mode
-            ensureEditMode(widget);
+            if (!widget || !widget.classList.contains('edit-mode')) return;
 
             const taskList = widget.querySelector('#taskList');
             if (!taskList) return;
@@ -1577,219 +1502,6 @@
                     'X-CSRFToken': getCookie('csrftoken')
                 },
                 body: `event_date=${eventDate}&event_time=${eventTime}`
-            });
-        }
-
-        // Missing core functions for task management
-        function toggleTask(taskId, checkbox) {
-            fetch(`/toggle-task/${taskId}/`, {
-                method: 'POST',
-                headers: {
-                    'X-CSRFToken': getCookie('csrftoken')
-                }
-            }).then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    const taskSpan = checkbox.nextElementSibling;
-                    if (checkbox.checked) {
-                        taskSpan.classList.add('completed');
-                    } else {
-                        taskSpan.classList.remove('completed');
-                    }
-                }
-            });
-        }
-
-        function toggleRecurring(taskId, icon) {
-            fetch(`/toggle-recurring/${taskId}/`, {
-                method: 'POST',
-                headers: {
-                    'X-CSRFToken': getCookie('csrftoken')
-                }
-            }).then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    icon.textContent = data.is_recurring ? '🔄' : '①';
-                    icon.title = data.is_recurring ? 'Recurring task' : 'One-time task';
-                    const taskItem = icon.closest('li');
-                    if (data.is_recurring) {
-                        taskItem.classList.add('recurring');
-                    } else {
-                        taskItem.classList.remove('recurring');
-                    }
-                }
-            });
-        }
-
-        function editTaskTitle(span, taskId) {
-            const currentText = span.textContent;
-            const input = document.createElement('input');
-            input.type = 'text';
-            input.value = currentText;
-            input.style.cssText = span.style.cssText;
-            
-            span.replaceWith(input);
-            input.focus();
-            input.select();
-            
-            function saveEdit() {
-                const newText = input.value.trim();
-                if (newText && newText !== currentText) {
-                    fetch(`/update-task/${taskId}/`, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRFToken': getCookie('csrftoken')
-                        },
-                        body: JSON.stringify({ title: newText })
-                    }).then(response => response.json())
-                    .then(data => {
-                        if (data.success) {
-                            span.textContent = newText;
-                        } else {
-                            span.textContent = currentText;
-                        }
-                        input.replaceWith(span);
-                    });
-                } else {
-                    span.textContent = currentText;
-                    input.replaceWith(span);
-                }
-            }
-            
-            input.addEventListener('blur', saveEdit);
-            input.addEventListener('keypress', function(e) {
-                if (e.key === 'Enter') {
-                    saveEdit();
-                }
-                if (e.key === 'Escape') {
-                    span.textContent = currentText;
-                    input.replaceWith(span);
-                }
-            });
-        }
-
-        function startAddingShortcut() {
-            const widget = document.querySelector('.shortcuts-widget');
-            if (!widget) return;
-            
-            // Ensure widget is in edit mode
-            ensureEditMode(widget);
-
-            const shortcutList = widget.querySelector('#shortcutList');
-            if (!shortcutList) return;
-
-            // Check if already adding
-            if (shortcutList.querySelector('.add-shortcut-inline')) return;
-
-            const addShortcutContainer = document.createElement('li');
-            addShortcutContainer.className = 'add-shortcut-inline';
-            addShortcutContainer.style.cssText = `
-                display: flex;
-                flex-direction: column;
-                gap: 8px;
-                padding: 8px;
-                border: 2px solid #DAA520;
-                border-radius: 5px;
-                background: #f9f9f9;
-                margin-bottom: 8px;
-            `;
-
-            const titleInput = document.createElement('input');
-            titleInput.type = 'text';
-            titleInput.placeholder = 'Shortcut title';
-            titleInput.style.cssText = `
-                padding: 4px;
-                border: 1px solid #DAA520;
-                border-radius: 3px;
-                font-size: 14px;
-            `;
-
-            const urlInput = document.createElement('input');
-            urlInput.type = 'url';
-            urlInput.placeholder = 'https://example.com';
-            urlInput.style.cssText = `
-                padding: 4px;
-                border: 1px solid #DAA520;
-                border-radius: 3px;
-                font-size: 14px;
-            `;
-
-            const buttonContainer = document.createElement('div');
-            buttonContainer.style.cssText = `
-                display: flex;
-                gap: 8px;
-                justify-content: flex-end;
-            `;
-
-            const saveButton = document.createElement('button');
-            saveButton.textContent = '✓';
-            saveButton.style.cssText = `
-                background: #DAA520;
-                color: white;
-                border: none;
-                padding: 4px 8px;
-                border-radius: 3px;
-                cursor: pointer;
-                font-size: 12px;
-            `;
-            saveButton.onclick = function() { saveNewShortcut(this); };
-
-            const cancelButton = document.createElement('button');
-            cancelButton.textContent = '✗';
-            cancelButton.style.cssText = `
-                background: #f44336;
-                color: white;
-                border: none;
-                padding: 4px 8px;
-                border-radius: 3px;
-                cursor: pointer;
-                font-size: 12px;
-            `;
-            cancelButton.onclick = function() {
-                if (addShortcutContainer.parentNode) {
-                    addShortcutContainer.remove();
-                }
-            };
-
-            buttonContainer.appendChild(saveButton);
-            buttonContainer.appendChild(cancelButton);
-
-            addShortcutContainer.appendChild(titleInput);
-            addShortcutContainer.appendChild(urlInput);
-            addShortcutContainer.appendChild(buttonContainer);
-
-            shortcutList.insertBefore(addShortcutContainer, shortcutList.firstChild);
-            titleInput.focus();
-        }
-
-        function saveNewShortcut(button) {
-            const container = button.closest('.add-shortcut-inline');
-            const titleInput = container.querySelector('input[type="text"]');
-            const urlInput = container.querySelector('input[type="url"]');
-            
-            const title = titleInput.value.trim();
-            const url = urlInput.value.trim();
-            
-            if (!title || !url) {
-                alert('Please enter both title and URL');
-                return;
-            }
-            
-            fetch('/add-shortcut/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': getCookie('csrftoken')
-                },
-                body: JSON.stringify({ title: title, url: url })
-            }).then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    location.reload(); // Reload to show new shortcut
-                } else {
-                    alert('Error adding shortcut: ' + (data.error || 'Unknown error'));
-                }
             });
         }
 
